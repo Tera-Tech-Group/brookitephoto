@@ -1,5 +1,6 @@
-# Unsigned Windows x64 MSI and portable zip. No secrets. The shared release workflow signs
-# installers when release credentials exist; this job only checks that the packager emits the
+# Unsigned Windows x64 MSI and portable zip on windows-latest. No secrets.
+# Rust comes from dtolnay/rust-toolchain. The release workflow signs these installers
+# when release credentials exist; this job only checks that the packager emits the
 # two BrookitePhoto artifacts.
 name: Windows package
 
@@ -24,7 +25,7 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
-          toolchain: 1.95.0
+          toolchain: "1.95.0"
           targets: x86_64-pc-windows-msvc
       - name: Install WiX
         shell: pwsh

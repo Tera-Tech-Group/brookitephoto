@@ -12,7 +12,8 @@ still apply.
    For a manual workflow run, the version input can override the workspace version for that run.
    Use a semantic version such as `1.2.0` or `1.2.0-rc.1`; versions containing a hyphen are
    marked as prereleases.
-3. Push to `release`, or dispatch the workflow on `release` (a dispatch on another branch is a dry run; see below).
+3. Push to `release`, or dispatch the workflow on `release` with dry-run left off. A dispatch on another
+   branch, or a dispatch with dry-run set, builds unsigned packages and does not publish a draft.
 4. Check the workflow run and its artifacts. On success, the workflow creates or updates a **draft**
    GitHub Release named `BrookitePhoto v<version>`, targeted at the commit that triggered the run.
    Review the draft and its `SHA256SUMS.txt`, then publish it in GitHub Releases when ready.
@@ -22,7 +23,7 @@ release that has already been published, so bump the version before producing an
 
 ## Builds and artifacts
 
-Release jobs build macOS universal, Windows x86/x64/ARM64, Linux x86_64/aarch64/riscv64, FreeBSD x86_64/aarch64,
+Release jobs build macOS universal, Windows x64/ARM64, Linux x86_64/aarch64/riscv64, FreeBSD x86_64/aarch64,
 and the WASM web app. The platform scripts in [`packaging/`](../packaging/) write their outputs to
 `dist/release/` (the full list of files is the README's Downloads section):
 
@@ -32,7 +33,7 @@ and the WASM web app. The platform scripts in [`packaging/`](../packaging/) writ
   architecture (`packaging/linux/package.sh`). Each AppImage embeds
   `gh-releases-zsync|storytold|lightcraft|latest|lightcraft-*-linux-<arch>.AppImage.zsync`, so
   AppImageUpdate fetches only the changed blocks from the latest published (non-pre-) release.
-- Linux riscv64: `.tar.gz` only, cross-compiled on Ubuntu 24.04 against its riscv64 ports
+- Linux riscv64: `.deb`, `.rpm`, and `.tar.gz`, cross-compiled on Ubuntu 24.04 against its riscv64 ports
   libraries (so glibc 2.39 or newer), with the CLI smoke-tested under QEMU (`CROSS_*` variables
   of `packaging/linux/package.sh`).
 - Flatpak: a single-file `.flatpak` bundle for each architecture, repackaged from that
@@ -45,10 +46,12 @@ and the WASM web app. The platform scripts in [`packaging/`](../packaging/) writ
   with `tar -xzf <file> --strip-components 1 -C /usr/local`.
 - Web: `lightcraft-web-<version>.zip`.
 
-Only the macOS, Windows and draft-release jobs use the `release` environment. The others sign
-nothing, so dispatching the workflow on a branch (`gh workflow run release.yml --ref <branch>`)
-dry-runs them: the signing jobs are refused by the environment's branch rule, and the release job,
-which needs them, is skipped.
+Signed jobs use the `release` environment: Windows, macOS, Linux, and the draft release. A dry run
+does not select that environment, so it has no signing secrets. Dispatching the workflow on a
+branch other than `release` (`gh workflow run release.yml --ref <branch>`) is a dry run.
+
+Windows x64 runs on `windows-latest` and Windows ARM64 on `windows-11-arm`. macOS universal runs
+on `macos-15`. Linux x86_64 runs on `ubuntu-22.04` and Linux aarch64 on `ubuntu-22.04-arm`.
 
 The Linux builds run on Ubuntu 22.04 and target glibc 2.35 or newer. AppImages and binaries may
 also require system libraries for the windowing stack; the `.deb` and `.rpm` packages declare
@@ -56,7 +59,8 @@ their runtime dependencies.
 
 Release builds fetch the pinned [`storytold/craft-fonts`](https://github.com/storytold/craft-fonts)
 revision and require it (`CRAFT_FONTS_REQUIRED=1`). Keep that pin deliberate when updating the
-workflow, and bump it (in `release.yml`, five jobs, and `freebsd.yml`) whenever craft-fonts adds a face a
+workflows, and bump it (in `release.yml`, `ci.yml`, `ci-windows.yml`, `freebsd.yml`,
+`nightly-macos.yml`, `packaging/fonts.sh`, and `packaging/windows/fonts.ps1`) whenever craft-fonts adds a face a
 shipped language needs: a stale pin still builds, it just ships tofu (issue #319: v0.4.0 pinned a revision
 from before Noto Sans CJK SC, so Simplified Chinese had no glyphs). Before a release, check the pin against
 craft-fonts' `fonts/manifest.txt` and run `CRAFT_FONTS_DIR=../craft-fonts cargo test -p lightcraft-ui-egui i18n`,
@@ -77,23 +81,22 @@ changing what they embed; pass the same `CRAFT_FONTS_DIR` used to compile them s
 
 ## Signing credentials
 
-All credentials are stored as secrets in the GitHub `release` environment. Signing is optional:
-without platform signing credentials, packaging continues with unsigned artifacts and warnings.
-macOS notarization is a separate optional step; when its credentials are absent, a build with a
-signing identity is signed but not notarized. Configure only the platform credentials you need:
+All credentials are stored as secrets in the GitHub `release` environment. A push to `release`
+requires them. A dry run leaves the artifacts unsigned.
 
 - **macOS signing:** `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, and `KEYCHAIN_PASSWORD`.
-  **Notarization** additionally needs all of `APPLE_ID`, `APPLE_PASSWORD` (an app-specific
-  password), and `APPLE_TEAM_ID`.
+  **Notarization** needs all of `APPLE_ID`, `APPLE_PASSWORD` (an app-specific password), and
+  `APPLE_TEAM_ID`. A signed release requires the full set.
 - **Windows signing:** either `WINDOWS_CERTIFICATE` and `WINDOWS_CERTIFICATE_PASSWORD`, or Azure
   Trusted Signing credentials: `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, `AZURE_CLIENT_SECRET`,
   `AZURE_SIGNING_ENDPOINT`, `AZURE_SIGNING_ACCOUNT`, and `AZURE_CERT_PROFILE`.
+- **Linux signing:** `LINUX_SIGNING_KEY`, an ASCII-armored OpenPGP secret key with no passphrase.
+  It signs the RPM packages and `SHA256SUMS.txt`. The web zip is not code-signed.
 
-Linux and web artifacts are not code-signed by this workflow. The release job computes SHA-256
-checksums for the complete artifact set and attaches the checksum file to the draft release.
+The release job computes SHA-256 checksums for the complete artifact set, signs that file with
+`LINUX_SIGNING_KEY`, and attaches both to the draft release.
 
 ## Flatpak
 
-BrookitePhoto does not publish Flatpak images to `ghcr.io/storytold/lightcraft`. The release
-workflow sets `stage-flatpak-oci: false` and has no registry push job. A local Flatpak bundle can
-still be built from `packaging/linux/flatpak/studio.norite.brookitephoto.yml`.
+The release workflow builds a `.flatpak` bundle for each Linux architecture from that
+architecture's tarball (`packaging/linux/flatpak-bundle.sh`). It does not push an OCI image.

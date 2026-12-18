@@ -1,9 +1,10 @@
-# FreeBSD build and package check in a QEMU VM.
+# FreeBSD build and package check in a QEMU VM on a GitHub-hosted Ubuntu runner.
+# The VM action is vmactions/freebsd-vm. Rust is installed in the guest by
+# packaging/freebsd/ci-guest.sh (1.95.0 for x86_64, 1.98.0 for the aarch64 cross tools).
 name: FreeBSD
 
-# The VM build is slow, so it runs nightly on main and on pushes to `release`, not on every pull
-# request: a drifted dependency still shows up within a day, and always before a release ships.
-# PRs that change the FreeBSD workflow or packaging itself still run it.
+# The VM build is slow, so it runs on pushes to `release`, on pull requests that change
+# this workflow or the FreeBSD packaging, and on manual dispatch.
 on:
   push:
     branches: [release]
@@ -22,8 +23,47 @@ permissions:
 
 jobs:
   freebsd:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/freebsd.yml@main
-    with:
-      require-craft-fonts: true
-      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+    name: FreeBSD ${{ matrix.arch }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - name: Add swap for the guest
+        run: |
+          set -euo pipefail
+          sudo fallocate -l 16G /swap-freebsd
+          sudo chmod 600 /swap-freebsd
+          sudo mkswap /swap-freebsd >/dev/null
+          sudo swapon /swap-freebsd
+      - name: Build the FreeBSD package
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: "15.1"
+          usesh: true
+          cpu: 4
+          mem: 12288
+          copyback: true
+          envs: ARCH
+          prepare: |
+            pkg install -y bash git curl ca_root_nss pkgconf cmake-core python3 libxkbcommon wayland libX11 libXcursor libXrandr libXi libxcb mesa-libs vulkan-loader gtk3 webkit2-gtk_41 libsoup3 fontconfig freetype2 alsa-lib dejavu
+          run: bash packaging/freebsd/ci-guest.sh
+        env:
+          ARCH: ${{ matrix.arch }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: freebsd-${{ matrix.arch }}
+          path: dist/release/*
+          if-no-files-found: error

@@ -1,5 +1,6 @@
 # Evaluates the Nix flake (no build, about a minute): `nix build` / `nix develop` stop at evaluation
 # when Cargo.lock gains something nix/package.nix can't vendor, and nothing else would notice.
+# Also checks that every git dependency named in Cargo.lock comes from github.com/storytold.
 name: Nix
 
 on:
@@ -19,9 +20,55 @@ concurrency:
 
 jobs:
   git-sources:
-    # Tracks @main so suite-wide CI fixes reach every app without a PR in each repository.
-    uses: storytold/craft-common-actions/.github/workflows/git-sources.yml@main
+    name: Git dependencies come from storytold
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.95.0"
+      - name: Check Cargo.lock and git sources
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path(".")
+          lock = root / "Cargo.lock"
+          if not lock.is_file():
+              sys.exit("Cargo.lock is missing")
+          bad = []
+          for source in re.findall(r'^source = "(git\+[^"]+)"', lock.read_text(), re.M):
+              if not source.startswith("git+https://github.com/storytold/"):
+                  bad.append(source)
+          if bad:
+              sys.exit("git dependencies outside github.com/storytold:\n" + "\n".join(bad))
+          config = root / ".cargo" / "config.toml"
+          if config.is_file():
+              text = config.read_text()
+              for marker in ("replace-with", "[patch.", "[source."):
+                  if marker in text:
+                      sys.exit(f".cargo/config.toml must not replace or patch a source ({marker})")
+          print("git sources ok")
+          PY
+          cargo metadata --locked --format-version 1 --no-deps >/dev/null
 
   nix:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/nix.yml@main
+    name: eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: DeterminateSystems/nix-installer-action@3138316df39ed29be04236d7ffc686fa525866aa # v23
+      - name: Check flake evaluation
+        run: |
+          set -euo pipefail
+          if [ -f flake.nix ]; then
+            nix flake check --no-build --all-systems
+          else
+            echo "No flake.nix present in this repository; skipping check."
+          fi

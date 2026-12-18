@@ -1,5 +1,11 @@
-# Release pipeline: every push to `release` builds signed installers for every platform and
-# creates or updates the draft GitHub Release "BrookitePhoto v<version>". See docs/releasing.md.
+# Signed release builds for every platform, then a draft GitHub Release.
+# Rust comes from dtolnay/rust-toolchain on GitHub-hosted runners.
+#
+# A push to `release` signs and publishes a draft. workflow_dispatch with dry-run
+# (or a dispatch on any other branch) builds without signing and does not publish.
+# Windows signing accepts WINDOWS_CERTIFICATE + WINDOWS_CERTIFICATE_PASSWORD, or the
+# full AZURE_* Trusted Signing set. macOS uses APPLE_*. Linux RPM packages and
+# SHA256SUMS.txt use LINUX_SIGNING_KEY.
 name: Release
 
 on:
@@ -16,51 +22,636 @@ on:
         type: string
         default: ""
 
-# Nothing by default; each job names what it needs. Only `release` writes (the draft GitHub Release
-# and its packages).
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: release-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: 1
+  CRAFT_FONTS_REF: b076417b5880bd4154bd22f00695b1d28c6bea83
+
 jobs:
-  # Regenerates contributors/contributors.json for the release commit; every build bundles it.
-  credits:
-    permissions:
-      contents: read
-      pull-requests: read
-    uses: storytold/craft-common-actions/.github/workflows/refresh-contributors.yml@main
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      prerelease: ${{ steps.meta.outputs.prerelease }}
+      date: ${{ steps.meta.outputs.date }}
+      sign: ${{ steps.meta.outputs.sign }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: meta
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run && 'true' || 'false' }}
+          INPUT_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '' }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, tomllib
+          override = os.environ["INPUT_VERSION"].strip()
+          if override:
+              version = override
+          else:
+              with open("Cargo.toml", "rb") as source:
+                  version = tomllib.load(source)["workspace"]["package"]["version"]
+          if not version or any(ch.isspace() for ch in version) or "/" in version:
+              raise SystemExit(f"invalid version {version!r}")
+          sign = "false"
+          event, ref, dry = os.environ["EVENT"], os.environ["REF"], os.environ["DRY_RUN"]
+          if ref == "refs/heads/release" and (event == "push" or (event == "workflow_dispatch" and dry != "true")):
+              sign = "true"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"version={version}\n")
+              out.write("prerelease=" + ("true" if "-" in version else "false") + "\n")
+              out.write("date=" + os.popen("date -u +%Y-%m-%d").read().strip() + "\n")
+              out.write(f"sign={sign}\n")
+          print(f"version={version} sign={sign}")
+          PY
+
+  windows:
+    name: Windows ${{ matrix.arch }}
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 180
+    environment: ${{ needs.version.outputs.sign == 'true' && 'release' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x64, target: x86_64-pc-windows-msvc, runner: windows-latest }
+          - { arch: arm64, target: aarch64-pc-windows-msvc, runner: windows-11-arm }
+    steps:
+      - name: Require Windows signing secrets
+        if: needs.version.outputs.sign == 'true'
+        shell: bash
+        env:
+          WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+          AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
+          AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
+        run: |
+          set -euo pipefail
+          if [ -n "${WINDOWS_CERTIFICATE:-}" ] && [ -n "${WINDOWS_CERTIFICATE_PASSWORD:-}" ]; then
+            exit 0
+          fi
+          missing=""
+          for name in AZURE_TENANT_ID AZURE_CLIENT_ID AZURE_CLIENT_SECRET AZURE_SIGNING_ENDPOINT AZURE_SIGNING_ACCOUNT AZURE_CERT_PROFILE; do
+            if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Windows release builds need WINDOWS_CERTIFICATE and WINDOWS_CERTIFICATE_PASSWORD, or every Azure Trusted Signing secret. Missing:$missing"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: ${{ env.CRAFT_FONTS_REF }}
+          path: craft-fonts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.95.0"
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-windows-${{ matrix.arch }}
+          save-if: false
+      - name: Apply version override
+        if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+        shell: bash
+        run: cargo xtask version set "${{ inputs.version }}"
+      - name: Install WiX
+        shell: pwsh
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build, sign, and package
+        shell: pwsh
+        env:
+          LIGHTCRAFT_VERSION: ${{ needs.version.outputs.version }}
+          LIGHTCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          LIGHTCRAFT_BUILD_SHA: ${{ github.sha }}
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          CRAFT_ALLOW_UNSIGNED: ${{ needs.version.outputs.sign != 'true' && '1' || '' }}
+          WINDOWS_CERTIFICATE: ${{ needs.version.outputs.sign == 'true' && secrets.WINDOWS_CERTIFICATE || '' }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ needs.version.outputs.sign == 'true' && secrets.WINDOWS_CERTIFICATE_PASSWORD || '' }}
+          AZURE_TENANT_ID: ${{ needs.version.outputs.sign == 'true' && secrets.AZURE_TENANT_ID || '' }}
+          AZURE_CLIENT_ID: ${{ needs.version.outputs.sign == 'true' && secrets.AZURE_CLIENT_ID || '' }}
+          AZURE_CLIENT_SECRET: ${{ needs.version.outputs.sign == 'true' && secrets.AZURE_CLIENT_SECRET || '' }}
+          AZURE_SIGNING_ENDPOINT: ${{ needs.version.outputs.sign == 'true' && secrets.AZURE_SIGNING_ENDPOINT || '' }}
+          AZURE_SIGNING_ACCOUNT: ${{ needs.version.outputs.sign == 'true' && secrets.AZURE_SIGNING_ACCOUNT || '' }}
+          AZURE_CERT_PROFILE: ${{ needs.version.outputs.sign == 'true' && secrets.AZURE_CERT_PROFILE || '' }}
+        run: ./packaging/windows/package.ps1 -Arch ${{ matrix.arch }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-windows-${{ matrix.arch }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  macos:
+    name: macOS universal
+    needs: version
+    runs-on: macos-15
+    timeout-minutes: 180
+    environment: ${{ needs.version.outputs.sign == 'true' && 'release' || '' }}
+    steps:
+      - name: Require Apple signing and notarization secrets
+        if: needs.version.outputs.sign == 'true'
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          set -euo pipefail
+          missing=""
+          for name in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD KEYCHAIN_PASSWORD APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::macOS release builds must be signed and notarized. Missing:$missing"
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: ${{ env.CRAFT_FONTS_REF }}
+          path: craft-fonts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.95.0"
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-macos-universal
+          save-if: false
+      - name: Apply version override
+        if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+        run: cargo xtask version set "${{ inputs.version }}"
+      - name: Import the signing certificate
+        env:
+          APPLE_CERTIFICATE: ${{ needs.version.outputs.sign == 'true' && secrets.APPLE_CERTIFICATE || '' }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ needs.version.outputs.sign == 'true' && secrets.APPLE_CERTIFICATE_PASSWORD || '' }}
+          KEYCHAIN_PASSWORD: ${{ needs.version.outputs.sign == 'true' && secrets.KEYCHAIN_PASSWORD || '' }}
+        run: bash packaging/macos/import-cert.sh
+      - name: Build, sign, and notarize
+        env:
+          LIGHTCRAFT_VERSION: ${{ needs.version.outputs.version }}
+          LIGHTCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          LIGHTCRAFT_BUILD_SHA: ${{ github.sha }}
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          APPLE_ID: ${{ needs.version.outputs.sign == 'true' && secrets.APPLE_ID || '' }}
+          APPLE_PASSWORD: ${{ needs.version.outputs.sign == 'true' && secrets.APPLE_PASSWORD || '' }}
+          APPLE_TEAM_ID: ${{ needs.version.outputs.sign == 'true' && secrets.APPLE_TEAM_ID || '' }}
+        run: bash packaging/macos/package.sh --arch universal
+      - name: Remove the temporary keychain
+        if: always()
+        run: |
+          if [ -n "${MACOS_KEYCHAIN:-}" ]; then security delete-keychain "$MACOS_KEYCHAIN" || true; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-macos-universal
+          path: dist/release/*
+          if-no-files-found: error
+
+  linux:
+    name: Linux ${{ matrix.arch }}
+    needs: version
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    environment: ${{ needs.version.outputs.sign == 'true' && 'release' || '' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-22.04, deb: amd64 }
+          - { arch: aarch64, runner: ubuntu-22.04-arm, deb: arm64 }
+    steps:
+      - name: Require the Linux signing key
+        if: needs.version.outputs.sign == 'true'
+        env:
+          LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+        run: |
+          if [ -z "${LINUX_SIGNING_KEY:-}" ]; then
+            echo "::error::Linux release builds need LINUX_SIGNING_KEY (an ASCII-armored OpenPGP key with no passphrase)."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: ${{ env.CRAFT_FONTS_REF }}
+          path: craft-fonts
+          persist-credentials: false
+      - name: Install packaging tools
+        env:
+          DEB_ARCH: ${{ matrix.deb }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libxkbcommon-dev libwayland-dev libx11-dev libxrandr-dev libxi-dev libgl1-mesa-dev \
+            libasound2-dev libdbus-1-dev pkg-config desktop-file-utils appstream python3-yaml \
+            zsync rpm gnupg libfuse2
+          version=2.47.0
+          deb="$RUNNER_TEMP/nfpm.deb"
+          curl --proto '=https' --proto-redir '=https' -fsSL -o "$deb" \
+            "https://github.com/goreleaser/nfpm/releases/download/v${version}/nfpm_${version}_${DEB_ARCH}.deb"
+          case "$DEB_ARCH" in
+            amd64) expected=3f1cf344bd0b57373ca55636a78c08b0491f7293d609a456a9ac3b0b150fda97 ;;
+            arm64) expected=27419eb382695a7942be8ad52259f3ec1854fad001b3ae4baed34ce39a223b97 ;;
+            *) echo "::error::unsupported nfpm arch $DEB_ARCH"; exit 1 ;;
+          esac
+          echo "$expected  $deb" | sha256sum -c -
+          sudo dpkg -i "$deb"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.95.0"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-linux-${{ matrix.arch }}
+          save-if: false
+      - name: Apply version override
+        if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+        run: cargo xtask version set "${{ inputs.version }}"
+      - name: Build and package
+        env:
+          LIGHTCRAFT_VERSION: ${{ needs.version.outputs.version }}
+          LIGHTCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          LIGHTCRAFT_BUILD_SHA: ${{ github.sha }}
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+        run: bash packaging/linux/package.sh
+      - name: Sign RPM packages
+        if: needs.version.outputs.sign == 'true'
+        env:
+          LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          home="$RUNNER_TEMP/release-gnupg"
+          mkdir -p "$home"
+          chmod 700 "$home"
+          printf '%s\n' "$LINUX_SIGNING_KEY" | gpg --homedir "$home" --batch --quiet --import
+          fpr="$(gpg --homedir "$home" --batch --with-colons --list-secret-keys \
+            | awk -F: '$1 == "sec" || $1 == "ssb" { usable = ($2 !~ /[erd]/ && ($12 ~ /s/ || $12 ~ /S/)) } $1 == "fpr" && usable { f = $10 } END { print f }')"
+          if [ -z "$fpr" ]; then
+            echo "::error::LINUX_SIGNING_KEY has no secret key that can sign."
+            exit 1
+          fi
+          export GNUPGHOME="$home"
+          pubkey="$RUNNER_TEMP/rpm-signing-key.asc"
+          rpmdb="$home/rpmdb"
+          mkdir -p "$rpmdb"
+          gpg --batch --armor --export "$fpr" >"$pubkey"
+          rpm --dbpath "$rpmdb" --import "$pubkey"
+          gpg_bin="$(command -v gpg)"
+          shopt -s nullglob
+          rpms=(dist/release/*.rpm)
+          if [ "${#rpms[@]}" -eq 0 ]; then
+            echo "::error::no RPM packages to sign"
+            exit 1
+          fi
+          for pkg in "${rpms[@]}"; do
+            rpm --dbpath "$rpmdb" --addsign --define "__gpg $gpg_bin" --define "_gpg_name $fpr" --define "_gpg_digest_algo sha256" "$pkg"
+            if ! rpmkeys --dbpath "$rpmdb" --checksig "$pkg" 2>&1 | grep -q "signatures OK"; then
+              echo "::error::${pkg##*/} is not signed by $fpr"
+              exit 1
+            fi
+            echo "signed ${pkg##*/}"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-linux-${{ matrix.arch }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  linux-riscv64:
+    name: Linux riscv64
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    environment: ${{ needs.version.outputs.sign == 'true' && 'release' || '' }}
+    env:
+      GLIBC_FLOOR: "2.39"
+    steps:
+      - name: Require the Linux signing key
+        if: needs.version.outputs.sign == 'true'
+        env:
+          LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+        run: |
+          if [ -z "${LINUX_SIGNING_KEY:-}" ]; then
+            echo "::error::Linux release builds need LINUX_SIGNING_KEY."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: ${{ env.CRAFT_FONTS_REF }}
+          path: craft-fonts
+          persist-credentials: false
+      - name: Install the riscv64 cross toolchain and nfpm
+        run: |
+          set -euo pipefail
+          codename="$(. /etc/os-release && printf '%s' "$VERSION_CODENAME")"
+          sudo dpkg --add-architecture riscv64
+          sudo tee /etc/apt/sources.list.d/riscv64.list >/dev/null <<EOF
+          deb [arch=riscv64] http://ports.ubuntu.com/ubuntu-ports ${codename} main universe
+          deb [arch=riscv64] http://ports.ubuntu.com/ubuntu-ports ${codename}-updates main universe
+          deb [arch=riscv64] http://ports.ubuntu.com/ubuntu-ports ${codename}-security main universe
+          EOF
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends --allow-downgrades \
+            gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu libc6-dev-riscv64-cross qemu-user \
+            libxkbcommon-dev:riscv64 libwayland-dev:riscv64 libx11-dev:riscv64 libxrandr-dev:riscv64 \
+            libxi-dev:riscv64 libgl1-mesa-dev:riscv64 libasound2-dev:riscv64 libdbus-1-dev:riscv64 pkg-config \
+            desktop-file-utils appstream rpm gnupg
+          version=2.47.0
+          deb="$RUNNER_TEMP/nfpm.deb"
+          curl --proto '=https' --proto-redir '=https' -fsSL -o "$deb" \
+            "https://github.com/goreleaser/nfpm/releases/download/v${version}/nfpm_${version}_amd64.deb"
+          echo "3f1cf344bd0b57373ca55636a78c08b0491f7293d609a456a9ac3b0b150fda97  $deb" | sha256sum -c -
+          sudo dpkg -i "$deb"
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.95.0"
+          targets: riscv64gc-unknown-linux-gnu
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-linux-riscv64
+          save-if: false
+      - name: Apply version override
+        if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+        run: cargo xtask version set "${{ inputs.version }}"
+      - name: Build and package
+        env:
+          LIGHTCRAFT_VERSION: ${{ needs.version.outputs.version }}
+          LIGHTCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          LIGHTCRAFT_BUILD_SHA: ${{ github.sha }}
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER: riscv64-linux-gnu-gcc
+          PKG_CONFIG_SYSROOT_DIR: /
+          PKG_CONFIG_PATH: /usr/lib/riscv64-linux-gnu/pkgconfig:/usr/share/pkgconfig
+          PKG_CONFIG_ALLOW_CROSS: "1"
+          CROSS_ARCH: riscv64
+          CROSS_TARGET: riscv64gc-unknown-linux-gnu
+          CROSS_COMPILE: riscv64-linux-gnu-
+          EMULATOR: qemu-riscv64
+          QEMU_LD_PREFIX: /usr/riscv64-linux-gnu
+        run: bash packaging/linux/package.sh --formats "deb rpm tar"
+      - name: Sign RPM packages
+        if: needs.version.outputs.sign == 'true'
+        env:
+          LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          home="$RUNNER_TEMP/release-gnupg"
+          mkdir -p "$home"
+          chmod 700 "$home"
+          printf '%s\n' "$LINUX_SIGNING_KEY" | gpg --homedir "$home" --batch --quiet --import
+          fpr="$(gpg --homedir "$home" --batch --with-colons --list-secret-keys \
+            | awk -F: '$1 == "sec" || $1 == "ssb" { usable = ($2 !~ /[erd]/ && ($12 ~ /s/ || $12 ~ /S/)) } $1 == "fpr" && usable { f = $10 } END { print f }')"
+          if [ -z "$fpr" ]; then
+            echo "::error::LINUX_SIGNING_KEY has no secret key that can sign."
+            exit 1
+          fi
+          export GNUPGHOME="$home"
+          rpmdb="$home/rpmdb"
+          mkdir -p "$rpmdb"
+          gpg --batch --armor --export "$fpr" >"$RUNNER_TEMP/rpm-signing-key.asc"
+          rpm --dbpath "$rpmdb" --import "$RUNNER_TEMP/rpm-signing-key.asc"
+          gpg_bin="$(command -v gpg)"
+          shopt -s nullglob
+          rpms=(dist/release/*.rpm)
+          if [ "${#rpms[@]}" -eq 0 ]; then
+            echo "::error::no RPM packages to sign"
+            exit 1
+          fi
+          for pkg in "${rpms[@]}"; do
+            rpm --dbpath "$rpmdb" --addsign --define "__gpg $gpg_bin" --define "_gpg_name $fpr" --define "_gpg_digest_algo sha256" "$pkg"
+            rpmkeys --dbpath "$rpmdb" --checksig "$pkg" 2>&1 | grep -q "signatures OK"
+            echo "signed ${pkg##*/}"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-linux-riscv64
+          path: dist/release/*
+          if-no-files-found: error
+
+  flatpak:
+    name: Flatpak ${{ matrix.arch }}
+    needs: [version, linux]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-24.04 }
+          - { arch: aarch64, runner: ubuntu-24.04-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Flatpak tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder librsvg2-common
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-linux-${{ matrix.arch }}
+          path: dist/release
+      - name: Build the Flatpak bundle
+        env:
+          LIGHTCRAFT_VERSION: ${{ needs.version.outputs.version }}
+          LIGHTCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          LIGHTCRAFT_BUILD_SHA: ${{ github.sha }}
+        run: bash packaging/linux/flatpak-bundle.sh --no-test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-flatpak-${{ matrix.arch }}
+          path: dist/release/*.flatpak
+          if-no-files-found: error
+
+  freebsd:
+    name: FreeBSD ${{ matrix.arch }}
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [x86_64, aarch64]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: ${{ env.CRAFT_FONTS_REF }}
+          path: craft-fonts
+          persist-credentials: false
+      - name: Add swap for the guest
+        run: |
+          set -euo pipefail
+          sudo fallocate -l 16G /swap-freebsd
+          sudo chmod 600 /swap-freebsd
+          sudo mkswap /swap-freebsd >/dev/null
+          sudo swapon /swap-freebsd
+      - name: Build the FreeBSD package
+        uses: vmactions/freebsd-vm@ce0e1b31d546d0c27ad43c9ec18f10bca2487915 # v1.6.1
+        with:
+          release: "15.1"
+          usesh: true
+          cpu: 4
+          mem: 12288
+          copyback: true
+          envs: ARCH LIGHTCRAFT_VERSION LIGHTCRAFT_BUILD_DATE LIGHTCRAFT_BUILD_SHA
+          prepare: |
+            pkg install -y bash git curl ca_root_nss pkgconf cmake-core python3 libxkbcommon wayland libX11 libXcursor libXrandr libXi libxcb mesa-libs vulkan-loader gtk3 webkit2-gtk_41 libsoup3 fontconfig freetype2 alsa-lib dejavu
+          run: bash packaging/freebsd/ci-guest.sh
+        env:
+          ARCH: ${{ matrix.arch }}
+          LIGHTCRAFT_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.version || '' }}
+          LIGHTCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          LIGHTCRAFT_BUILD_SHA: ${{ github.sha }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-freebsd-${{ matrix.arch }}
+          path: dist/release/*
+          if-no-files-found: error
+
+  web:
+    name: Web
+    needs: version
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: ${{ env.CRAFT_FONTS_REF }}
+          path: craft-fonts
+          persist-credentials: false
+      - name: Install wasm-opt
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends binaryen
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.95.0"
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: release-web
+          save-if: false
+      - name: Apply version override
+        if: github.event_name == 'workflow_dispatch' && inputs.version != ''
+        run: cargo xtask version set "${{ inputs.version }}"
+      - name: Build the web package
+        env:
+          LIGHTCRAFT_VERSION: ${{ needs.version.outputs.version }}
+          LIGHTCRAFT_BUILD_DATE: ${{ needs.version.outputs.date }}
+          LIGHTCRAFT_BUILD_SHA: ${{ github.sha }}
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+        run: bash packaging/web/package.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-web
+          path: dist/release/*
+          if-no-files-found: error
 
   release:
-    needs: credits
+    name: Draft GitHub Release
+    needs: [version, windows, macos, linux, linux-riscv64, flatpak, freebsd, web]
+    if: needs.version.outputs.sign == 'true' && !cancelled() && !contains(needs.*.result, 'failure')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
     permissions:
       contents: write
-      packages: write
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/release.yml@main
-    with:
-      dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
-      stage-flatpak-oci: false
-      app-name: brookitephoto
-      app-title: BrookitePhoto
-      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
-      web-craft-fonts: true
-      version: ${{ inputs.version }}
-      contributors-artifact: ${{ needs.credits.outputs.artifact-name }}
-    secrets:
-      APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-      APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-      KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
-      APPLE_ID: ${{ secrets.APPLE_ID }}
-      APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      WINDOWS_CERTIFICATE: ${{ secrets.WINDOWS_CERTIFICATE }}
-      WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
-      AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
-      AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
-      AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
-      AZURE_SIGNING_ENDPOINT: ${{ secrets.AZURE_SIGNING_ENDPOINT }}
-      AZURE_SIGNING_ACCOUNT: ${{ secrets.AZURE_SIGNING_ACCOUNT }}
-      AZURE_CERT_PROFILE: ${{ secrets.AZURE_CERT_PROFILE }}
-      LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: dist/release
+      - name: Checksums and draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
+          LINUX_SIGNING_KEY: ${{ secrets.LINUX_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          cd dist/release
+          mapfile -t files < <(find . -maxdepth 1 -type f ! -name 'SHA256SUMS.txt' ! -name 'SHA256SUMS.txt.asc' -printf '%P\n' | sort)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "::error::the release has no files"
+            exit 1
+          fi
+          sha256sum -- "${files[@]}" > SHA256SUMS.txt
+          if [ -z "${LINUX_SIGNING_KEY:-}" ]; then
+            echo "::error::the draft release needs LINUX_SIGNING_KEY to sign SHA256SUMS.txt"
+            exit 1
+          fi
+          home="$RUNNER_TEMP/release-gnupg"
+          mkdir -p "$home"
+          chmod 700 "$home"
+          printf '%s\n' "$LINUX_SIGNING_KEY" | gpg --homedir "$home" --batch --quiet --import
+          fpr="$(gpg --homedir "$home" --batch --with-colons --list-secret-keys \
+            | awk -F: '$1 == "sec" || $1 == "ssb" { usable = ($2 !~ /[erd]/ && ($12 ~ /s/ || $12 ~ /S/)) } $1 == "fpr" && usable { f = $10 } END { print f }')"
+          gpg --homedir "$home" --batch --local-user "$fpr" --armor --detach-sign --output SHA256SUMS.txt.asc SHA256SUMS.txt
+          tag="v$VERSION"
+          title="BrookitePhoto v$VERSION"
+          extra=()
+          if [ "$PRERELEASE" = true ]; then extra+=(--prerelease); fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            draft="$(gh release view "$tag" --json isDraft --jq .isDraft)"
+            if [ "$draft" != true ]; then
+              echo "::error::$tag is already published. Bump the version before producing another release."
+              exit 1
+            fi
+            gh release upload "$tag" --clobber ./*
+          else
+            gh release create "$tag" --draft --title "$title" --notes "BrookitePhoto $VERSION" "${extra[@]}" ./*
+          fi

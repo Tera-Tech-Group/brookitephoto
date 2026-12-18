@@ -1,5 +1,5 @@
-# Windows ARM64 package. Rust comes from dtolnay/rust-toolchain. The StepSecurity fork of that
-# action needs a subscription this private repository does not have.
+# Unsigned Windows ARM64 package, built natively on GitHub's windows-11-arm runner.
+# Rust comes from dtolnay/rust-toolchain. No signing secrets.
 name: Windows ARM64
 
 on:
@@ -20,8 +20,8 @@ permissions:
 
 jobs:
   package:
-    name: package (cross-compiled on x64)
-    runs-on: windows-latest
+    name: package (native ARM64)
+    runs-on: windows-11-arm
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,7 +29,7 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
-          toolchain: 1.95.0
+          toolchain: "1.95.0"
           targets: aarch64-pc-windows-msvc
       - name: Install WiX
         shell: pwsh
