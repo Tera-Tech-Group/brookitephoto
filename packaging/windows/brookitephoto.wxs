@@ -19,7 +19,7 @@
     <Property Id="ARPHELPLINK" Value="https://norite.studio" />
 
     <StandardDirectory Id="ProgramFiles6432Folder">
-      <Directory Id="CraftSuiteFolder" Name="ArtCraft">
+      <Directory Id="CraftSuiteFolder" Name="Norite">
         <Directory Id="INSTALLFOLDER" Name="BrookitePhoto" />
       </Directory>
     </StandardDirectory>
@@ -56,7 +56,7 @@
   <!--
     Interactive install UI: Welcome -> Destination Folder -> Ready to install -> progress ->
     "Completed" (Finish), with a "Launch BrookitePhoto" checkbox (checked by default). Destination
-    Folder (issue #399) shows Program Files\BrookitePhoto, or the installed version's folder on an
+    Folder (issue #399) shows Program Files\Norite\BrookitePhoto, or the installed version's folder on an
     upgrade; Change... browses, and a folder that can't be used (InvalidDirDlg) is refused before
     anything is installed. Failure and cancellation end on WiX's standard FatalError / UserExit
     dialogs instead of the completion page. Maintenance (running the MSI again, Repair/Remove from
