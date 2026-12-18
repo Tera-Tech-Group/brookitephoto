@@ -154,7 +154,7 @@ fn same_link(a: &Path, b: &Path) -> bool {
     }
     // Windows folds case with its own table, so there the entry identity alone decides.
     #[cfg(not(windows))]
-    if x != y && !x.to_str().zip(y.to_str()).is_some_and(|(x, y)| x.to_lowercase() == y.to_lowercase()) {
+    if x != y && x.to_str().zip(y.to_str()).is_none_or(|(x, y)| x.to_lowercase() != y.to_lowercase()) {
         return false;
     }
     #[cfg(windows)]
