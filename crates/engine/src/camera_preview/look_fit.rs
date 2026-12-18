@@ -241,9 +241,9 @@ pub(super) fn fit_dng_tone(
     transform: &CameraTransform,
     lens: Option<&lightcraft_develop::EmbeddedLens>,
 ) -> Option<CameraLook> {
-    // Logged under LIGHTCRAFT_PROFILE so a corpus run can count the outcome per gate.
+    // Logged under BROOKITEPHOTO_PROFILE so a corpus run can count the outcome per gate.
     let refuse = |why: &str| {
-        if std::env::var_os("LIGHTCRAFT_PROFILE").is_some() {
+        if std::env::var_os("BROOKITEPHOTO_PROFILE").is_some() {
             eprintln!("DNGTONE refused {why}");
         }
         None
@@ -286,7 +286,7 @@ pub(super) fn fit_dng_tone(
     if clips_more(&sensor, &reference, &fitted, &plain) {
         return refuse("clip");
     }
-    if std::env::var_os("LIGHTCRAFT_PROFILE").is_some() {
+    if std::env::var_os("BROOKITEPHOTO_PROFILE").is_some() {
         eprintln!("DNGTONE accepted");
     }
     Some(look)

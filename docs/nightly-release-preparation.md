@@ -88,7 +88,7 @@ those values in the same reviewed main change that `nightly-signer` is then adva
 ## Ownership and interface
 
 - `.github/workflows/nightly.yml`: default-main registration of the unsigned producer, named
-  `LightCraft unsigned nightly`, enabled for manual dispatch by `manual-actors`; no signing secrets
+  `BrookitePhoto unsigned nightly`, enabled for manual dispatch by `manual-actors`; no signing secrets
   may be passed or inherited.
 - `.github/workflows/nightly-sign.yml`: top-level signer registration, enabled for manual dispatch
   on `nightly-signer`, which carries a reviewed main commit. It rejects wrong repository/event/actual branch,

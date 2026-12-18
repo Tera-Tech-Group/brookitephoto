@@ -1,4 +1,4 @@
-// Written by `tools/lr_tone_charts.py base`: LightCraft's default base curve, fitted to the tool's neutral
+// Written by `tools/lr_tone_charts.py base`: BrookitePhoto's default base curve, fitted to the tool's neutral
 // grey-step chart (provenance in docs/default-tone.md). Knots of the curve only.
 
 /// The knots' range in stops of the chart's linear value: from the darkest grey step to white.

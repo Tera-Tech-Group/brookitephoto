@@ -2,7 +2,7 @@
 //! records how it was measured and fitted.
 //!
 //! A camera profile without a tone curve of its own (a DCP without `ProfileToneCurve`) leaves the base tone to the
-//! raw converter. Up to V17 LightCraft keeps the photo's own tone (the curve fitted to its camera JPEG,
+//! raw converter. Up to V17 BrookitePhoto keeps the photo's own tone (the curve fitted to its camera JPEG,
 //! `lightcraft_engine::files`). From V18 such a raw ([`SourceInfo::default_tone`]) gets a fitted default curve
 //! (`tools/lr_tone_charts.py base`, [`crate::default_tone_model`]): a monotone curve through 12 knots evenly spaced
 //! in stops, applied hue preserving on linear ProPhoto channels ([`rgb_tone`]). The curve is fitted to a chart

@@ -766,7 +766,7 @@ fn a_small_or_covered_face_box_can_be_removed() {
 }
 
 /// Adding a face model: the dialog shows the file's terms, the model is installed only once they are
-/// accepted, and a file LightCraft cannot use only says why.
+/// accepted, and a file BrookitePhoto cannot use only says why.
 #[test]
 fn adding_a_face_model_shows_its_terms_and_installs_only_once_accepted() {
     use crate::state::Dialog;
@@ -2285,7 +2285,7 @@ fn export_dialog_previews_the_watermark() {
     h.settle(SETTLE);
     assert!(preview(&mut h).is_none(), "no preview without a watermark");
     if let Some(crate::state::Dialog::Export { opts, .. }) = &mut h.app.ui.dialog {
-        opts.watermark = Some(lightcraft_engine::export::Watermark { text: "© LightCraft".into(), ..Default::default() });
+        opts.watermark = Some(lightcraft_engine::export::Watermark { text: "© BrookitePhoto".into(), ..Default::default() });
     }
     let t0 = Instant::now();
     while preview(&mut h).is_none() && t0.elapsed() < crate::headless::test_wait(Duration::from_secs(30)) {
@@ -4331,7 +4331,7 @@ fn return_commits_the_crop_tool() {
     assert_eq!(h.app.ui.right, crate::state::RightPanel::Edit, "no-op outside tools");
 }
 
-/// ⌘Q (File → Quit LightCraft) closes the window.
+/// ⌘Q (File → Quit BrookitePhoto) closes the window.
 #[test]
 fn cmd_q_quits() {
     let mut h = demo([900.0, 600.0]);
@@ -5542,7 +5542,7 @@ fn about_dialog_tabs_show_the_credits() {
     assert_eq!(h.app.ui.dialog, Some(crate::state::Dialog::About));
     let tree =
         |h: &Headless| craft::ui::runtime::inspect::recorded(&h.view.ctx, egui::Id::unique("about-app-contract")).expect("SDK About was painted");
-    for (tab, evidence) in [("Models", "Models"), ("Contributors", "Contributors"), ("About", "Join the ArtCraft Discord")] {
+    for (tab, evidence) in [("Models", "Models"), ("Contributors", "Contributors"), ("About", "Norite Suite")] {
         for _ in 0..5 {
             h.step();
         }

@@ -30,7 +30,7 @@ pub const DRIVE_ALMOST_FULL: &str = "Drive almost full";
 /// Heading of a notice about the graphics processor or the window's graphics.
 pub const GRAPHICS_PROBLEM: &str = "Graphics problem";
 /// Heading of the notice that the last session ended without a clean exit.
-pub const CLOSED_UNEXPECTEDLY: &str = "LightCraft closed unexpectedly";
+pub const CLOSED_UNEXPECTEDLY: &str = "BrookitePhoto closed unexpectedly";
 /// Heading of the notice that the session's exit could not be recorded.
 pub const CRASH_REPORTING_UNAVAILABLE: &str = "Crash reporting unavailable";
 /// Heading of a notice that the library's saved map source can't be used, so the map shows OpenStreetMap.
@@ -113,14 +113,14 @@ fn disk_check_wait(running_for: Option<std::time::Duration>, next_in: Option<std
 
 /// What to tell the user when GPU rendering is on (`enabled`) but the GPU could not be used for `reason`: only when no
 /// graphics adapter was found at all ("no GPU adapter among …", e.g. no Vulkan loader on Linux), which makes every
-/// render much slower without saying so. Nothing when it was turned off (preference, `LIGHTCRAFT_GPU`), a software
+/// render much slower without saying so. Nothing when it was turned off (preference, `BROOKITEPHOTO_GPU`), a software
 /// adapter was skipped, or it failed later; Settings ▸ Performance and Help ▸ System Info show those.
 pub fn gpu_notice(reason: Option<&str>, enabled: bool) -> Option<String> {
     if !enabled || !reason?.starts_with("no GPU adapter") {
         return None;
     }
     let mut text =
-        crate::i18n::tr("No graphics processor found: LightCraft renders on the CPU, which is much slower. Details in Help → System Info.")
+        crate::i18n::tr("No graphics processor found: BrookitePhoto renders on the CPU, which is much slower. Details in Help → System Info.")
             .to_string();
     if cfg!(target_os = "linux") {
         text.push(' ');
@@ -899,8 +899,8 @@ mod tests {
         assert_eq!(text.contains("nix develop"), cfg!(target_os = "linux"), "{text}");
         assert_eq!(gpu_notice(Some(none), false), None, "the preference is off");
         for reason in [
-            "disabled by LIGHTCRAFT_GPU=0",
-            "disabled by LIGHTCRAFT_GPU_BACKEND=off",
+            "disabled by BROOKITEPHOTO_GPU=0",
+            "disabled by BROOKITEPHOTO_GPU_BACKEND=off",
             "disabled by the GPU rendering preference (app.gpu)",
             "software adapter (llvmpipe (LLVM 19.1.7, 256 bits)) skipped: the CPU pipeline is faster",
             "stopped after a GPU failure: device lost",

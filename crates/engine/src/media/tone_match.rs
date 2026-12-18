@@ -1,4 +1,4 @@
-//! Matching a camera JPEG's tone and colour to LightCraft's own render of the same photo.
+//! Matching a camera JPEG's tone and colour to BrookitePhoto's own render of the same photo.
 
 use lightcraft_color::transfer::{decode_srgb8, encode_srgb8};
 use lightcraft_raster::Rgba8;
@@ -13,11 +13,11 @@ const GAIN: (f32, f32) = (0.25, 4.0);
 /// The aspect ratios of the two pictures may differ by this much (relative) and still be matched.
 const ASPECT_TOLERANCE: f32 = 0.02;
 
-/// Gives the camera's full-size JPEG `image` LightCraft's tone and colour at low frequency, taken
-/// from `reference` (LightCraft's own whole-frame render of the same photo, usually much smaller).
+/// Gives the camera's full-size JPEG `image` BrookitePhoto's tone and colour at low frequency, taken
+/// from `reference` (BrookitePhoto's own whole-frame render of the same photo, usually much smaller).
 ///
 /// Zoomed in on an unedited raw, the loupe shows the camera JPEG until the window render arrives;
-/// cameras with a dynamic-range optimiser (Sony DRO) lift shadows in it, which LightCraft's
+/// cameras with a dynamic-range optimiser (Sony DRO) lift shadows in it, which BrookitePhoto's
 /// camera-look fit deliberately leaves out, so the picture flickered between two exposures
 /// (issue #5629). This keeps the JPEG's fine detail (grain, sharpness) and takes the brightness and
 /// colour of each region from the reference: a low-resolution map of per-channel gains, each the

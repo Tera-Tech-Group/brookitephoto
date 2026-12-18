@@ -1,11 +1,11 @@
 //! `log` records on stderr for the native desktop app and CLI (#168). The web build installs
 //! eframe's `WebLogger` instead.
 //!
-//! Warnings and errors are shown by default. `LIGHTCRAFT_LOG` or `RUST_LOG` picks another level
-//! (`off`, `error`, `warn`, `info`, `debug`, `trace`); `LIGHTCRAFT_LOG` wins when both are set.
+//! Warnings and errors are shown by default. `BROOKITEPHOTO_LOG` or `RUST_LOG` picks another level
+//! (`off`, `error`, `warn`, `info`, `debug`, `trace`); `BROOKITEPHOTO_LOG` wins when both are set.
 //! `RUST_LOG` also accepts per-target directives (`lightcraft=debug,wgpu=warn`): a bare level
-//! applies to everything, and the most verbose `lightcraft…=level` directive sets LightCraft's.
-//! Below warnings only LightCraft's own records are shown, so `info` and `debug` aren't drowned
+//! applies to everything, and the most verbose `lightcraft…=level` directive sets BrookitePhoto's.
+//! Below warnings only BrookitePhoto's own records are shown, so `info` and `debug` aren't drowned
 //! out by the GPU and windowing libraries.
 
 use log::{Level, LevelFilter, Metadata, Record};
@@ -46,7 +46,7 @@ fn parse_level(s: &str) -> Option<LevelFilter> {
     }
 }
 
-/// The level that `LIGHTCRAFT_LOG` / `RUST_LOG` ask for; warnings when neither names one.
+/// The level that `BROOKITEPHOTO_LOG` / `RUST_LOG` ask for; warnings when neither names one.
 pub fn level_from(lightcraft_log: Option<&str>, rust_log: Option<&str>) -> LevelFilter {
     if let Some(l) = lightcraft_log.and_then(parse_level) {
         return l;
@@ -71,7 +71,7 @@ pub fn level_from(lightcraft_log: Option<&str>, rust_log: Option<&str>) -> Level
 /// Install the stderr logger at the level the environment asks for. Does nothing when a logger is
 /// already installed.
 pub fn install(prefix: &'static str) {
-    let level = level_from(std::env::var("LIGHTCRAFT_LOG").ok().as_deref(), std::env::var("RUST_LOG").ok().as_deref());
+    let level = level_from(std::env::var("BROOKITEPHOTO_LOG").ok().as_deref(), std::env::var("RUST_LOG").ok().as_deref());
     static LOGGER: std::sync::OnceLock<StderrLog> = std::sync::OnceLock::new();
     if log::set_logger(LOGGER.get_or_init(|| StderrLog::new(prefix, level))).is_ok() {
         log::set_max_level(level);
@@ -91,8 +91,8 @@ mod tests {
         assert_eq!(level_from(None, Some("TRACE")), LevelFilter::Trace);
         assert_eq!(level_from(None, Some("off")), LevelFilter::Off);
         assert_eq!(level_from(Some("info"), None), LevelFilter::Info);
-        assert_eq!(level_from(Some("error"), Some("debug")), LevelFilter::Error, "LIGHTCRAFT_LOG wins");
-        assert_eq!(level_from(Some("nonsense"), Some("debug")), LevelFilter::Debug, "an unknown LIGHTCRAFT_LOG is ignored");
+        assert_eq!(level_from(Some("error"), Some("debug")), LevelFilter::Error, "BROOKITEPHOTO_LOG wins");
+        assert_eq!(level_from(Some("nonsense"), Some("debug")), LevelFilter::Debug, "an unknown BROOKITEPHOTO_LOG is ignored");
     }
 
     #[test]

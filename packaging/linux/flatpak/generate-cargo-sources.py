@@ -370,8 +370,8 @@ def main() -> int:
         "--cache-dir",
         default=None,
         help=(
-            "git clone cache root (default: $XDG_CACHE_HOME/lightcraft-flatpak-cargo, "
-            "or ~/.cache/lightcraft-flatpak-cargo)"
+            "git clone cache root (default: $XDG_CACHE_HOME/brookitephoto-flatpak-cargo, "
+            "or ~/.cache/brookitephoto-flatpak-cargo)"
         ),
     )
     args = parser.parse_args()

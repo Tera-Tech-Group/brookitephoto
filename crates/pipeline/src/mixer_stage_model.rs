@@ -1,4 +1,4 @@
-// Written by `tools/lr_mixer_charts.py fit`: LightCraft's model of the colour mixer, fitted to the tool's OkLCh
+// Written by `tools/lr_mixer_charts.py fit`: BrookitePhoto's model of the colour mixer, fitted to the tool's OkLCh
 // charts (provenance in docs/mixer-stage.md). Constants of the model only.
 
 /// The model's reference chroma and lightness: `dc = (C - centre) / scale`, `dl` likewise.

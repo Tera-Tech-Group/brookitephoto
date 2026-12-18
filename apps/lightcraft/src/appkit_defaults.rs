@@ -2,14 +2,14 @@
 //! (macOS).
 //!
 //! AppKit puts "Send <app> Feedback" at the top of the Help menu for every app (Feedback
-//! Assistant's entry), beside LightCraft's own Help ▸ Send Feedback…. Setting `NSShowFeedbackMenu`
+//! Assistant's entry), beside BrookitePhoto's own Help ▸ Send Feedback…. Setting `NSShowFeedbackMenu`
 //! to `false` removes it (read on macOS 27 from the app's menu bar). AppKit reads the default when
 //! it builds the menus, so it is set before the menu bar exists.
 //!
 //! The value is written to the app's preferences (the safe `setBool:forKey:`; registering it only
 //! for the process takes `unsafe`, which this crate forbids) and written again at every start,
 //! except in a `--memory` session, which writes nothing (issue #164); a run with
-//! `LIGHTCRAFT_NO_PREFS` still writes it.
+//! `BROOKITEPHOTO_NO_PREFS` still writes it.
 
 use objc2_foundation::{NSString, NSUserDefaults};
 

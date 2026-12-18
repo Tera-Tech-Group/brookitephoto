@@ -1,4 +1,4 @@
-# LightCraft на русском
+# BrookitePhoto на русском
 
 Выберите **Настройки → Общие → Язык → Русский**. Выбор применяется сразу
 и сохраняется для следующего запуска (`language: "ru"` в `ui.json`).
@@ -19,5 +19,5 @@
 
 ```sh
 cargo test -p lightcraft-ui-egui i18n::tests -- --nocapture
-LIGHTCRAFT_LANGUAGE=ru lightcraft-cli snapshot --demo -o russian.png --size 1600x1000
+BROOKITEPHOTO_LANGUAGE=ru brookitephoto-cli snapshot --demo -o russian.png --size 1600x1000
 ```

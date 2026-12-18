@@ -13,7 +13,7 @@
 //!   start, not a dead one, and leaves the marker alone; a crash or kill releases the lock. A copy
 //!   whose start hangs without dying still holds it: end it to clear the way.
 //! - The renderer that worked is remembered (`<config>/window-renderer`, Windows only) and tried
-//!   first next time. `LIGHTCRAFT_GPU_BACKEND=dx12|vulkan|gl|glow` (or `WGPU_BACKEND`) forces one.
+//!   first next time. `BROOKITEPHOTO_GPU_BACKEND=dx12|vulkan|gl|glow` (or `WGPU_BACKEND`) forces one.
 
 use eframe::egui_wgpu::{WgpuConfiguration, WgpuSetup, WgpuSetupExisting};
 use eframe::wgpu;
@@ -24,7 +24,7 @@ use std::path::PathBuf;
 use std::sync::{Mutex, MutexGuard, PoisonError};
 
 /// Environment variable counting automatic relaunches after a failed start (bounds the chain).
-const RETRY_VAR: &str = "LIGHTCRAFT_WINDOW_RETRY";
+const RETRY_VAR: &str = "BROOKITEPHOTO_WINDOW_RETRY";
 /// Never more relaunches than renderers to try.
 const MAX_RETRIES: u32 = 4;
 
@@ -37,7 +37,7 @@ pub struct Chosen {
     pub notice: Option<String>,
 }
 
-/// Files under the settings folder (`None` dir: write nothing — `--memory`, `LIGHTCRAFT_NO_PREFS`).
+/// Files under the settings folder (`None` dir: write nothing — `--memory`, `BROOKITEPHOTO_NO_PREFS`).
 pub struct Files {
     dir: Option<PathBuf>,
     /// The marker this copy armed, with its lock held: the lock says "a start is in flight here".
@@ -184,7 +184,7 @@ impl Files {
 /// The renderer for this start: see the module docs.
 pub fn choose(files: &Files, compose_window: bool) -> Chosen {
     let forced =
-        backend::forced_window_renderer(std::env::var("LIGHTCRAFT_GPU_BACKEND").ok().as_deref(), std::env::var("WGPU_BACKEND").ok().as_deref());
+        backend::forced_window_renderer(std::env::var("BROOKITEPHOTO_GPU_BACKEND").ok().as_deref(), std::env::var("WGPU_BACKEND").ok().as_deref());
     let failed = files.take_failed();
     let remembered = if cfg!(windows) { Files::read(files.remembered()) } else { None };
     let compiled = wgpu::Instance::enabled_backend_features();
@@ -232,8 +232,8 @@ fn user_notice(failed: Option<WindowRenderer>, forced: Option<WindowRenderer>, p
             "{n} {app} now draws its window with {}. To choose another, start {app} with {var}=dx12, vulkan, gl or glow \
              (see docs/gpu-pipeline.md → Troubleshooting).",
             which.name(),
-            app = "LightCraft",
-            var = "LIGHTCRAFT_GPU_BACKEND",
+            app = "BrookitePhoto",
+            var = "BROOKITEPHOTO_GPU_BACKEND",
         )
     })
 }
@@ -348,9 +348,9 @@ pub fn check_pipeline(device: &wgpu::Device, build: impl FnOnce(&wgpu::Device)) 
 /// disk, or the retries are used up). `before_spawn` runs once the decision to retry is made and
 /// before the new process exists, so a resource the new process must own (the Nightly session
 /// lease) is released first. `cpu_only` keeps GPU compute off in the new process: this start
-/// turned it off for a crash or loss marker it removed, or a relaunch had set `LIGHTCRAFT_GPU=0`
+/// turned it off for a crash or loss marker it removed, or a relaunch had set `BROOKITEPHOTO_GPU=0`
 /// for it (which this process's children no longer inherit, so the retry sets it again). The new
-/// process gets `LIGHTCRAFT_GPU=0` unless the user's own off value is already in the environment,
+/// process gets `BROOKITEPHOTO_GPU=0` unless the user's own off value is already in the environment,
 /// which is left as it is. If this start was itself a GPU-loss restart, the retry carries that
 /// marker forward so the window that comes up still shows the reset notice and keeps the
 /// repeat-loss guard.
@@ -369,7 +369,7 @@ pub fn relaunch_after_failure(files: &Files, cpu_only: bool, before_spawn: impl 
 /// The window stopped on a lost GPU device (issue #1337): start the app again with `args`, which
 /// renders on the CPU. Counts against the same bound as [`relaunch_after_failure`], so a device
 /// that keeps dying ends in the dialog, not a loop. `false`: not relaunched.
-/// `cpu_only` keeps GPU compute off in the new process (it gets `LIGHTCRAFT_GPU=0`, unless the
+/// `cpu_only` keeps GPU compute off in the new process (it gets `BROOKITEPHOTO_GPU=0`, unless the
 /// user's own off value is already set and is left as it is), for when the loss could not be
 /// recorded in the settings folder.
 pub fn relaunch_after_gpu_lost(args: Vec<std::ffi::OsString>, cpu_only: bool, before_spawn: impl FnOnce()) -> bool {
@@ -379,12 +379,12 @@ pub fn relaunch_after_gpu_lost(args: Vec<std::ffi::OsString>, cpu_only: bool, be
 
 /// Set on the process [`relaunch_after_gpu_lost`] starts (and on a renderer retry of it), so it can
 /// say why it restarted.
-const GPU_LOST_VAR: &str = "LIGHTCRAFT_GPU_LOST_RESTART";
-/// Set alongside `LIGHTCRAFT_GPU=0` when a relaunch turned GPU compute off itself, so child
-/// processes drop the relaunch's `LIGHTCRAFT_GPU` while a user's own `LIGHTCRAFT_GPU=0` stays.
-const RELAUNCH_CPU_ONLY_VAR: &str = "LIGHTCRAFT_GPU_RELAUNCH_CPU_ONLY";
+const GPU_LOST_VAR: &str = "BROOKITEPHOTO_GPU_LOST_RESTART";
+/// Set alongside `BROOKITEPHOTO_GPU=0` when a relaunch turned GPU compute off itself, so child
+/// processes drop the relaunch's `BROOKITEPHOTO_GPU` while a user's own `BROOKITEPHOTO_GPU=0` stays.
+const RELAUNCH_CPU_ONLY_VAR: &str = "BROOKITEPHOTO_GPU_RELAUNCH_CPU_ONLY";
 /// Environment variable that disables GPU compute for the process (`lightcraft-gpu`).
-const GPU_VAR: &str = "LIGHTCRAFT_GPU";
+const GPU_VAR: &str = "BROOKITEPHOTO_GPU";
 
 /// One-shot environment markers carried across an automatic relaunch, read once at start-up.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -392,15 +392,15 @@ pub struct RelaunchEnv {
     /// This start is part of a GPU-loss restart chain: made by [`relaunch_after_gpu_lost`], or by a
     /// renderer retry of such a start.
     pub after_gpu_lost: bool,
-    /// The relaunch itself set `LIGHTCRAFT_GPU=0`, so children must not inherit it.
+    /// The relaunch itself set `BROOKITEPHOTO_GPU=0`, so children must not inherit it.
     pub relaunch_set_gpu_off: bool,
 }
 
 impl RelaunchEnv {
     /// Decide this start's relaunch state from the raw environment values.
     ///
-    /// `LIGHTCRAFT_GPU` is marked for stripping only when [`RELAUNCH_CPU_ONLY_VAR`] says the
-    /// relaunch set it, never when a user set `LIGHTCRAFT_GPU=0` themselves.
+    /// `BROOKITEPHOTO_GPU` is marked for stripping only when [`RELAUNCH_CPU_ONLY_VAR`] says the
+    /// relaunch set it, never when a user set `BROOKITEPHOTO_GPU=0` themselves.
     pub fn from_env(gpu_lost: Option<&str>, relaunch_cpu_only: Option<&str>) -> Self {
         Self { after_gpu_lost: gpu_lost == Some("1"), relaunch_set_gpu_off: relaunch_cpu_only == Some("1") }
     }
@@ -450,12 +450,12 @@ pub fn strip_relaunch_env(cmd: &mut std::process::Command) {
     relaunch_env().strip_from(cmd);
 }
 
-/// Matches `lightcraft_gpu::env_disabled`'s accepted off values for `LIGHTCRAFT_GPU`.
+/// Matches `lightcraft_gpu::env_disabled`'s accepted off values for `BROOKITEPHOTO_GPU`.
 fn is_gpu_disabled_value(value: Option<&str>) -> bool {
     value.is_some_and(|v| matches!(v.trim(), "0" | "off" | "false" | "no"))
 }
 
-/// Why LightCraft is relaunching itself.
+/// Why BrookitePhoto is relaunching itself.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum RespawnReason {
     /// Pre-app renderer startup failed: try the next renderer, carrying [`GPU_LOST_VAR`] forward
@@ -469,7 +469,7 @@ enum RespawnReason {
 /// and any markers needed for the new launch. A pre-app renderer retry after a GPU-loss restart
 /// keeps [`GPU_LOST_VAR`] so the window that opens still shows the reset notice and keeps the
 /// repeat-loss guard; an ordinary renderer retry does not. When the user already disabled GPU
-/// compute via `LIGHTCRAFT_GPU`, leave that variable alone without setting
+/// compute via `BROOKITEPHOTO_GPU`, leave that variable alone without setting
 /// [`RELAUNCH_CPU_ONLY_VAR`] so later children keep the user's setting.
 fn build_respawn_command(
     exe: &std::path::Path,
@@ -754,8 +754,10 @@ mod tests {
     #[test]
     fn the_window_marker_is_written_while_the_renderer_is_probed() {
         // glow is taken without a probe, so a forced glow arms nothing here
-        let forced =
-            backend::forced_window_renderer(std::env::var("LIGHTCRAFT_GPU_BACKEND").ok().as_deref(), std::env::var("WGPU_BACKEND").ok().as_deref());
+        let forced = backend::forced_window_renderer(
+            std::env::var("BROOKITEPHOTO_GPU_BACKEND").ok().as_deref(),
+            std::env::var("WGPU_BACKEND").ok().as_deref(),
+        );
         if forced == Some(WindowRenderer::Glow) {
             return;
         }
@@ -771,7 +773,7 @@ mod tests {
     }
 
     /// Issue #5513: one-shot relaunch markers are stripped from spawned children, while a user's
-    /// own `LIGHTCRAFT_GPU=0` is never dropped.
+    /// own `BROOKITEPHOTO_GPU=0` is never dropped.
     #[test]
     fn relaunch_env_strips_relaunch_markers_and_keeps_user_gpu_setting() {
         let plain = RelaunchEnv::from_env(None, None);
@@ -785,7 +787,7 @@ mod tests {
         assert_eq!(cmd_env(&child, GPU_LOST_VAR), Some(None), "restart marker stripped");
         assert_eq!(cmd_env(&child, RELAUNCH_CPU_ONLY_VAR), Some(None), "cpu-only marker stripped");
         assert_eq!(cmd_env(&child, RETRY_VAR), Some(None), "retry counter stripped");
-        assert_eq!(cmd_env(&child, GPU_VAR), None, "user's LIGHTCRAFT_GPU left untouched");
+        assert_eq!(cmd_env(&child, GPU_VAR), None, "user's BROOKITEPHOTO_GPU left untouched");
 
         let gpu_lost_cpu_only = RelaunchEnv::from_env(Some("1"), Some("1"));
         assert!(gpu_lost_cpu_only.after_gpu_lost && gpu_lost_cpu_only.relaunch_set_gpu_off);
@@ -793,31 +795,31 @@ mod tests {
         gpu_lost_cpu_only.strip_from(&mut child);
         assert_eq!(cmd_env(&child, GPU_LOST_VAR), Some(None));
         assert_eq!(cmd_env(&child, RELAUNCH_CPU_ONLY_VAR), Some(None));
-        assert_eq!(cmd_env(&child, GPU_VAR), Some(None), "relaunch-set LIGHTCRAFT_GPU=0 stripped");
+        assert_eq!(cmd_env(&child, GPU_VAR), Some(None), "relaunch-set BROOKITEPHOTO_GPU=0 stripped");
 
         let ignored = RelaunchEnv::from_env(Some("0"), Some(""));
         assert!(!ignored.after_gpu_lost && !ignored.relaunch_set_gpu_off);
     }
 
     /// Issue #5513: respawning strips stale markers first, sets the cpu-only marker only when the
-    /// relaunch itself turned the GPU off, and never overwrites or marks a user's `LIGHTCRAFT_GPU=0`.
+    /// relaunch itself turned the GPU off, and never overwrites or marks a user's `BROOKITEPHOTO_GPU=0`.
     #[test]
     fn respawn_command_strips_stale_markers_and_preserves_user_gpu_setting() {
         let exe = std::path::Path::new("lightcraft");
         let args = [std::ffi::OsString::from("--no-demo")];
 
-        // GPU-loss relaunch when the loss could not be recorded and the user did not set LIGHTCRAFT_GPU.
+        // GPU-loss relaunch when the loss could not be recorded and the user did not set BROOKITEPHOTO_GPU.
         let cmd = build_respawn_command(exe, &args, 0, RelaunchEnv::from_env(None, None), None, RespawnReason::GpuLost, true);
         assert_eq!(cmd_env(&cmd, GPU_LOST_VAR), Some(Some(std::ffi::OsStr::new("1"))));
         assert_eq!(cmd_env(&cmd, GPU_VAR), Some(Some(std::ffi::OsStr::new("0"))));
         assert_eq!(cmd_env(&cmd, RELAUNCH_CPU_ONLY_VAR), Some(Some(std::ffi::OsStr::new("1"))));
         assert_eq!(cmd_env(&cmd, RETRY_VAR), Some(Some(std::ffi::OsStr::new("1"))));
 
-        // GPU-loss relaunch when the user already set LIGHTCRAFT_GPU=0: preserve the user's setting.
+        // GPU-loss relaunch when the user already set BROOKITEPHOTO_GPU=0: preserve the user's setting.
         let cmd = build_respawn_command(exe, &args, 0, RelaunchEnv::from_env(None, None), Some("0"), RespawnReason::GpuLost, true);
         assert_eq!(cmd_env(&cmd, GPU_LOST_VAR), Some(Some(std::ffi::OsStr::new("1"))));
-        assert_eq!(cmd_env(&cmd, RELAUNCH_CPU_ONLY_VAR), Some(None), "do not claim ownership of user's LIGHTCRAFT_GPU");
-        assert_eq!(cmd_env(&cmd, GPU_VAR), None, "user's LIGHTCRAFT_GPU is inherited untouched");
+        assert_eq!(cmd_env(&cmd, RELAUNCH_CPU_ONLY_VAR), Some(None), "do not claim ownership of user's BROOKITEPHOTO_GPU");
+        assert_eq!(cmd_env(&cmd, GPU_VAR), None, "user's BROOKITEPHOTO_GPU is inherited untouched");
 
         // Renderer-failure relaunch after a cpu_only GPU-loss restart with cpu_only=false strips
         // the cpu-only markers while preserving the GPU-loss restart marker.
@@ -835,7 +837,7 @@ mod tests {
         assert_eq!(cmd_env(&cmd, RELAUNCH_CPU_ONLY_VAR), Some(Some(std::ffi::OsStr::new("1"))));
     }
 
-    /// A pre-app renderer retry after a GPU-loss restart preserves `LIGHTCRAFT_GPU_LOST_RESTART`
+    /// A pre-app renderer retry after a GPU-loss restart preserves `BROOKITEPHOTO_GPU_LOST_RESTART`
     /// so the window that comes up still shows the reset notice and keeps the repeat-loss guard;
     /// an ordinary renderer retry or a spawned child process strips it.
     #[test]

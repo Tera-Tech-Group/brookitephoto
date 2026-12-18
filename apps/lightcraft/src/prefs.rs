@@ -43,9 +43,9 @@ pub(crate) fn as_remembered(
 pub(crate) const MAXIMIZE_LATER: bool = cfg!(target_os = "windows");
 
 /// `<config>/ui.json`, the saved UI state and app settings — `None` when nothing is read or
-/// written: `LIGHTCRAFT_NO_PREFS` (tests, scripts) or no home folder.
+/// written: `BROOKITEPHOTO_NO_PREFS` (tests, scripts) or no home folder.
 pub(crate) fn prefs_path() -> Option<std::path::PathBuf> {
-    if std::env::var_os("LIGHTCRAFT_NO_PREFS").is_some() {
+    if std::env::var_os("BROOKITEPHOTO_NO_PREFS").is_some() {
         return None;
     }
     config_dir().map(|d| d.join("ui.json"))
@@ -158,7 +158,7 @@ pub(crate) fn write_atomic(path: &std::path::Path, bytes: &[u8]) -> std::io::Res
 /// library it opened is saved then).
 #[derive(Default)]
 pub(crate) struct PrefsWriter {
-    /// Where to write; `None` writes nothing (`--memory`, `LIGHTCRAFT_NO_PREFS`, no home folder).
+    /// Where to write; `None` writes nothing (`--memory`, `BROOKITEPHOTO_NO_PREFS`, no home folder).
     pub(crate) path: Option<std::path::PathBuf>,
     pub(crate) written: Vec<u8>,
     pub(crate) library: String,
@@ -272,7 +272,7 @@ impl PrefsWriter {
                     log::warn!("{e}");
                     app.notices.push(lightcraft_ui_egui::panels::notices::Notice::new(
                         lightcraft_ui_egui::panels::notices::SETTINGS_NOT_SAVED,
-                        format!("{e}. LightCraft keeps trying."),
+                        format!("{e}. BrookitePhoto keeps trying."),
                     ));
                 }
                 self.failing = true;

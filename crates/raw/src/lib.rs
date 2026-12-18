@@ -1,4 +1,4 @@
-//! RAW decoding for LightCraft.
+//! RAW decoding for BrookitePhoto.
 //!
 //! - [`probe`] recognises raw containers; [`decode`] turns a file into a [`RawImage`] (sensor data + everything
 //!   needed to render it: CFA, black/white levels, active area, default crop, orientation, DNG colour tags,
@@ -215,7 +215,7 @@ pub struct ColorData {
     /// balance scale reads As Shot from these instead. Not a DNG tag.
     ///
     /// Preparatory (issue #4078): nothing sets this for a decoded file yet. The RAW converter (`convert::color`)
-    /// passes `None` until LightCraft's `craft-raw` pin includes craft-libs#1413 and a follow-up maps its value, so
+    /// passes `None` until BrookitePhoto's `craft-raw` pin includes craft-libs#1413 and a follow-up maps its value, so
     /// real M / S files still read As Shot from their unit multipliers.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub balanced_with: Option<[f32; 3]>,

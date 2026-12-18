@@ -35,7 +35,7 @@ fn camera_previews_are_kept_for_a_revisit_and_full_size_ones_are_not() {
     assert_eq!(full.embedded.as_ref().map(|e| e.2), Some(8192));
     assert_ne!(full.key, s.quick_view_job(PhotoId(1), 48, true).unwrap().key);
     assert_eq!(full.run().quick, Some(QuickSource::Embedded));
-    // issue #5629: asked to match LightCraft's render, with none kept, the camera's own look stays off screen
+    // issue #5629: asked to match BrookitePhoto's render, with none kept, the camera's own look stays off screen
     let matched = s.embedded_full_job(PhotoId(1), 8192, Some(true)).unwrap();
     assert_ne!(matched.key, s.embedded_full_job(PhotoId(1), 8192, None).unwrap().key, "a matched JPEG replaces the camera's");
     assert!(matched.run().rendered.is_err(), "nothing to match it to");
@@ -120,7 +120,7 @@ fn a_virtual_copy_has_its_own_stand_in_keys() {
     assert_ne!(full(&mut s, 1), full(&mut s, 2));
 }
 
-/// Settings saved by a newer LightCraft (a process number this build doesn't know) render with
+/// Settings saved by a newer BrookitePhoto (a process number this build doesn't know) render with
 /// this build's latest process, and a build that resolved the number to an older process
 /// cached other pixels under the same settings hash: the persistent keys (thumbnails, the
 /// loupe's view render, variants) name the process the settings render with, so those are

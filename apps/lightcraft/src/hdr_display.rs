@@ -95,7 +95,7 @@ pub fn preferred_hdr_format(available: &[TextureFormat], platform: Platform) -> 
 /// The decision for the window: `target` is the format the renderer configured (`None`: the glow
 /// renderer or no wgpu state), `display_headroom` the display's current peak over SDR white as the
 /// OS reports it (`None`: unknown, `Some(1.0)`: an SDR display or HDR switched off in the OS),
-/// `disabled` the user's opt-out (`LIGHTCRAFT_HDR_DISPLAY=0`).
+/// `disabled` the user's opt-out (`BROOKITEPHOTO_HDR_DISPLAY=0`).
 pub fn choose(target: Option<TextureFormat>, platform: Platform, display_headroom: Option<f32>, disabled: bool) -> DisplayOutput {
     if disabled {
         return DisplayOutput::Sdr { reason: "HDR display is switched off" };
@@ -118,7 +118,7 @@ pub fn choose(target: Option<TextureFormat>, platform: Platform, display_headroo
 
 /// The decision for this start, logged once (the window renderer's `target` format).
 pub fn report(target: Option<TextureFormat>) -> DisplayOutput {
-    let disabled = std::env::var("LIGHTCRAFT_HDR_DISPLAY").ok().is_some_and(|v| matches!(v.trim(), "0" | "off" | "false" | "no"));
+    let disabled = std::env::var("BROOKITEPHOTO_HDR_DISPLAY").ok().is_some_and(|v| matches!(v.trim(), "0" | "off" | "false" | "no"));
     // no OS headroom query is wired yet: unknown, so SDR unless everything else is HDR-ready
     let out = choose(target, Platform::current(), None, disabled);
     match out {

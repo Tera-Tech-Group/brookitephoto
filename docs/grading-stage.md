@@ -3,7 +3,7 @@
 > **Changes:** [revision history](#revision-history)
 
 Process V18 renders Colour Grading (the shadows, midtones, highlights and global wheels with Blending and Balance) the
-way Lightroom does, with LightCraft's own model fitted to measurements of Camera Raw's output. V1 to V17 are unchanged
+way Lightroom does, with BrookitePhoto's own model fitted to measurements of Camera Raw's output. V1 to V17 are unchanged
 (`docs/process-versions.md`). The code is `crates/pipeline/src/grading_stage.rs`, the model's fitted constants
 `crates/pipeline/src/grading_stage_model.rs`, and the GPU kernel's `measured_grade` in
 `crates/gpu/src/wgsl/finish.wgsl`.

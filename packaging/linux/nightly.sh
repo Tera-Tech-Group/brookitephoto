@@ -30,7 +30,7 @@ if command -v strip >/dev/null 2>&1 && cmp -s <(printf '\177ELF') <(head -c 4 "$
   strip --strip-debug "$STAGE/lightcraft-bin"
 fi
 install -m755 "$HERE/nightly-tar-launch.sh" "$STAGE/lightcraft"
-install -m644 "$ROOT/assets/app-icon/lightcraft-nightly.png" "$STAGE/lightcraft-nightly.png"
+install -m644 "$ROOT/assets/app-icon/brookitephoto-nightly.png" "$STAGE/brookitephoto-nightly.png"
 nightly_copy_notices "$STAGE"
 # The private mktemp cwd is the helper authority root, not a CLI path parent.
 (cd "$NIGHTLY_WORK" && python3 "$ROOT/packaging/nightly-archive.py" linux stage archive.tar.gz)

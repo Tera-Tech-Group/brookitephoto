@@ -1,4 +1,4 @@
-//! Windows only: embed the app icon and version info (VERSIONINFO) into `lightcraft.exe`, so
+//! Windows only: embed the app icon and version info (VERSIONINFO) into `brookitephoto.exe`, so
 //! Explorer, the taskbar, the Start menu and Alt-Tab show the lynx.
 //!
 //! On every other target this does nothing. A missing resource compiler is a warning, so a
@@ -25,8 +25,8 @@ fn main() {
             std::process::exit(1);
         }
     };
-    println!("cargo:rerun-if-changed=../../assets/app-icon/lightcraft.ico");
-    println!("cargo:rerun-if-changed=../../assets/app-icon/lightcraft-nightly.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/brookitephoto.ico");
+    println!("cargo:rerun-if-changed=../../assets/app-icon/brookitephoto-nightly.ico");
     println!("cargo:rerun-if-env-changed=LIGHTCRAFT_REQUIRE_WINRES");
     println!("cargo:rerun-if-env-changed=LIGHTCRAFT_VERSION");
     println!("cargo:rerun-if-env-changed=LIGHTCRAFT_OVERRIDE_VERSION");
@@ -56,13 +56,14 @@ fn main() {
     }
     let mut res = winresource::WindowsResource::new();
     res.set_icon(build_channel::windows_icon_path(nightly))
-        .set("ProductName", if nightly { "LightCraft Nightly" } else { "LightCraft" })
+        .set("ProductName", if nightly { "BrookitePhoto Nightly" } else { "BrookitePhoto" })
+        .set("CompanyName", "Norite")
         .set(
             "FileDescription",
-            if nightly { "LightCraft Nightly photo library and raw developer" } else { "LightCraft photo library and raw developer" },
+            if nightly { "BrookitePhoto Nightly photo library and raw developer" } else { "BrookitePhoto photo library and raw developer" },
         )
-        .set("LegalCopyright", "Copyright (c) the LightCraft authors. MIT OR Apache-2.0.")
-        .set("OriginalFilename", "lightcraft.exe")
+        .set("LegalCopyright", "Copyright © Norite. Based on LightCraft (MIT OR Apache-2.0).")
+        .set("OriginalFilename", "brookitephoto.exe")
         .set("InternalName", "lightcraft");
     if nightly {
         // The Launcher verifies the PE ProductVersion against the exact feed identity, not FileVersion.
@@ -72,6 +73,6 @@ fn main() {
         if std::env::var_os("LIGHTCRAFT_REQUIRE_WINRES").is_some() {
             panic!("embedding Windows resources failed: {e}");
         }
-        println!("cargo:warning=lightcraft.exe built without icon/version resources: {e}");
+        println!("cargo:warning=brookitephoto.exe built without icon/version resources: {e}");
     }
 }

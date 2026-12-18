@@ -6,7 +6,7 @@ use crate::encode::{EncodeImage, EncodeMeta};
 use crate::{Error, Result};
 use serde::{Deserialize, Serialize};
 
-/// Encoder effort exposed by LightCraft's export settings.
+/// Encoder effort exposed by BrookitePhoto's export settings.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum JxlEffort {
@@ -61,7 +61,7 @@ impl Default for JxlOptions {
     }
 }
 
-/// Encode JPEG XL while preserving LightCraft's public option and metadata types.
+/// Encode JPEG XL while preserving BrookitePhoto's public option and metadata types.
 #[cfg(feature = "jxl")]
 pub fn encode_jxl(image: &EncodeImage, options: &JxlOptions, metadata: &EncodeMeta) -> Result<Vec<u8>> {
     image.validate()?;

@@ -43,7 +43,7 @@ pub struct QuickJob {
     /// The original's path and the check of whether it is online only: then only kept pictures answer (the cached
     /// renders and a kept embedded preview) and the file is never read ([`RenderJob::cache_only`]).
     pub cache_only: Option<(super::render::CacheOnly, String)>,
-    /// LightCraft's own view render to match an embedded preview's tone and colour to (the loupe's
+    /// BrookitePhoto's own view render to match an embedded preview's tone and colour to (the loupe's
     /// full-size camera JPEG, issue #5629): (cache, key, the original's key when that one is salted
     /// for an offline Smart Preview). Applied to the picture shown, never to a copy kept in
     /// [`Self::embedded_cache`].
@@ -133,7 +133,7 @@ impl QuickJob {
             if let Some(image) = image {
                 if self.minimum_embedded_edge.is_none_or(|minimum| image.width.max(image.height) >= minimum) {
                     let mut image = image;
-                    // asked to match LightCraft's render: without one to match (or of another
+                    // asked to match BrookitePhoto's render: without one to match (or of another
                     // shape) the camera's own look must not show over it (issue #5629)
                     if let Some((cache, key, original)) = &self.tone_reference {
                         // (the original's render first, as the loupe's cached view takes it)

@@ -1,4 +1,4 @@
-//! Skylar's four visual classes, checked on LightCraft's ported windows: a region that should carry a
+//! Skylar's four visual classes, checked on BrookitePhoto's ported windows: a region that should carry a
 //! panel's fill must be painted with it, not left showing the window through, and no bar may be drawn
 //! without its own background. (DesignCraft found these by eye on the Mac build; these are the guards.)
 

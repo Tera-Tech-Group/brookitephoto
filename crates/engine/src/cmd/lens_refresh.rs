@@ -7,7 +7,7 @@
 //! its settings).
 //!
 //! Split like [`super::recheck`] so the app probes on a worker thread: [`missing`] lists what to probe (no
-//! file-system calls), [`probe`] reads the files without the session, [`apply`] applies the results as LightCraft's
+//! file-system calls), [`probe`] reads the files without the session, [`apply`] applies the results as BrookitePhoto's
 //! own bookkeeping (journaled, not an undo step). Agents and tests use `library.refreshLensProfiles`.
 
 use lightcraft_catalog::{Catalog, Op, Photo, PhotoId};
@@ -102,7 +102,7 @@ pub(crate) fn coverage(db: &lightcraft_lensdb::LensDb, camera: &str, lens_make: 
 /// whose built-in lens it knows (`ids`: only these; virtual copies follow the photo they were copied from). With
 /// `again` (the database's files were replaced, or an agent asked for every photo), also the raws whose profile came
 /// from the database (the new data may give another one, or none) and the other raws whose file named no lens when
-/// they were imported (a newer LightCraft may read their lens).
+/// they were imported (a newer BrookitePhoto may read their lens).
 ///
 /// A library-wide listing (`ids` `None`, not `again`) leaves out the photos whose file was already read against
 /// this database and gave no profile ([`Photo::lens_checked`], issue #3767): knowing a lens by name here doesn't
@@ -287,7 +287,7 @@ impl NoProfile {
     pub fn message(&self) -> String {
         match self {
             NoProfile::RenderedImage => "Lens profiles apply to raw files only. Any correction the camera made is already in this image.".into(),
-            NoProfile::PreviewOnly => "Lens profiles apply to raws LightCraft develops. This one is shown from its embedded preview.".into(),
+            NoProfile::PreviewOnly => "Lens profiles apply to raws BrookitePhoto develops. This one is shown from its embedded preview.".into(),
             NoProfile::Video => "Lens profiles apply to photos only.".into(),
             NoProfile::NoLens => "This file names no lens.".into(),
             NoProfile::NotFound(lens) => format!("No lens profile found for {lens}."),
@@ -350,7 +350,7 @@ fn download(s: &mut Session, _: &Value) -> Result<Value> {
 
 /// Fetch the database into `dir` and select it, so this session reads it once it is in place (a session that
 /// selected no database, e.g. a bare headless one, would otherwise download it and go on without it; the user's
-/// `LIGHTCRAFT_LENSFUN_DIR` still wins). Until the download is whole the folder has no marker and isn't read.
+/// `BROOKITEPHOTO_LENSFUN_DIR` still wins). Until the download is whole the folder has no marker and isn't read.
 pub fn start_download(
     s: &mut Session,
     dir: &std::path::Path,
@@ -395,7 +395,7 @@ pub fn specs() -> Vec<CommandSpec> {
             "Download the Lens Database",
             [],
             None,
-            "{} — fetch lensfun's lens database (CC BY-SA 3.0, pinned to one commit, checked file by file) into the app's data folder in the background, with an activity row, and read lens profiles from it once it is in place (unless LIGHTCRAFT_LENSFUN_DIR names another folder); the desktop app offers it on its first launch and in Settings. LIGHTCRAFT_LENSFUN_URL lists other places to fetch the same files from → {started, dir}",
+            "{} — fetch lensfun's lens database (CC BY-SA 3.0, pinned to one commit, checked file by file) into the app's data folder in the background, with an activity row, and read lens profiles from it once it is in place (unless BROOKITEPHOTO_LENSFUN_DIR names another folder); the desktop app offers it on its first launch and in Settings. BROOKITEPHOTO_LENSFUN_URL lists other places to fetch the same files from → {started, dir}",
             always,
             download
         ),

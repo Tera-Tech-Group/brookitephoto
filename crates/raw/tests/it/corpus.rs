@@ -1008,7 +1008,7 @@ fn verify_sensor_arrays(cases: &[(&str, usize, usize, u64, u64)]) -> usize {
     seen
 }
 
-/// Regression values from LightCraft's decoder with the derived companding curve; the 12-bit codes before the curve
+/// Regression values from BrookitePhoto's decoder with the derived companding curve; the 12-bit codes before the curve
 /// were verified against the black-box oracle in Phase 0 (docs/arw6-compression.md). The files are CC0 from RawDB, one
 /// per geometry and compression mode.
 #[test]
@@ -1439,7 +1439,7 @@ fn corpus_kodak_dcs520c() {
 }
 
 /// Fujifilm RAF lens tables (`0xf00b` distortion, `0xf010` vignetting) become a warp and a vignette gain for the
-/// cameras whose geometry was checked against the camera JPEG (docs/fuji-lens-corrections.md). Reads `LIGHTCRAFT_FUJI` (a folder
+/// cameras whose geometry was checked against the camera JPEG (docs/fuji-lens-corrections.md). Reads `BROOKITEPHOTO_FUJI` (a folder
 /// of RAFs or of per-model folders, e.g. the CC0 pixls set) or the corpus' `raf-fuji*` files; skips when absent.
 #[test]
 fn fuji_embedded_lens_tables_follow_the_validated_models() {
@@ -1455,7 +1455,7 @@ fn fuji_embedded_lens_tables_follow_the_validated_models() {
         }
     }
     let mut files = Vec::new();
-    match std::env::var_os("LIGHTCRAFT_FUJI") {
+    match std::env::var_os("BROOKITEPHOTO_FUJI") {
         Some(dir) => collect(Path::new(&dir), 0, &mut files),
         None => {
             collect(&corpus_root().join("raw"), 1, &mut files);

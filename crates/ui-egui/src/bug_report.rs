@@ -1,5 +1,5 @@
 //! Help ▸ Report a Bug… (issue #1015): a bug report as a text file to attach and a pre-filled GitHub
-//! issue. It holds what happened, the System Info rows and the logs. LightCraft uploads nothing itself:
+//! issue. It holds what happened, the System Info rows and the logs. BrookitePhoto uploads nothing itself:
 //! the file is written next to the logs and shown in the file manager, and the issue opens in the
 //! browser with its text in the link (so that text reaches GitHub's page), for the person to check
 //! and submit there themselves.
@@ -293,7 +293,7 @@ pub fn file_text(rows: &[(String, String)], opts: &ReportOptions, logs: &[(Strin
     let home = home_dir();
     let private = |t: &str| if opts.private { redact(t, home.as_deref()) } else { t.to_string() };
     let mut out = format!(
-        "LightCraft bug report, {when}\n\n== What happened ==\n{}\n\n== System ==\n{}",
+        "BrookitePhoto bug report, {when}\n\n== What happened ==\n{}\n\n== System ==\n{}",
         private(opts.what.trim()),
         private(&system_text(rows))
     );
@@ -433,7 +433,7 @@ pub fn dialog_body(ui: &mut egui::Ui, t: &crate::theme::Tokens, opts: &mut Repor
     ui.set_min_width(520.0);
     ui.label(
         egui::RichText::new(tr(
-            "LightCraft uploads nothing itself. Create Report saves a report file to attach, and opens a new GitHub issue in your browser filled in with what is shown below: check it there before you submit it.",
+            "BrookitePhoto uploads nothing itself. Create Report saves a report file to attach, and opens a new GitHub issue in your browser filled in with what is shown below: check it there before you submit it.",
         ))
         .color(t.text_dim),
     );
@@ -480,12 +480,12 @@ mod tests {
     use super::*;
 
     fn rows() -> Vec<(String, String)> {
-        vec![("Version".into(), "0.6.0".into()), ("Library".into(), "/Users/ann/Pictures/LightCraft Library".into())]
+        vec![("Version".into(), "0.6.0".into()), ("Library".into(), "/Users/ann/Pictures/BrookitePhoto Library".into())]
     }
 
     fn log(tail: &str) -> LogInfo {
         LogInfo {
-            name: "lightcraft.log".into(),
+            name: "brookitephoto.log".into(),
             path: String::new(),
             bytes: tail.len() as u64,
             tail: tail.into(),
@@ -502,7 +502,10 @@ mod tests {
         // quoted, in brackets, other cases and Windows paths
         assert_eq!(redact(r#"opened "C:\Users\ann\a b.HEIC" (DSC_1.nef)"#, Some(r"C:\Users\ann")), r#"opened "~\<photo>.HEIC" (<photo>.nef)"#);
         // other files and plain words keep their names
-        assert_eq!(redact("wrote /tmp/lightcraft.log and settings.json at 1.5 s", home), "wrote /tmp/lightcraft.log and settings.json at 1.5 s");
+        assert_eq!(
+            redact("wrote /tmp/brookitephoto.log and settings.json at 1.5 s", home),
+            "wrote /tmp/brookitephoto.log and settings.json at 1.5 s"
+        );
         assert_eq!(redact("no home given: /Users/ann/x.jpg", None), "no home given: /Users/ann/<photo>.jpg");
         // never cuts inside a character
         assert_eq!(redact("写真/桜.jpg ✓", None), "写真/<photo>.jpg ✓");
@@ -553,7 +556,7 @@ mod tests {
     fn this_runs_log_is_chosen_by_name_not_position() {
         let older =
             LogInfo { name: "lightcraft.1.log".into(), path: String::new(), bytes: 1, tail: String::new(), current: false, text: Default::default() };
-        let current = LogInfo { current: true, name: "lightcraft.log".into(), ..older.clone() };
+        let current = LogInfo { current: true, name: "brookitephoto.log".into(), ..older.clone() };
         let both_logs = [older.clone(), current.clone()];
         let opts = ReportOptions::default();
         assert!(chosen(std::slice::from_ref(&older), &opts).is_empty(), "only an older log: none is this run's");
@@ -567,7 +570,7 @@ mod tests {
     #[test]
     fn a_dialog_clone_shares_its_log_text() {
         let big: std::sync::Arc<str> = "a log line\n".repeat(400_000).into();
-        let log = LogInfo { name: "lightcraft.log".into(), path: String::new(), bytes: 1, tail: String::new(), current: true, text: big.clone() };
+        let log = LogInfo { name: "brookitephoto.log".into(), path: String::new(), bytes: 1, tail: String::new(), current: true, text: big.clone() };
         let copy = log.clone();
         assert!(std::sync::Arc::ptr_eq(&copy.text, &big), "the clone shares the text");
         let logs = [log];

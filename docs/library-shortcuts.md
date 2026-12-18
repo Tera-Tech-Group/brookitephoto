@@ -77,7 +77,7 @@ In the Map view these keys follow the same rule as `\` in the grids: they act on
 commands (Show Original, Add Keywords, Remove, Mask Overlay, the thumbnail size and zoom, the edit sections, Edit Keywords) keep those keys, and a key
 given to another command runs that command. Window ▸ Map lists them.
 
-Flag cycling and raise/lower use each photo's own flag, so a mixed selection steps together without being made uniform. Adobe's shortcut list names the backtick "Cycle flag settings" but does not state the order; unflagged → pick → reject is LightCraft's choice. The key is the logical grave key, so it follows the keyboard layout (on layouts where it is a dead accent key, assign another key in Help → Keyboard Shortcuts to `photo.cycleFlag`).
+Flag cycling and raise/lower use each photo's own flag, so a mixed selection steps together without being made uniform. Adobe's shortcut list names the backtick "Cycle flag settings" but does not state the order; unflagged → pick → reject is BrookitePhoto's choice. The key is the logical grave key, so it follows the keyboard layout (on layouts where it is a dead accent key, assign another key in Help → Keyboard Shortcuts to `photo.cycleFlag`).
 
 `Home` and `End` make the first or last photo of the view the active, selected one. `Shift` + `←` /
 `→` add the previous or next photo of the view to the selection and make the added photo active; the
@@ -94,14 +94,14 @@ keyboard input, and `X` in the Crop panel swaps the crop aspect.
 Shifted number keys also use the physical number key when the keyboard reports punctuation
 (for example, `Shift+1` as `!`). Letter shortcuts continue to follow the keyboard layout.
 
-`Shift+P` picks and advances in the two library grids. In other views it retains LightCraft's
+`Shift+P` picks and advances in the two library grids. In other views it retains BrookitePhoto's
 Presets-panel binding. `Shift+Z` remains an alternative pick-and-advance key in all views.
 
 The macOS native menu displays plain-key bindings but leaves execution to egui; only shortcuts
 AppKit delivers to the menu (Command, Control or function keys) are skipped by egui. The native
-menu correction is adapted from [PR #261](https://github.com/storytold/lightcraft/pull/261),
+menu correction is adapted from [PR #261](https://github.com/Tera-Tech-Group/brookitephoto/pull/261),
 commit `4e012a59a6d2442ba749f109ea27aadb5c0b11a5` by Gardy, and addresses the cause reported in
-[issue #283](https://github.com/storytold/lightcraft/issues/283). That PR was open when checked
+[issue #283](https://github.com/Tera-Tech-Group/brookitephoto/issues/283). That PR was open when checked
 on 2026-10-08; this work extends its fix with library culling bindings and tests.
 
 ## Grid thumbnail size
@@ -117,10 +117,10 @@ return `{"size"}`); the size is saved with the other interface settings.
 ## Keyword painter
 
 `⌘⌥K` (`Ctrl+Alt+K` on Windows and Linux) is Photo ▸ Enable Painting (`tool.enablePainting`). It
-paints the keyword typed in the Keywords panel's painter box: LightCraft shows the grid, and a click on a
+paints the keyword typed in the Keywords panel's painter box: BrookitePhoto shows the grid, and a click on a
 photo there adds the keyword or takes it off. Pressed again while painting, the key stops painting, as `Esc` does.
 With the box empty, the key opens the Keywords panel and asks for a keyword to paint. The shortcut list
-names the key only; stopping on a second press and opening the panel are LightCraft's choice. The key
+names the key only; stopping on a second press and opening the panel are BrookitePhoto's choice. The key
 can be reassigned in Help → Keyboard Shortcuts.
 
 ## Keyword sets
@@ -130,7 +130,7 @@ the selected photos. `⌥0` makes the next keyword set current and `⌥⇧0` the
 `Alt+Shift+0`), in the order of the Keywords panel's Keyword Set menu: Recent Keywords, then the saved
 sets. After the last set comes Recent Keywords again, and before Recent Keywords comes the last set;
 with no saved sets the keys leave Recent Keywords current. The shortcut list does not say what happens
-past either end; wrapping around is LightCraft's choice. The same steps are the Next / Previous
+past either end; wrapping around is BrookitePhoto's choice. The same steps are the Next / Previous
 Keyword Set commands (`keyword.nextSet`, `keyword.previousSet`), which return what `keyword.sets`
 returns, and both keys can be reassigned in Help → Keyboard Shortcuts.
 

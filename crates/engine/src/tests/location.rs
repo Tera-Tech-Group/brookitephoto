@@ -25,7 +25,7 @@ fn area(south: f64, west: f64, north: f64, east: f64) -> Value {
     json!({"south": south, "west": west, "north": north, "east": east})
 }
 
-/// Clearing the position of a selection marks only the photos that had one as LightCraft's: a
+/// Clearing the position of a selection marks only the photos that had one as BrookitePhoto's: a
 /// photo skipped keeps whatever position its sidecar holds.
 #[test]
 fn removing_gps_owns_only_the_photos_it_changed() {

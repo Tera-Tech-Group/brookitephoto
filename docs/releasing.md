@@ -1,4 +1,4 @@
-# Releasing LightCraft
+# Releasing BrookitePhoto
 
 The release pipeline is [`.github/workflows/release.yml`](../.github/workflows/release.yml).
 It runs on every push to the `release` branch. A maintainer can also dispatch it manually, with
@@ -14,7 +14,7 @@ still apply.
    marked as prereleases.
 3. Push to `release`, or dispatch the workflow on `release` (a dispatch on another branch is a dry run; see below).
 4. Check the workflow run and its artifacts. On success, the workflow creates or updates a **draft**
-   GitHub Release named `LightCraft v<version>`, targeted at the commit that triggered the run.
+   GitHub Release named `BrookitePhoto v<version>`, targeted at the commit that triggered the run.
    Review the draft and its `SHA256SUMS.txt`, then publish it in GitHub Releases when ready.
 
 The workflow replaces assets when it updates an existing draft. It stops rather than overwriting a
@@ -37,10 +37,10 @@ and the WASM web app. The platform scripts in [`packaging/`](../packaging/) writ
   of `packaging/linux/package.sh`).
 - Flatpak: a single-file `.flatpak` bundle for each architecture, repackaged from that
   architecture's Linux tarball (`packaging/linux/flatpak-bundle.sh` with
-  `packaging/linux/flatpak/ai.storyteller.lightcraft.bundle.yml`; no Rust build). The from-source
-  manifest `ai.storyteller.lightcraft.yml` is for Flathub; packaging-lint keeps their runtime and
+  `packaging/linux/flatpak/studio.norite.brookitephoto.bundle.yml`; no Rust build). The from-source
+  manifest `studio.norite.brookitephoto.yml` is for Flathub; packaging-lint keeps their runtime and
   `finish-args` identical.
-- FreeBSD: `lightcraft-<version>-freebsd-<arch>.tar.gz` (x86_64 or aarch64), a `/usr/local`-style tree
+- FreeBSD: `brookitephoto-<version>-freebsd-<arch>.tar.gz` (x86_64 or aarch64), a `/usr/local`-style tree
   built for the shared FreeBSD 15.1-STABLE release target (`packaging/freebsd/package.sh`). Install
   with `tar -xzf <file> --strip-components 1 -C /usr/local`.
 - Web: `lightcraft-web-<version>.zip`.
@@ -92,14 +92,8 @@ signing identity is signed but not notarized. Configure only the platform creden
 Linux and web artifacts are not code-signed by this workflow. The release job computes SHA-256
 checksums for the complete artifact set and attaches the checksum file to the draft release.
 
-## Flatpak OCI images
+## Flatpak
 
-The release run builds and signs the Flatpak OCI images but pushes no registry tag
-(`stage-flatpak-oci: true`, storytold/craft-common-actions#536). Publishing the draft starts the
-Release workflow's `flatpak-oci` job, which pushes the staged images to
-`ghcr.io/storytold/lightcraft` (`<version>-<arch>` and, for a stable version, `stable-<arch>`), so
-nothing reaches Flatpak users while the release is a draft. Publish in the GitHub UI or with `gh`
-as yourself: a release published with the workflow's `GITHUB_TOKEN` fires no `release` event. If
-the job fails, rerun it, or run the Release workflow by hand on `release` with `flatpak-oci-tag`
-set to the tag (`v1.2.3`). The staged images expire with the run's artifacts (90 days by default),
-so publish before then, or push to `release` again to rebuild the draft.
+BrookitePhoto does not publish Flatpak images to `ghcr.io/storytold/lightcraft`. The release
+workflow sets `stage-flatpak-oci: false` and has no registry push job. A local Flatpak bundle can
+still be built from `packaging/linux/flatpak/studio.norite.brookitephoto.yml`.

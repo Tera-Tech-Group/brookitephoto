@@ -138,14 +138,14 @@ fn thousands_of_presets_sharing_a_name_and_id_get_unique_ids_in_one_pass() {
     assert!(t.elapsed().as_secs() < 20, "took {:?}", t.elapsed());
 }
 
-/// Timing with a real preset collection: `LIGHTCRAFT_BENCH_PRESETS=path/to/presets.json cargo test
+/// Timing with a real preset collection: `BROOKITEPHOTO_BENCH_PRESETS=path/to/presets.json cargo test
 /// -p lightcraft-engine --release presets_scale_bench -- --ignored --nocapture`. The file is copied
 /// into a temporary library; the original is only read.
 #[test]
 #[ignore]
 fn presets_scale_bench() {
-    let Ok(src) = std::env::var("LIGHTCRAFT_BENCH_PRESETS") else {
-        eprintln!("set LIGHTCRAFT_BENCH_PRESETS");
+    let Ok(src) = std::env::var("BROOKITEPHOTO_BENCH_PRESETS") else {
+        eprintln!("set BROOKITEPHOTO_BENCH_PRESETS");
         return;
     };
     let lib = temp_dir("bench");

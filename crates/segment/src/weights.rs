@@ -16,7 +16,7 @@ use candle_nn::var_builder::SimpleBackend;
 use crate::{Error, Result};
 
 struct Entry {
-    /// `Err`: the header's name for a dtype LightCraft doesn't read (Meta's original checkpoint
+    /// `Err`: the header's name for a dtype BrookitePhoto doesn't read (Meta's original checkpoint
     /// stores its RoPE tables as C64); the tensor is listed, and reading it fails
     dtype: std::result::Result<DType, String>,
     shape: Vec<usize>,

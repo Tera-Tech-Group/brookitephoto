@@ -6,7 +6,7 @@
 //! `check` works on already-read file contents so it is unit-testable without the real tree.
 //!
 //! Exception: `crates/wincolor` calls Windows' colour APIs, so it is exempt too (see its module docs).
-//! Exception (documented in AGENTS.md): `crates/sysmem` holds LightCraft's other allowed `unsafe`
+//! Exception (documented in AGENTS.md): `crates/sysmem` holds BrookitePhoto's other allowed `unsafe`
 //! (one FFI call), so it is exempt from `forbid(unsafe_code)` — it still needs the deny list, and
 //! carries it.
 

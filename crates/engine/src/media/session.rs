@@ -590,7 +590,7 @@ impl crate::Session {
     }
 
     /// The camera's embedded JPEG of an unedited raw at up to `max_edge` pixels (its full size for
-    /// a camera that stores one), for the loupe zoomed to 100 % while LightCraft renders the window
+    /// a camera that stores one), for the loupe zoomed to 100 % while BrookitePhoto renders the window
     /// on screen: a focus check needs the pixels at once, and a 45 MP render of the window takes
     /// seconds. Not kept in any cache (a full-size picture is 180 MB). `None` for other photos.
     ///

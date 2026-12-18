@@ -57,7 +57,7 @@ fn gps_targets(s: &mut Session, p: &Value, c: &str) -> Result<Vec<lightcraft_cat
 }
 
 /// Set (`Some`) or clear (`None`) the GPS position of `targets` as one undo step `label`; photos
-/// already so are left alone (no empty undo step). The photos become LightCraft's for their
+/// already so are left alone (no empty undo step). The photos become BrookitePhoto's for their
 /// sidecar GPS ([`Session::gps_edited`]), so clearing (or undoing) removes it from the sidecar.
 fn commit_gps(s: &mut Session, targets: &[lightcraft_catalog::PhotoId], gps: Option<(f64, f64)>, label: &str) -> Result<usize> {
     let ops: Vec<Op> = targets
@@ -71,13 +71,13 @@ fn commit_gps(s: &mut Session, targets: &[lightcraft_catalog::PhotoId], gps: Opt
         })
         .collect();
     let count = ops.len();
-    // only the photos the batch changes become LightCraft's (a clear that skips a photo with no
+    // only the photos the batch changes become BrookitePhoto's (a clear that skips a photo with no
     // catalog position must not later strip its sidecar's GPS)
     let changed: Vec<_> = ops.iter().filter_map(|op| if let Op::SetMeta { id, .. } = op { Some(*id) } else { None }).collect();
     if count > 0 {
         s.commit(label, Op::Batch { ops })?;
         // once it landed (a refused commit marks nothing): the sidecars, written after the
-        // command, follow LightCraft's position
+        // command, follow BrookitePhoto's position
         s.own_gps(changed);
     }
     Ok(count)
@@ -720,7 +720,7 @@ pub fn specs() -> Vec<CommandSpec> {
                 "Remove GPS Coordinates",
                 ["Photo"],
                 None,
-                "{ids?: [PhotoId]} → {changed, cleared} — clears the GPS position of the photos (default: the selection), one undo step \"Remove GPS Coordinates\"; Photo → Remove GPS Coordinates and a map pin's right-click menu. Unknown ids are refused. Positions LightCraft set or cleared are removed from the photos' XMP sidecars too",
+                "{ids?: [PhotoId]} → {changed, cleared} — clears the GPS position of the photos (default: the selection), one undo step \"Remove GPS Coordinates\"; Photo → Remove GPS Coordinates and a map pin's right-click menu. Unknown ids are refused. Positions BrookitePhoto set or cleared are removed from the photos' XMP sidecars too",
                 has_selection,
                 remove_gps
             )

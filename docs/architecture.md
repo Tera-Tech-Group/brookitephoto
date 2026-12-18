@@ -2,7 +2,7 @@
 
 > **Last reviewed:** 2026-10-10 · **Target:** Adobe Lightroom Classic 15.5 / Lightroom 9.6 · **Changes:** [revision history](#revision-history)
 
-How LightCraft is built today. The longer design document (`plan/architecture.md`) is local-only
+How BrookitePhoto is built today. The longer design document (`plan/architecture.md`) is local-only
 (`plan/` is gitignored); this page is the committed, current summary. Sizes are Rust lines counted
 on 2026-10-10 (≈ 202,000 tracked lines in 505 files: 24 library crates, 3 apps and `xtask`).
 
@@ -89,7 +89,7 @@ the file `LIGHTCRAFT_SKIP_LOG` names. The run ends with the machine and the skip
 and writes `target/ci/report.json` (commit, dirty flag, machine, capabilities, each step's result and
 time, skips) and `target/ci/summary.md` (Markdown for a PR; `--summary-md` prints it). The report holds
 no host name, user name or absolute path, and nothing is uploaded. `--hardware` adds a step that runs
-the `lightcraft-gpu` tests once per backend with a hardware adapter (`LIGHTCRAFT_GPU_BACKEND`).
+the `lightcraft-gpu` tests once per backend with a hardware adapter (`BROOKITEPHOTO_GPU_BACKEND`).
 
 ## Revision history
 

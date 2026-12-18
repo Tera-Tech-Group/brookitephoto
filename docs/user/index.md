@@ -1,16 +1,16 @@
 ---
-title: LightCraft
-description: LightCraft is a free, open-source photo library and raw developer, an alternative to Adobe Lightroom.
+title: BrookitePhoto
+description: BrookitePhoto is a free, open-source photo library and raw developer, an alternative to Adobe Lightroom.
 verified: 0.7.1
 ---
 
-LightCraft is a photo library and raw developer that runs on your own computer. It is an open-source alternative to Adobe Lightroom, written in Rust, and part of the Craft App Suite from the ArtCraft team.
+BrookitePhoto is a photo library and raw developer that runs on your own computer. It is an open-source alternative to Adobe Lightroom, written in Rust, and part of the Craft App Suite from the ArtCraft team.
 
-You import photos, sort them with ratings, flags and albums, and edit them without touching the originals. It reads raw files from Canon, Sony, Nikon, Fujifilm, Panasonic, Leica, Pentax and Olympus cameras, and DNG. There is no account, no cloud, no telemetry and no subscription. It runs on Windows, macOS and Linux, and in a web browser. LightCraft is in alpha, so expect rough edges.
+You import photos, sort them with ratings, flags and albums, and edit them without touching the originals. It reads raw files from Canon, Sony, Nikon, Fujifilm, Panasonic, Leica, Pentax and Olympus cameras, and DNG. There is no account, no cloud, no telemetry and no subscription. It runs on Windows, macOS and Linux, and in a web browser. BrookitePhoto is in alpha, so expect rough edges.
 
 ## Start here
 
-- [Install LightCraft](getting-started/install.md)
+- [Install BrookitePhoto](getting-started/install.md)
 - [Import photos](guides/import-photos.md)
 - [Rate, flag and label photos](guides/cull-photos.md)
 - [Edit a photo](guides/edit-a-photo.md)
@@ -24,4 +24,4 @@ You import photos, sort them with ratings, flags and albums, and edit them witho
 
 ## Get help
 
-Ask in [Discord](https://discord.gg/artcraft) or open an issue in the [issue tracker](https://github.com/storytold/lightcraft/issues). Say which system and camera you use, and your LightCraft version (**Help** > **About LightCraft**; on macOS, **LightCraft** > **About LightCraft**).
+Ask in [Discord](https://norite.studio) or open an issue in the [issue tracker](https://github.com/Tera-Tech-Group/brookitephoto/issues). Say which system and camera you use, and your BrookitePhoto version (**Help** > **About BrookitePhoto**; on macOS, **BrookitePhoto** > **About BrookitePhoto**).

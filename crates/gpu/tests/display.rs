@@ -29,7 +29,7 @@ fn window_device() -> Option<(wgpu::Device, wgpu::Queue, wgpu::AdapterInfo)> {
 
 #[test]
 fn display_renders_match_readback_renders() {
-    // switched off for the process (`LIGHTCRAFT_GPU=0`): there is no device to adopt
+    // switched off for the process (`BROOKITEPHOTO_GPU=0`): there is no device to adopt
     if let Some(reason) = lightcraft_gpu::env_off_reason() {
         lightcraft_testkit::skip!(Gpu, "{reason}");
         return;

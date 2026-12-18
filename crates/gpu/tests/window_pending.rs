@@ -18,7 +18,7 @@ fn no_device_of_its_own_is_created_while_the_window_device_is_pending() {
     let rendered = lightcraft_gpu::render(&src, &SourceInfo::default(), &DevelopSettings::default(), &RenderRequest::fit(300, 200), None);
     assert!(rendered.is_none(), "the render takes the CPU path");
     assert!(lightcraft_gpu::wait_idle(Duration::from_secs(60)));
-    let switched_off = lightcraft_gpu::unavailable_reason().is_some_and(|r| r.starts_with("disabled by LIGHTCRAFT_GPU"));
+    let switched_off = lightcraft_gpu::unavailable_reason().is_some_and(|r| r.starts_with("disabled by BROOKITEPHOTO_GPU"));
     assert!(switched_off || !lightcraft_gpu::ready(), "no device was created");
     // withdrawn (the adoption couldn't start): renders create one as before
     lightcraft_gpu::set_window_device_pending(false);

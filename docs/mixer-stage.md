@@ -3,7 +3,7 @@
 > **Changes:** [revision history](#revision-history)
 
 Process V18 renders the colour mixer (Hue, Saturation and Luminance of the eight bands) the way Lightroom does, with
-LightCraft's own model fitted to measurements of Camera Raw's output. V1 to V17 are unchanged
+BrookitePhoto's own model fitted to measurements of Camera Raw's output. V1 to V17 are unchanged
 (`docs/process-versions.md`). The code is `crates/pipeline/src/mixer_stage.rs`, the model's fitted constants
 `crates/pipeline/src/mixer_stage_model.rs`, and the GPU kernel's `mixer_stage` in `crates/gpu/src/wgsl/finish.wgsl`.
 

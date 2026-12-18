@@ -19,7 +19,7 @@ fn record(logger: &AppLogger, level: log::Level, target: &str, msg: &str) {
 }
 
 /// The logger this replaced (`StderrLog`): warnings and errors from every target, `info` and
-/// `debug` only from LightCraft's own crates, and only when `LIGHTCRAFT_LOG` asked for them.
+/// `debug` only from BrookitePhoto's own crates, and only when `BROOKITEPHOTO_LOG` asked for them.
 fn old_stderr_log_enabled(lightcraft_log: &str, level: log::Level, target: &str) -> bool {
     let max = match lightcraft_log {
         "debug" => LevelFilter::Debug,
@@ -44,7 +44,7 @@ fn the_default_filter_shows_lightcraft_info_and_other_crates_warnings() {
     assert_eq!(filter_spec(Some(""), Some("  ")), DEFAULT_FILTER);
 }
 
-/// `LIGHTCRAFT_LOG` keeps working exactly as it did with the old stderr-only logger.
+/// `BROOKITEPHOTO_LOG` keeps working exactly as it did with the old stderr-only logger.
 #[test]
 fn lightcraft_log_keeps_its_meaning() {
     let targets = ["lightcraft", "lightcraft::control_server", "lightcraft_engine::segment", "lightcraft_gpu", "wgpu_core::device", "naga", "eframe"];
@@ -53,7 +53,7 @@ fn lightcraft_log_keeps_its_meaning() {
         let f = Filter::parse(&filter_spec(Some(value), None));
         for target in targets {
             for level in levels {
-                assert_eq!(level <= f.level_for(target), old_stderr_log_enabled(value, level, target), "LIGHTCRAFT_LOG={value} {level} {target}");
+                assert_eq!(level <= f.level_for(target), old_stderr_log_enabled(value, level, target), "BROOKITEPHOTO_LOG={value} {level} {target}");
             }
         }
     }

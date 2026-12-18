@@ -29,7 +29,7 @@ Arguments are mode, width, height, integer sigma and timing iterations. The exam
 before measurement; `--heap` counts one filter call with the source allocated beforehand.
 Time the runs without `--heap`: allocation profiling significantly changes timings. It reports
 the minimum wall time; on a shared machine repeat when other builds/renders have stopped.
-Use `LIGHTCRAFT_PROFILE=1` and `cargo xtask bench` for broader pipeline measurements.
+Use `BROOKITEPHOTO_PROFILE=1` and `cargo xtask bench` for broader pipeline measurements.
 
 ## Observed allocation and time
 

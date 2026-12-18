@@ -287,7 +287,7 @@ fn live_filter(ui: &mut egui::Ui, filter: &mut String, width: f32) {
 /// A genuine SDK button: keyboard and pointer activation take the same caller action.
 fn header_action(ui: &mut egui::Ui, widget: &str, face: &'static str, label: &'static str, enabled: bool) -> bool {
     let (rect, _) = ui.allocate_exact_size(vec2(24.0, 24.0), Sense::hover());
-    // (the glyph is LightCraft's own + or −: a text face does not fit the 24-point button and is cut to dots)
+    // (the glyph is BrookitePhoto's own + or −: a text face does not fit the 24-point button and is cut to dots)
     let icon = if face == "+" { crate::icons::Icon::Plus } else { crate::icons::Icon::Minus };
     let glyph = crate::panels::detail::host::IconGlyph(icon);
     let shown = IconButton::new(IconSpec::glyph(&glyph))

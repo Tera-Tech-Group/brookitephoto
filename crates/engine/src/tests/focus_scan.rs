@@ -274,12 +274,12 @@ fn changes_under_a_running_job_are_respected() {
     assert_eq!(s.catalog.photos().count(), 0);
 }
 
-/// Opt-in measurement on real files: `LIGHTCRAFT_FOCUS_FILES=<a text file listing raw paths, one per line>` reads each
+/// Opt-in measurement on real files: `BROOKITEPHOTO_FOCUS_FILES=<a text file listing raw paths, one per line>` reads each
 /// whole and by header, asserts they give the same focus point, and prints the bytes the header read took. Skipped
 /// without it; no user file is part of the repository.
 #[test]
 fn real_files_header_read_matches_whole_file() {
-    let Ok(list) = std::env::var("LIGHTCRAFT_FOCUS_FILES") else { return };
+    let Ok(list) = std::env::var("BROOKITEPHOTO_FOCUS_FILES") else { return };
     let paths: Vec<String> = std::fs::read_to_string(list).unwrap().lines().map(str::trim).filter(|l| !l.is_empty()).map(str::to_string).collect();
     let (mut n, mut with_point, mut bytes, mut max) = (0u64, 0u64, 0u64, 0u64);
     for p in &paths {

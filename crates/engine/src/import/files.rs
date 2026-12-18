@@ -223,7 +223,7 @@ pub fn library_dir_of(path: &Path) -> Option<PathBuf> {
     (path.is_dir() && crate::library::is_library(path)).then(|| path.to_path_buf())
 }
 
-/// How long the launch arguments' library checks may take, all of them together, before LightCraft gives up and
+/// How long the launch arguments' library checks may take, all of them together, before BrookitePhoto gives up and
 /// treats the arguments not yet checked as photos to import (in the background). A path on a dead network mount
 /// can block a file-system query for minutes, and these checks run before the window opens.
 pub const LAUNCH_PROBE_LIMIT: std::time::Duration = std::time::Duration::from_secs(2);
@@ -604,7 +604,7 @@ mod prepared_tests {
     }
 
     /// The library check runs before the window opens; one that blocks (a dead network mount) gives up after the
-    /// limit and the argument is imported instead, so LightCraft still starts.
+    /// limit and the argument is imported instead, so BrookitePhoto still starts.
     #[test]
     fn a_blocked_launch_probe_gives_up_after_its_limit() {
         let start = std::time::Instant::now();

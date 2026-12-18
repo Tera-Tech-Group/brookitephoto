@@ -1,6 +1,6 @@
 //! The system Trash: where `photo.trashFiles` moves a photo's file, so that taking a photo out
 //! of the library for good can take its file along without destroying it. Nothing else in
-//! LightCraft removes a photo's file.
+//! BrookitePhoto removes a photo's file.
 //!
 //! [`Bin`] is the Trash as the engine uses it; [`SystemBin`] is the real one:
 //! - macOS: the Finder's Trash (`NSFileManager`), which says where the file went, so undo can
@@ -272,7 +272,7 @@ fn system_trash(_path: &Path) -> Result<Option<PathBuf>, BinError> {
 /// The specification's other per-disk Trash, a shared `$topdir/.Trash/<uid>` that an administrator
 /// sets up (sticky, not a link), is deliberately neither written nor read: only `.Trash-<uid>` is
 /// used. So files another app put in `$topdir/.Trash/<uid>` are not seen here, which costs nothing
-/// LightCraft does (it puts back only what it trashed), and there is one fewer shared folder to trust.
+/// BrookitePhoto does (it puts back only what it trashed), and there is one fewer shared folder to trust.
 #[cfg(unix)]
 pub mod xdg {
     use std::ffi::{OsStr, OsString};

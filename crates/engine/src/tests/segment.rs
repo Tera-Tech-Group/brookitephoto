@@ -79,7 +79,7 @@ fn status_and_model_commands_without_the_model() {
     s.segmenter.mirrors_file = Some(dir.join("none.txt"));
     if s.segmenter.mirrors().is_empty() {
         let e = s.execute("segment.model.download", &json!({"acknowledged": true})).unwrap_err().to_string();
-        assert!(e.contains("LIGHTCRAFT_SAM3_MIRRORS"), "{e}");
+        assert!(e.contains("BROOKITEPHOTO_SAM3_MIRRORS"), "{e}");
     }
     assert!(!s.segmenter.download_status().running);
 }
@@ -286,7 +286,7 @@ fn a_running_model_download_shows_in_activity_and_cancels() {
     let mut s = Session::with_demo();
     s.segmenter.dir = Some(dir.clone());
     s.segmenter.mirrors_file = Some(mirrors.clone());
-    assert!(s.segmenter.mirrors().as_slice() == [base], "the test mirror must be the only mirror; unset LIGHTCRAFT_SAM3_MIRRORS");
+    assert!(s.segmenter.mirrors().as_slice() == [base], "the test mirror must be the only mirror; unset BROOKITEPHOTO_SAM3_MIRRORS");
     assert_eq!(s.execute("segment.model.download", &json!({"acknowledged": true})).unwrap()["started"], true);
     let rows = s.activity.list();
     assert_eq!(rows.len(), 1, "{:?}", s.segmenter.download_status());

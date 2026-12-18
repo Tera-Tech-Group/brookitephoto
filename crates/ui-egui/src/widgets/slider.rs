@@ -1,9 +1,9 @@
-//! LightCraft's develop slider row on the framework's `SliderField`: the caption and the typed value on one line
+//! BrookitePhoto's develop slider row on the framework's `SliderField`: the caption and the typed value on one line
 //! over the track, as in Lightroom. The framework owns the gestures: a drag or click on the track, Shift for a
 //! fine drag, a click on the value to type one (Return applies, Escape restores), a drag on the value or the
 //! caption to scrub it, a double-click on the caption or the thumb to reset, the vertical arrows of a hovered or
 //! focused row (Shift: five nudges), sideways and armed wheel nudges, and AccessKit increment and decrement.
-//! This module keeps LightCraft's own words: the control's steps and nudges, its typed-value grammar
+//! This module keeps BrookitePhoto's own words: the control's steps and nudges, its typed-value grammar
 //! ([`super::typed_value`]), the Kelvin temperature track, the coloured tracks and the automation names
 //! (`slider:`, `sliderValue:`, `sliderField:`, `sliderLabel:`, `sliderThumb:`).
 
@@ -156,7 +156,7 @@ pub(crate) fn summarize(events: &EditEvents<f64>, current: f64) -> SliderOut {
     out
 }
 
-/// The framework row for `row`, with LightCraft's steps, grammar, track and automation names.
+/// The framework row for `row`, with BrookitePhoto's steps, grammar, track and automation names.
 pub(crate) fn field(ui: &mut Ui, row: &Row<'_>) -> Shown {
     field_named(ui, row, None)
 }
@@ -274,7 +274,7 @@ pub(crate) fn field_on(ui: &mut Ui, row: &Row<'_>, spoken: Option<&str>, kelvin:
     Shown { events, track }
 }
 
-/// The framework row for `props`, with LightCraft's steps, grammar, track and automation names.
+/// The framework row for `props`, with BrookitePhoto's steps, grammar, track and automation names.
 fn show_row(props: &mut RowProps<'_>, ui: &mut Ui) {
     #[cfg(test)]
     BUILDS.with(|builds| builds.set(builds.get() + 1));
@@ -425,7 +425,7 @@ fn publish(
     let mut number_focus = None;
     let mut engaged = Engaged { rect: Rect::NOTHING, held: false };
     let ended = events.iter().any(|event| matches!(event, EditEvent::Set { .. } | EditEvent::Commit { .. } | EditEvent::Cancel { .. }));
-    // Return or Escape gives the keyboard back too, as LightCraft's fields did (and the dialogs' number fields do):
+    // Return or Escape gives the keyboard back too, as BrookitePhoto's fields did (and the dialogs' number fields do):
     // the field has applied its commit or put its text back first, so nothing is lost.
     // (The framework's key stage takes the keys from egui's events; it still says which keys are down.)
     let keyed = key_went_down(ctx, "Enter", egui::Id::unique(("lc-slider-enter-down", spec.id)).with(row.salt))

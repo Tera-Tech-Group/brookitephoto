@@ -70,7 +70,7 @@ fn threshold_compaction_runs_in_the_background() {
         }
         if k == 30 {
             // a crash while a compaction may be in flight (once the log's thread has written what it
-            // was handed: a process that crashes in LightCraft's code keeps running it)
+            // was handed: a process that crashes in BrookitePhoto's code keeps running it)
             s.library.as_mut().unwrap().journal_mut().flush().unwrap();
             let expect = s.catalog.to_snapshot();
             let copy = temp_dir("bg-compact-crash");

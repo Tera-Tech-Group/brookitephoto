@@ -313,7 +313,7 @@ pub struct UiState {
     #[serde(skip)]
     pub unsaved_seen: bool,
     /// Help ▸ Debug ▸ Frame Rate (`view.frameRate`): the frame-rate display
-    /// (`crate::frame_rate`). A debugging aid, never saved; `LIGHTCRAFT_FPS=1` starts with it on.
+    /// (`crate::frame_rate`). A debugging aid, never saved; `BROOKITEPHOTO_FPS=1` starts with it on.
     #[serde(skip)]
     pub frame_rate: bool,
     /// The Lightroom-style crop display offset (screen points), derived each frame from
@@ -938,7 +938,7 @@ impl Default for UiState {
             docking_version: crate::docking::DOCKING_VERSION,
             language: crate::i18n::default_language(),
             unsaved_seen: false,
-            frame_rate: std::env::var("LIGHTCRAFT_FPS").is_ok_and(|v| matches!(v.trim(), "1" | "on" | "true" | "yes")),
+            frame_rate: std::env::var("BROOKITEPHOTO_FPS").is_ok_and(|v| matches!(v.trim(), "1" | "on" | "true" | "yes")),
             crop_pan: egui::Vec2::ZERO,
             crop_pan_norm: [0.0; 2],
             crop_pan_rect: None,

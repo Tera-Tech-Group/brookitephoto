@@ -6,7 +6,7 @@
 //! 15.6's render of the same NEF with the same profile.
 //!
 //! The comparison is lenient on purpose: the profile is matrix-only, so the colour model is the same,
-//! but Lightroom adds its own default tone curve and rendering, which LightCraft does not copy. The
+//! but Lightroom adds its own default tone curve and rendering, which BrookitePhoto does not copy. The
 //! test pins the measured agreement against regressions (see `MEAN_LIMIT`, `MAX_LIMIT`) and prints
 //! every patch's ΔE. Missing files are reported as skipped.
 
@@ -212,8 +212,8 @@ fn the_d750_profile_develops_its_charts_close_to_lightroom() {
         let ev = (lo + hi) / 2.0;
         let (ours, spread) = render(&mut s, ev);
         assert!(spread < 4.0, "{name}: every box lies inside its patch (L* spread {spread:.1})");
-        // LIGHTCRAFT_DCP_DUMP=<folder>: keep our renders, to check the patch boxes by eye
-        if let Some(dir) = std::env::var_os("LIGHTCRAFT_DCP_DUMP") {
+        // BROOKITEPHOTO_DCP_DUMP=<folder>: keep our renders, to check the patch boxes by eye
+        if let Some(dir) = std::env::var_os("BROOKITEPHOTO_DCP_DUMP") {
             s.execute("develop.set", &json!({"control": "light.exposure", "value": ev})).unwrap();
             let _ = std::fs::write(Path::new(&dir).join(format!("{name}.png")), export_photo(&mut s, id, &o, 1).unwrap().bytes);
         }

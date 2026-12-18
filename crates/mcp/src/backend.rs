@@ -26,7 +26,7 @@ pub trait Backend {
         !self.has_ui()
     }
     /// The `agent_folders` tool's answer: Settings › AI Agents' folders, else the default agent
-    /// folder `Documents/ArtCraft/Agents/LightCraft`.
+    /// folder `Documents/ArtCraft/Agents/BrookitePhoto`.
     #[cfg(not(target_arch = "wasm32"))]
     fn agent_folders(&self) -> Value {
         let default = craft_control::agents::default_folder(crate::live::APP_NAME);
@@ -37,7 +37,7 @@ pub trait Backend {
 /// `(completed photos, total photos, next filename)`; false stops before the next photo.
 pub type ProgressHook = Box<dyn FnMut(usize, usize, &str) -> bool + Send>;
 
-/// A running LightCraft app, reached through its loopback control port.
+/// A running BrookitePhoto app, reached through its loopback control port.
 pub struct Remote {
     addr: String,
     conn: Option<(BufReader<TcpStream>, TcpStream)>,
@@ -104,7 +104,7 @@ impl Remote {
 
     fn unknown_outcome(&self, method: &str, e: &std::io::Error) -> String {
         let addr = &self.addr;
-        format!("lost the LightCraft app at {addr} after sending `{method}` ({e}); the outcome is unknown and it was not resent, check the app")
+        format!("lost the BrookitePhoto app at {addr} after sending `{method}` ({e}); the outcome is unknown and it was not resent, check the app")
     }
 }
 
@@ -181,7 +181,7 @@ impl Backend for Remote {
                         return Err(self.unknown_outcome(method, &e));
                     }
                     if resent {
-                        return Err(format!("LightCraft app at {} is not reachable: {e} (start it with `lightcraft --control PORT`)", self.addr));
+                        return Err(format!("BrookitePhoto app at {} is not reachable: {e} (start it with `lightcraft --control PORT`)", self.addr));
                     }
                     resent = true;
                     continue;

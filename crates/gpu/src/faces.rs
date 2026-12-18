@@ -4,7 +4,7 @@
 //! test input (`Net::attach_checked`), and drops it on the first error.
 //!
 //! The device is a separate one (like denoise's), so a face scan and the interactive renders never share a queue, and
-//! it respects the same switches as GPU rendering (`LIGHTCRAFT_GPU`, `LIGHTCRAFT_GPU_BACKEND`, the GPU preference)
+//! it respects the same switches as GPU rendering (`BROOKITEPHOTO_GPU`, `BROOKITEPHOTO_GPU_BACKEND`, the GPU preference)
 //! and the crash sentinel around device creation. A model's weights are uploaded once, on first use, and stay on the
 //! device while the accelerator (one per loaded model) lives. Every failure is an `Err`, never a panic.
 
@@ -86,7 +86,7 @@ fn dev() -> Result<&'static Dev, String> {
 }
 
 fn create_device() -> Result<Dev, String> {
-    let Some(backends) = crate::backend::compute_backends() else { return Err("disabled by LIGHTCRAFT_GPU_BACKEND=off".into()) };
+    let Some(backends) = crate::backend::compute_backends() else { return Err("disabled by BROOKITEPHOTO_GPU_BACKEND=off".into()) };
     crate::backend::with_init_marker(backends, || {
         std::panic::catch_unwind(|| make_device(backends)).unwrap_or_else(|_| Err("device creation panicked".into()))
     })

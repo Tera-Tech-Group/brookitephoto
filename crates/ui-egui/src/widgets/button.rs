@@ -240,7 +240,7 @@ struct ButtonGlyph(Icon);
 
 impl Glyph for ButtonGlyph {
     fn paint(&self, painter: &Painter, _: &UiTokens, rect: Rect, color: Color32, _: bool) {
-        // LightCraft's own vector drawings, not a substituted SDK icon set.
+        // BrookitePhoto's own vector drawings, not a substituted SDK icon set.
         crate::icons::paint(painter, rect, self.0, color);
     }
 }

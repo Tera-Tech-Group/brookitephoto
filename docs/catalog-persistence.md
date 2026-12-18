@@ -10,7 +10,7 @@ compacted into a new snapshot. This page covers what happens to a library's file
 
 ## Going back to an older version
 
-Opening a library saved in an older catalog format with a newer LightCraft rewrites it in that version's format, and
+Opening a library saved in an older catalog format with a newer BrookitePhoto rewrites it in that version's format, and
 versions that don't know that format then refuse it (safely: they say so and change nothing). So that this is not a
 one-way step, the upgrade first keeps the files the library was, byte for byte, beside it:
 
@@ -29,7 +29,7 @@ one-way step, the upgrade first keeps the files the library was, byte for byte, 
   disk after a failed write can't be read back to say whether the upgrade was written, the library is refused instead
   (its way back stays). A library left like that is upgraded by its next snapshot, during the session or when it is
   closed, and that snapshot keeps the files first too (and is not written when they can't be kept). When a snapshot
-  during the session does that, LightCraft tells where the files are kept, as it does at open (a snapshot when the
+  during the session does that, BrookitePhoto tells where the files are kept, as it does at open (a snapshot when the
   library is closed, or switched away from in Settings, has no one left to tell: the files are in the folder, named
   as above). The files kept are the library as it was when it opened (the snapshot, and the log up to where it ended
   then): what was changed since is in the files that replace them, not in the kept ones. (An earlier session of this
@@ -44,11 +44,11 @@ one-way step, the upgrade first keeps the files the library was, byte for byte, 
   be replaced after the upgrade was written, it is refused too, and its way back (the kept snapshot and
   `catalog.log.damaged-<seq>`) stays (changes made in it would be appended after the damage, where the next open
   would not read them).
-- Nothing removes the kept files. They are as large as the library was; LightCraft says so once when it has upgraded
+- Nothing removes the kept files. They are as large as the library was; BrookitePhoto says so once when it has upgraded
   a library (and `library.info` lists it under `settingsWarnings`). Delete them once the older version is no longer
   wanted. The browser build keeps none (it always runs the newest version).
 
-**To go back**, with LightCraft closed: move `catalog.snap` and `catalog.log` away, then rename each kept file that exists
+**To go back**, with BrookitePhoto closed: move `catalog.snap` and `catalog.log` away, then rename each kept file that exists
 to `catalog.snap` and `catalog.log` (a library that had no log, or only a log, kept only the one file: rename only that
 one, and leave the other name unused). Where the log was damaged, the kept log is `catalog.log.damaged-<seq>`: it takes
 the place of `catalog.log` like any kept log (the older version reads it up to the damage and handles it as it did

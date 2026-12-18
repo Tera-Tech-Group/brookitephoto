@@ -27,7 +27,7 @@ pub fn load(s: &mut Session) {
             location: sc.meta.location.into(),
             title: sc.name.clone(),
             keywords: sc.meta.keywords.iter().map(|k| k.to_string()).collect(),
-            creator: "LightCraft Demo".into(),
+            creator: "BrookitePhoto Demo".into(),
             ..Default::default()
         };
         // one demo photo carries a camera focus point (as a Sony raw would), on the bloom's centre, so
@@ -161,7 +161,7 @@ const FAILED: &str = "the demo scene could not be generated";
 /// would run queued jobs while it waits for rows other workers took, and one of them could ask for
 /// this very scene and wait for the generation further down its own stack (the faces scan's pool
 /// threads hung that way). That also keeps the work within the caller's pool and its limits (the
-/// scan's pace, `LIGHTCRAFT_FACE_THREADS`). Any other caller (the render workers, which are plain
+/// scan's pace, `BROOKITEPHOTO_FACE_THREADS`). Any other caller (the render workers, which are plain
 /// threads) renders in parallel on [`render_pool`], whose threads only ever render, and blocks
 /// without running other work meanwhile; where that pool can't be started it renders alone too.
 fn generate(render: impl FnOnce(Render) -> lightcraft_raster::Rgb32f + Send) -> lightcraft_raster::Rgb32f {

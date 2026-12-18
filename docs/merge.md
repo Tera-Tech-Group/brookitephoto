@@ -20,9 +20,9 @@ All algorithms are our own implementations from published papers (cited in the m
   - `merge.panorama {ids?, projection=auto|spherical|cylindrical|perspective, boundaryWarp=0..100, autoCrop=false, fillEdges=false, autoSettings=true, maxMegapixels=512 (also the most: a larger one, or 0 or less, is taken as 512; the output keeps the photos' own resolution up to it), preview, previewPath?}`
   - `merge.hdrPanorama {ids?, bracket=0 (from EXIF), …both sets of options}`
   - `merge.hdrBatch {ids?, align, deghost, autoSettings, stack}` → `{merged: [{id, path, …}], failed: [{photos, error}]}`
-- **CLI:** `lightcraft-cli merge hdr|panorama|hdr-panorama|hdr-batch [options] FILES…` (`hdr-batch` finds the brackets
+- **CLI:** `brookitephoto-cli merge hdr|panorama|hdr-panorama|hdr-batch [options] FILES…` (`hdr-batch` finds the brackets
   among the files, e.g. a whole folder);
-  `lightcraft-cli synth-merge hdr|panorama -o DIR` writes synthetic inputs (procedural scene).
+  `brookitephoto-cli synth-merge hdr|panorama -o DIR` writes synthetic inputs (procedural scene).
 
 ## Panorama inclusion diagnostics
 
@@ -46,7 +46,7 @@ registration fails entirely. An accepted pair can belong to a component that is 
 `notRegistered` means the photo has no camera in the final registered set. It does not
 establish missing overlap, moving water, or parallax as the cause.
 
-Issue [#1765](https://github.com/storytold/lightcraft/issues/1765) and @aterveus's
+Issue [#1765](https://github.com/Tera-Tech-Group/brookitephoto/issues/1765) and @aterveus's
 [logging prototype](https://github.com/aterveus/lightcraft/commit/49054c2b94) prompted these
 diagnostics. Their [lower-slope experiment](https://github.com/aterveus/lightcraft/commit/e7ed794c72)
 identified a useful test regime. The verification threshold remains `inliers > 8 + 0.3 * matches`:
@@ -55,7 +55,7 @@ among 100 to 140 matches, then reproduce their rejection. A slope of 0.15 also a
 tests' coherent wrong panel match and translated-camera parallax. Spatial spread and a
 small reprojection error alone do not distinguish all of these cases.
 
-The [waterfall registration report](https://github.com/storytold/lightcraft/issues/1765#issuecomment-7026674014)
+The [waterfall registration report](https://github.com/Tera-Tech-Group/brookitephoto/issues/1765#issuecomment-7026674014)
 found two groups in the original raws. No pair between the groups reached the minimum
 inlier count for a model, so changing the verification slope would leave those groups
 apart. A separate three-frame moving-texture experiment fails registration, while its

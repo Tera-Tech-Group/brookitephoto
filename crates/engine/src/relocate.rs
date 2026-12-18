@@ -1,6 +1,6 @@
 //! Locating a library folder that is somewhere else now (`folder.updateLocation`, issues #1112 and #1116).
 //!
-//! A folder of the library can stop being where the library looks for it without LightCraft
+//! A folder of the library can stop being where the library looks for it without BrookitePhoto
 //! having moved it: it was renamed or moved in the file manager, its disk is mounted under
 //! another name, or its catalog came from another computer (a Lightroom catalog written on
 //! Windows names `D:\Photos\…`, which is nowhere on Linux). Synchronize Folder can only say the

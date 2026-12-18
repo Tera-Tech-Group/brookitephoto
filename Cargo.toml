@@ -7,7 +7,7 @@ version = "0.23.0"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/storytold/lightcraft"
+repository = "https://github.com/Tera-Tech-Group/brookitephoto"
 
 [workspace.dependencies]
 craft-cms-profile = { package = "craft-cms", git = "https://github.com/storytold/craft-libs", rev = "ef61dfcc77558e2c2caea9664c19b35c31a54456" }
@@ -27,7 +27,7 @@ craft-color-transform = { git = "https://github.com/storytold/craft-libs", rev =
 craft-color = { git = "https://github.com/storytold/craft-libs", rev = "ef61dfcc77558e2c2caea9664c19b35c31a54456" }
 craft-develop = { git = "https://github.com/storytold/craft-libs", rev = "ef61dfcc77558e2c2caea9664c19b35c31a54456" }
 craft-develop-model = { git = "https://github.com/storytold/craft-libs", rev = "ef61dfcc77558e2c2caea9664c19b35c31a54456" }
-# LightCraft's plane geometry, now published as craft-crop-geom (craft-libs ed6d62def8); kept under its old name.
+# BrookitePhoto's plane geometry, now published as craft-crop-geom (craft-libs ed6d62def8); kept under its old name.
 craft-geom = { package = "craft-crop-geom", git = "https://github.com/storytold/craft-libs", rev = "ef61dfcc77558e2c2caea9664c19b35c31a54456" }
 craft-mime = { git = "https://github.com/storytold/craft-libs", rev = "ef61dfcc77558e2c2caea9664c19b35c31a54456", version = "0.1.0" }
 craft-nightly = { git = "https://github.com/storytold/craft-libs", rev = "ef61dfcc77558e2c2caea9664c19b35c31a54456" }
@@ -108,7 +108,7 @@ siphasher = "1"
 libm = "0.2" # pure-Rust maths for lightcraft-film (target-independent results)
 libc = "0.2" # Unix: O_NOFOLLOW and nonblocking opens of library files and caches; process CPU time in benches
 rustix = { version = "1", default-features = false, features = ["std", "fs", "process"] } # safe geteuid, no-follow opens and no-replace renames (the engine forbids unsafe)
-dhat = "0.3" # opt-in heap profiling (lightcraft-cli --features dhat-heap) and heap tests; never in product builds
+dhat = "0.3" # opt-in heap profiling (brookitephoto-cli --features dhat-heap) and heap tests; never in product builds
 
 # The host's time zone: the catalog stores local civil times, so a file's modification time and
 # the session clock need the UTC offset in force at that instant (DST included). Native only; the

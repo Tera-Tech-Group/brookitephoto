@@ -5,7 +5,7 @@
 //! ([`lightcraft_engine::export::export_photo`]: decode the original, render it full size, encode)
 //! once per file per run, forgetting the decoded original between runs so each export reads and
 //! decodes it like a batch export does. `N=9` runs (default), `OPT='{"format":"png"}'` for other
-//! export options (JSON as `app.export` takes them), `LIGHTCRAFT_GPU=0` for the CPU pipeline,
+//! export options (JSON as `app.export` takes them), `BROOKITEPHOTO_GPU=0` for the CPU pipeline,
 //! `PHASES=1` to time render and encode separately, `OUT=dir` to write each file's export there
 //! (for byte comparisons between builds).
 use std::time::Instant;

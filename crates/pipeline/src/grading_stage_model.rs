@@ -1,4 +1,4 @@
-// Written by `tools/lr_grading_charts.py fit`: LightCraft's model of Colour Grading, fitted to the tool's charts
+// Written by `tools/lr_grading_charts.py fit`: BrookitePhoto's model of Colour Grading, fitted to the tool's charts
 // (provenance in docs/grading-stage.md). Constants of the model only. Wheels: shadows, midtones, highlights, global.
 
 /// The tint's direction around the hue circle, as an offset from the wheel hue (radians): a Fourier series of the

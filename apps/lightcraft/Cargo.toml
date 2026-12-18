@@ -4,7 +4,11 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-default-run = "lightcraft"
+default-run = "brookitephoto"
+
+[[bin]]
+name = "brookitephoto"
+path = "src/main.rs"
 
 [lints]
 workspace = true
@@ -38,7 +42,7 @@ pollster = { workspace = true }
 log = { workspace = true }
 
 [build-dependencies]
-# Icon + VERSIONINFO for lightcraft.exe; build.rs only uses it when targeting Windows.
+# Icon + VERSIONINFO for brookitephoto.exe; build.rs only uses it when targeting Windows.
 winresource = "0.1"
 
 [target.'cfg(all(unix, not(target_os = "macos")))'.dependencies]

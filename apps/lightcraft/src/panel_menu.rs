@@ -1,6 +1,6 @@
 //! The menu bar while a system Open or Save panel is up (macOS).
 //!
-//! AppKit offers ⌘X/⌘C/⌘V/⌘A/⌘Z to the menu bar before a panel's text field. LightCraft's own items
+//! AppKit offers ⌘X/⌘C/⌘V/⌘A/⌘Z to the menu bar before a panel's text field. BrookitePhoto's own items
 //! hold those keys, and while a panel runs modally AppKit matches the item but drops its command:
 //! nothing is pasted into the panel, and no photo command runs either. So for as long as a panel is
 //! open the menu bar is a small one with the standard Edit items, which AppKit sends to the field
@@ -89,12 +89,12 @@ pub fn frame() -> Bar<Menu> {
     HOST.with_borrow_mut(|host| host.as_mut().map_or(Bar::Own, |(_, swap)| swap.frame()))
 }
 
-/// The standard items only: their actions go to the focused field, never to LightCraft.
+/// The standard items only: their actions go to the focused field, never to BrookitePhoto.
 fn install_panel_bar() -> Menu {
     let menu = Menu::new();
-    let app = Submenu::new("LightCraft", true);
+    let app = Submenu::new("BrookitePhoto", true);
     let _ = app.append_items(&[
-        &PredefinedMenuItem::hide(Some(tr("Hide LightCraft"))),
+        &PredefinedMenuItem::hide(Some(tr("Hide BrookitePhoto"))),
         &PredefinedMenuItem::hide_others(Some(tr("Hide Others"))),
         &PredefinedMenuItem::show_all(Some(tr("Show All"))),
     ]);
@@ -117,7 +117,7 @@ fn install_panel_bar() -> Menu {
 mod tests {
     use super::*;
 
-    /// The app's bar, with every LightCraft shortcut, comes back once, after the last panel has
+    /// The app's bar, with every BrookitePhoto shortcut, comes back once, after the last panel has
     /// closed, and closing asks for the frame that does it (a cancelled panel causes no other).
     #[test]
     fn the_apps_menu_bar_returns_after_the_last_panel_closes() {

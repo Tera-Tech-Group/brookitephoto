@@ -1,7 +1,7 @@
 # Tone Curve input histogram
 
 The backdrop shows sampled tones entering the selected curve. The Histogram panel still shows
-rendered output. Issue [#987](https://github.com/storytold/lightcraft/issues/987), reported by
+rendered output. Issue [#987](https://github.com/Tera-Tech-Group/brookitephoto/issues/987), reported by
 @zelefogs, requested this distinction; #1091 supplied the earlier output backdrop.
 
 ## Where the sample comes from
@@ -69,5 +69,5 @@ photos, channels and library resets. A GPU comparison checks each curve prefix a
 GPU renderer. Headless UI tests check channel selection, output separation, loading, failure
 (including an over-budget brush) and no-photo states.
 
-These tests establish LightCraft's stage contract. They do not establish Lightroom colour parity,
+These tests establish BrookitePhoto's stage contract. They do not establish Lightroom colour parity,
 real-camera accuracy or performance on every platform.

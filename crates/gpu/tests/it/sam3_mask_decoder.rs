@@ -4,9 +4,9 @@
 //! prompt, the instance features also against the decoder transcribed with candle's tensor ops in f64 (and in f32, to
 //! show how far candle's own f32 decoder is from it).
 //!
-//! Needs the checkpoint: `LIGHTCRAFT_SAM3_DIR=<model dir> cargo test --release -p lightcraft-gpu --features sam
+//! Needs the checkpoint: `BROOKITEPHOTO_SAM3_DIR=<model dir> cargo test --release -p lightcraft-gpu --features sam
 //! --test it sam3_mask_decoder:: -- --nocapture`. The photo is a procedural one, or the input of a reference file made by
-//! `tools/sam3_reference.py` (`LIGHTCRAFT_SAM3_REF=<ref.safetensors>`). `LIGHTCRAFT_SAM3_PROMPTS` lists the prompts,
+//! `tools/sam3_reference.py` (`BROOKITEPHOTO_SAM3_REF=<ref.safetensors>`). `BROOKITEPHOTO_SAM3_PROMPTS` lists the prompts,
 //! comma-separated (default "person,sky,the red car"). Skipped without a model or a GPU.
 
 use std::path::PathBuf;
@@ -66,7 +66,7 @@ fn merged(out: &DetectorOutput, masks: &[f32]) -> (Vec<f32>, Vec<usize>, usize) 
 
 /// The photo as preprocessed pixels `[1, 3, 1008, 1008]`.
 fn photo() -> Tensor {
-    if let Some(path) = std::env::var_os("LIGHTCRAFT_SAM3_REF").map(PathBuf::from) {
+    if let Some(path) = std::env::var_os("BROOKITEPHOTO_SAM3_REF").map(PathBuf::from) {
         let mut r = candle_core::safetensors::load(&path, &Device::Cpu).unwrap();
         return r.remove("pixel_values").unwrap();
     }
@@ -182,8 +182,8 @@ impl BackboneAccel for Shared {
 
 #[test]
 fn the_gpu_mask_decoder_matches_the_candle_decoder() {
-    let Some(dir) = std::env::var_os("LIGHTCRAFT_SAM3_DIR").map(PathBuf::from).filter(|d| lightcraft_segment::is_model_dir(d)) else {
-        lightcraft_testkit::skip!(Model, "set LIGHTCRAFT_SAM3_DIR to the SAM 3 model directory");
+    let Some(dir) = std::env::var_os("BROOKITEPHOTO_SAM3_DIR").map(PathBuf::from).filter(|d| lightcraft_segment::is_model_dir(d)) else {
+        lightcraft_testkit::skip!(Model, "set BROOKITEPHOTO_SAM3_DIR to the SAM 3 model directory");
         return;
     };
     let adapter = match sam3::adapter() {
@@ -207,7 +207,7 @@ fn the_gpu_mask_decoder_matches_the_candle_decoder() {
     let mut enc_cpu = cpu.encode_pixels(&pixels).unwrap();
     let mut enc_acc = acc.encode_pixels(&pixels).unwrap();
 
-    let prompts = std::env::var("LIGHTCRAFT_SAM3_PROMPTS").unwrap_or_else(|_| "person,sky,the red car".into());
+    let prompts = std::env::var("BROOKITEPHOTO_SAM3_PROMPTS").unwrap_or_else(|_| "person,sky,the red car".into());
     let prompts: Vec<&str> = prompts.split(',').map(str::trim).filter(|p| !p.is_empty()).collect();
     for (n, prompt) in prompts.iter().copied().enumerate() {
         let t = Instant::now();

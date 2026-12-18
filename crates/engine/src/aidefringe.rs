@@ -89,7 +89,7 @@ impl Manifest {
             return Err(format!("{MANIFEST}: `sha256` must be 64 hexadecimal digits"));
         }
         if m.contract != CONTRACT {
-            return Err(format!("{MANIFEST}: this LightCraft runs defringe models of contract `{CONTRACT}`, not `{}`", m.contract));
+            return Err(format!("{MANIFEST}: this BrookitePhoto runs defringe models of contract `{CONTRACT}`, not `{}`", m.contract));
         }
         if let Some(n) = &m.notice
             && n.len() > 4000
@@ -108,15 +108,15 @@ pub fn runtime_available() -> bool {
     cfg!(feature = "denoise")
 }
 
-/// The folder the installed model is kept in: `$LIGHTCRAFT_DEFRINGE_MODELS` if set, else `<config>/defringe-models`.
+/// The folder the installed model is kept in: `$BROOKITEPHOTO_DEFRINGE_MODELS` if set, else `<config>/defringe-models`.
 pub fn models_dir() -> Option<PathBuf> {
-    std::env::var_os("LIGHTCRAFT_DEFRINGE_MODELS")
+    std::env::var_os("BROOKITEPHOTO_DEFRINGE_MODELS")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .or_else(|| crate::config::config_dir().map(|d| d.join("defringe-models")))
 }
 
-/// The folder inside the models folder that LightCraft owns, and the only thing there it writes or deletes: the
+/// The folder inside the models folder that BrookitePhoto owns, and the only thing there it writes or deletes: the
 /// models folder may be one the user keeps other files in. It holds the installed model, and during an install the
 /// new one being written and the previous one, kept until the new one is in place.
 const OWN: &str = "installed";
@@ -172,8 +172,8 @@ fn bare(onnx: &Path, name: &str) -> Result<Manifest, String> {
         sha256,
         contract: CONTRACT.into(),
         notice: Some(format!(
-            "This model came without a {MANIFEST}, so LightCraft doesn't know who made it or under which terms. \
-             Use it only if you are allowed to. LightCraft checks that it runs as a defringe model before installing it."
+            "This model came without a {MANIFEST}, so BrookitePhoto doesn't know who made it or under which terms. \
+             Use it only if you are allowed to. BrookitePhoto checks that it runs as a defringe model before installing it."
         )),
         url: None,
     };
@@ -244,7 +244,7 @@ pub fn install(onnx: &Path, dir: &Path, accepted: &Manifest) -> Result<Manifest,
     Ok(m)
 }
 
-/// Delete the model installed in models folder `dir` (only LightCraft's own folder in it; corrections already made
+/// Delete the model installed in models folder `dir` (only BrookitePhoto's own folder in it; corrections already made
 /// stay until the cache is cleared).
 pub fn remove(dir: &Path) -> Result<bool, String> {
     let own = dir.join(OWN);
@@ -270,7 +270,7 @@ fn load_model(bytes: &[u8]) -> Result<Model, String> {
 
 #[cfg(not(feature = "denoise"))]
 fn load_model(_: &[u8]) -> Result<Model, String> {
-    Err("this build of LightCraft can't run AI models".into())
+    Err("this build of BrookitePhoto can't run AI models".into())
 }
 
 /// Load the model and check it on a synthetic fringe: it runs, gives finite colours, gives the same answer twice
@@ -561,7 +561,7 @@ impl Recipe {
     #[cfg(not(feature = "denoise"))]
     pub fn make(&self, _: &(dyn Fn(usize, usize) + Sync), _: &AtomicBool) -> Result<Correction, String> {
         let _ = (&self.source, &self.info, &self.model, &self.path, &self.publish);
-        Err("this build of LightCraft can't run AI models".into())
+        Err("this build of BrookitePhoto can't run AI models".into())
     }
 }
 

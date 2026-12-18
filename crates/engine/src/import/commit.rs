@@ -576,7 +576,7 @@ pub fn local_civil(secs: i64) -> String {
 /// The host's zone. It holds the whole rule set, so each instant still gets the offset that was in
 /// force then. jiff keeps the zone it read for five minutes (a cheap shared handle, so an import
 /// does not re-read the system database per file) and reads it again after that, so a host whose
-/// zone is changed while LightCraft runs dates its files in the new zone from then on, not in the
+/// zone is changed while BrookitePhoto runs dates its files in the new zone from then on, not in the
 /// one it started in.
 #[cfg(not(target_arch = "wasm32"))]
 fn system_zone() -> jiff::tz::TimeZone {

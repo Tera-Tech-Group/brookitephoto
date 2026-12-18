@@ -507,11 +507,11 @@ fn module_source(m: &Module, consts: &str) -> String {
 
 impl Gpu {
     /// Create a device on the best available adapter (no software adapter unless
-    /// `LIGHTCRAFT_GPU_ALLOW_SOFTWARE`), or why there is none.
+    /// `BROOKITEPHOTO_GPU_ALLOW_SOFTWARE`), or why there is none.
     pub fn new(backends: wgpu::Backends) -> Result<Gpu, String> {
         // only these drivers are loaded (`crate::backend`: never Vulkan on Windows unless asked)
         let instance = crate::backend::compute_instance(backends);
-        // the card LIGHTCRAFT_GPU_ADAPTER names, else the high-performance one
+        // the card BROOKITEPHOTO_GPU_ADAPTER names, else the high-performance one
         let adapter = crate::backend::pick_adapter(&instance, backends)?;
         let info = adapter.get_info();
         if refuse_adapter(info.device_type, software_allowed()) {
@@ -519,7 +519,7 @@ impl Gpu {
             return Err(format!("software adapter ({}) skipped: the CPU pipeline is faster", info.name));
         }
         if info.device_type == wgpu::DeviceType::Cpu {
-            log::info!("gpu: LIGHTCRAFT_GPU_ALLOW_SOFTWARE: using the software adapter {}", info.name);
+            log::info!("gpu: BROOKITEPHOTO_GPU_ALLOW_SOFTWARE: using the software adapter {}", info.name);
         }
         let mut limits = adapter.limits();
         if limits.max_storage_buffers_per_shader_stage < 10 {
@@ -537,12 +537,12 @@ impl Gpu {
     }
 
     /// The renderer on the window's device ([`crate::adopt_window_device`]), within its limits
-    /// lowered by `LIGHTCRAFT_GPU_LIMITS` as a device of its own would be.
+    /// lowered by `BROOKITEPHOTO_GPU_LIMITS` as a device of its own would be.
     pub fn adopt(device: wgpu::Device, queue: wgpu::Queue, info: wgpu::AdapterInfo) -> Result<Gpu, String> {
         Gpu::adopt_capped(device, queue, info, limits_override())
     }
 
-    /// [`Gpu::adopt`] with the limits override given (`LIGHTCRAFT_GPU_LIMITS`, parsed).
+    /// [`Gpu::adopt`] with the limits override given (`BROOKITEPHOTO_GPU_LIMITS`, parsed).
     fn adopt_capped(device: wgpu::Device, queue: wgpu::Queue, info: wgpu::AdapterInfo, cap: Option<(u64, u64)>) -> Result<Gpu, String> {
         let limits = capped(device.limits(), cap);
         Gpu::with_device(device, queue, info, limits, true)
@@ -985,18 +985,18 @@ fn refuse_adapter(device_type: wgpu::DeviceType, allow_software: bool) -> bool {
     device_type == wgpu::DeviceType::Cpu && !allow_software
 }
 
-/// `LIGHTCRAFT_GPU_ALLOW_SOFTWARE=1`: accept a software adapter. For tests on machines without a
+/// `BROOKITEPHOTO_GPU_ALLOW_SOFTWARE=1`: accept a software adapter. For tests on machines without a
 /// GPU (Mesa lavapipe on Linux, WARP on Windows), so the CPU ↔ GPU equivalence tests run there
 /// instead of skipping; the app never sets it (software rendering is slower than the CPU pipeline).
 fn software_allowed() -> bool {
-    std::env::var("LIGHTCRAFT_GPU_ALLOW_SOFTWARE").is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"))
+    std::env::var("BROOKITEPHOTO_GPU_ALLOW_SOFTWARE").is_ok_and(|v| matches!(v.trim().to_ascii_lowercase().as_str(), "1" | "true" | "yes" | "on"))
 }
 
-/// `LIGHTCRAFT_GPU_LIMITS`: lower the device limits, e.g. to reproduce a smaller adapter.
+/// `BROOKITEPHOTO_GPU_LIMITS`: lower the device limits, e.g. to reproduce a smaller adapter.
 /// `webgpu` / `downlevel` = 128 MiB storage bindings and 256 MiB buffers (the WebGPU defaults),
 /// `<n>` = n MiB storage bindings and 2n MiB buffers. Returns (binding bytes, buffer bytes).
 fn limits_override() -> Option<(u64, u64)> {
-    parse_limits(&std::env::var("LIGHTCRAFT_GPU_LIMITS").ok()?)
+    parse_limits(&std::env::var("BROOKITEPHOTO_GPU_LIMITS").ok()?)
 }
 
 /// The largest buffer the shaders can index: wgpu's Metal backend hands each binding's size to the bounds checks as a u32, so bytes past 4 GiB read as out of bounds (#5086).
@@ -1009,7 +1009,7 @@ fn capped(mut limits: wgpu::Limits, cap: Option<(u64, u64)>) -> wgpu::Limits {
     if let Some((binding, buffer)) = cap {
         limits.max_storage_buffer_binding_size = limits.max_storage_buffer_binding_size.min(binding);
         limits.max_buffer_size = limits.max_buffer_size.min(buffer);
-        log::info!("gpu: LIGHTCRAFT_GPU_LIMITS: storage bindings ≤ {} MiB, buffers ≤ {} MiB", binding >> 20, buffer >> 20);
+        log::info!("gpu: BROOKITEPHOTO_GPU_LIMITS: storage bindings ≤ {} MiB, buffers ≤ {} MiB", binding >> 20, buffer >> 20);
     }
     limits
 }
@@ -1280,7 +1280,7 @@ mod tests {
         assert_eq!(super::parse_limits("17592186044416"), None);
     }
 
-    /// `LIGHTCRAFT_GPU_LIMITS` caps the window's device as it caps a device of its own (review of
+    /// `BROOKITEPHOTO_GPU_LIMITS` caps the window's device as it caps a device of its own (review of
     /// PR #1065: adopting the window's device skipped it, so a 1024 × 1024 RGB float buffer — 12 MiB —
     /// was taken under an 8 MiB cap).
     #[test]
@@ -1719,7 +1719,7 @@ mod tests {
     fn software_adapters_need_the_opt_in() {
         use wgpu::DeviceType::{Cpu, DiscreteGpu, IntegratedGpu, Other, VirtualGpu};
         assert!(super::refuse_adapter(Cpu, false), "llvmpipe / WARP are refused by default");
-        assert!(!super::refuse_adapter(Cpu, true), "LIGHTCRAFT_GPU_ALLOW_SOFTWARE accepts them");
+        assert!(!super::refuse_adapter(Cpu, true), "BROOKITEPHOTO_GPU_ALLOW_SOFTWARE accepts them");
         for t in [DiscreteGpu, IntegratedGpu, VirtualGpu, Other] {
             assert!(!super::refuse_adapter(t, false), "{t:?}");
             assert!(!super::refuse_adapter(t, true), "{t:?}");

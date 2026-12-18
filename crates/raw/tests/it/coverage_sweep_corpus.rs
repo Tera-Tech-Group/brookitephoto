@@ -2,7 +2,7 @@
 //!
 //! `docs/raw/coverage-sweep.tsv` records the file URLs, SHA-256 hashes, decoded dimensions,
 //! FNV-1a sensor hashes and camera-image comparisons measured on main 25ef65c8.
-//! Sensor hashes pin LightCraft's own output, not an independent decoder's output.
+//! Sensor hashes pin BrookitePhoto's own output, not an independent decoder's output.
 //! Hash input is every row-major sample in little-endian order, including masked borders.
 //! Fetch the CC0 files with `cargo xtask corpus --download`. Missing files are reported.
 

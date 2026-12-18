@@ -24,11 +24,11 @@ from PIL import Image, ImageCms
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # Keep in sync with package.sh (volume name) and README.md (layout).
-VOLUME = "LightCraft"
+VOLUME = "BrookitePhoto"
 WIDTH, HEIGHT = 660, 400  # window content, pt; the background's 1x size
 TITLE_BAR = 32
 ICON_SIZE = 128
-ICONS = {"LightCraft.app": (326, 205), "Applications": (574, 205)}
+ICONS = {"BrookitePhoto.app": (326, 205), "Applications": (574, 205)}
 # A fixed date for the alias and the colour profile. Finder never matches it against the image
 # (each build is a new volume): it finds the background by volume name and path.
 FIXED_DATE = datetime.datetime(2026, 10, 8, tzinfo=datetime.timezone.utc)
@@ -36,11 +36,12 @@ FIXED_DATE = datetime.datetime(2026, 10, 8, tzinfo=datetime.timezone.utc)
 
 def render(svg, width, out):
     # The SVG's text is already outlined and no fonts are loaded, so every machine draws the
-    # same pixels.
-    subprocess.run(
-        ["resvg", "--skip-system-fonts", "-w", str(width), svg, out],
-        check=True,
-    )
+    # same pixels. resvg is preferred; rsvg-convert is the same renderer family when resvg
+    # is not installed.
+    if shutil.which("resvg"):
+        subprocess.run(["resvg", "--skip-system-fonts", "-w", str(width), svg, out], check=True)
+    else:
+        subprocess.run(["rsvg-convert", "-w", str(width), "-h", str(width * 400 // 660), "-o", out, svg], check=True)
     with Image.open(out) as im:
         return im.convert("RGB")
 
@@ -139,8 +140,8 @@ def write_ds_store(out):
 
 
 def main():
-    if not shutil.which("resvg"):
-        sys.exit("error: resvg not found (brew install resvg / cargo install resvg --locked)")
+    if not shutil.which("resvg") and not shutil.which("rsvg-convert"):
+        sys.exit("error: resvg or rsvg-convert is required to render the DMG background")
     write_tiff(os.path.join(HERE, "background.svg"), os.path.join(HERE, "background.tiff"))
     write_ds_store(os.path.join(HERE, "dmg-layout.DS_Store"))
 

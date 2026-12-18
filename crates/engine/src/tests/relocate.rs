@@ -2,7 +2,7 @@
 //!
 //! Scenarios, in the words of someone whose folder is not where the library looks for it:
 //!
-//! * Given a folder of the library that was moved or renamed outside LightCraft (or whose
+//! * Given a folder of the library that was moved or renamed outside BrookitePhoto (or whose
 //!   catalog came from another computer), when the person says where it is now, its photos —
 //!   those in the folders inside it and in Recently Deleted too — point at the same places below
 //!   the new folder. No file is touched, and it is one undo step.
@@ -65,7 +65,7 @@ fn library(dir: &Scratch) -> Session {
     s
 }
 
-/// The folder moved away whole, outside LightCraft: `trip` is now `archive/journey`.
+/// The folder moved away whole, outside BrookitePhoto: `trip` is now `archive/journey`.
 fn moved_away(dir: &Scratch) -> String {
     std::fs::create_dir_all(dir.0.join("archive")).unwrap();
     std::fs::rename(dir.0.join("trip"), dir.0.join("archive/journey")).unwrap();

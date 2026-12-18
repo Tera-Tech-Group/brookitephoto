@@ -1,4 +1,5 @@
-//! Design tokens (colours, sizes, fonts). The surfaces are layered by design (canvas, field, panel,
+//! Design tokens (colours, sizes, fonts) for the Norite BrookitePhoto theme. The surfaces are
+//! layered by design (canvas, field, panel,
 //! control, hover, pressed), each a clear step from the one below, and the tests in this file hold
 //! those relations; everything is our own code.
 //!
@@ -194,7 +195,7 @@ impl Default for Tokens {
             button_border: Color32::from_rgb(0x4c, 0x4c, 0x4c),
             hover: Color32::from_rgb(0x3a, 0x3a, 0x3a),
             pressed: Color32::from_rgb(0x48, 0x48, 0x48),
-            tool_active: Color32::from_rgb(0x13, 0x36, 0x60),
+            tool_active: Color32::from_rgb(0x4a, 0x24, 0x1c),
             text: Color32::from_rgb(0xe2, 0xe2, 0xe2),
             text_label: Color32::from_rgb(0xbc, 0xbc, 0xbc),
             text_dim: Color32::from_rgb(0xa6, 0xa6, 0xa6),
@@ -203,8 +204,9 @@ impl Default for Tokens {
             track: Color32::from_rgb(0x5a, 0x5a, 0x5a),
             thumb: Color32::from_rgb(0xa0, 0xa0, 0xa0),
             thumb_hover: Color32::from_rgb(0xe0, 0xe0, 0xe0),
-            accent: Color32::from_rgb(0x01, 0x65, 0xdd),
-            focus: Color32::from_rgb(0x5a, 0x9b, 0xff),
+            // Norite BrookitePhoto: badge on light, light tint on dark.
+            accent: Color32::from_rgb(0xe0, 0x7a, 0x45),
+            focus: Color32::from_rgb(0xe0, 0x7a, 0x45),
             star: Color32::from_rgb(0xd8, 0xd8, 0xd8),
             pick: Color32::from_rgb(0xf0, 0xf0, 0xf0),
             reject: Color32::from_rgb(0xe0, 0x4a, 0x4a),
@@ -257,7 +259,7 @@ impl Tokens {
                 button_border: rgb(0x404040),
                 hover: rgb(0x313131),
                 pressed: rgb(0x404040),
-                tool_active: rgb(0x0f325c),
+                tool_active: rgb(0x4a241c),
                 text_dim: rgb(0x9e9e9e),
                 ..base
             },
@@ -279,7 +281,7 @@ impl Tokens {
                 button_border: rgb(0xb0b0b0),
                 hover: rgb(0xd6d6d6),
                 pressed: rgb(0xbebebe),
-                tool_active: rgb(0xb6c9e1),
+                tool_active: rgb(0xf6e6de),
                 text: rgb(0x1c1c1c),
                 text_label: rgb(0x383838),
                 text_dim: rgb(0x484848),
@@ -288,8 +290,8 @@ impl Tokens {
                 track: rgb(0xa8a8a8),
                 thumb: rgb(0x5e5e5e),
                 thumb_hover: rgb(0x262626),
-                accent: rgb(0x0a62d0),
-                focus: rgb(0x0a62d0),
+                accent: rgb(0x953223),
+                focus: rgb(0x953223),
                 star: rgb(0x3a3a3a),
                 pick: rgb(0x2a2a2a),
                 reject: rgb(0xc83434),
@@ -314,7 +316,7 @@ impl Tokens {
                 button_border: rgb(0xc6c6c6),
                 hover: rgb(0xdcdcdc),
                 pressed: rgb(0xc6c6c6),
-                tool_active: rgb(0xc5d9f1),
+                tool_active: rgb(0xf6e6de),
                 text: rgb(0x161616),
                 text_label: rgb(0x343434),
                 text_dim: rgb(0x5a5a5a),
@@ -323,8 +325,8 @@ impl Tokens {
                 track: rgb(0xbdbdbd),
                 thumb: rgb(0x606060),
                 thumb_hover: rgb(0x202020),
-                accent: rgb(0x0a62d0),
-                focus: rgb(0x0a62d0),
+                accent: rgb(0x953223),
+                focus: rgb(0x953223),
                 star: rgb(0x3a3a3a),
                 pick: rgb(0x2a2a2a),
                 reject: rgb(0xc83434),
@@ -391,14 +393,14 @@ fn installed_fonts_id() -> egui::Id {
 
 /// The framework lays its text out by what it knows of the fonts installed through it: whether a `semibold` family
 /// exists (strong text, titles and section headers draw in it, else in the regular face) and the leading face's
-/// line height (control and row heights). LightCraft installs its own definitions, which the framework never sees,
+/// line height (control and row heights). BrookitePhoto installs its own definitions, which the framework never sees,
 /// so its headings drew regular and its rows short. Installing the framework's default stack first records those
 /// facts: its proportional face is the same Inter, and its `semibold` family has the same name as
-/// [`FONT_SEMIBOLD`]. LightCraft's definitions then replace the stack's faces. (A framework gap: an app with its own
+/// [`FONT_SEMIBOLD`]. BrookitePhoto's definitions then replace the stack's faces. (A framework gap: an app with its own
 /// font definitions has no call that records them; see the port's framework-gaps.md.)
 ///
 /// Once per context, before a pass (`LightcraftApp::try_install_framework`): inside a pass the framework's install asks
-/// for the pass to be run again. LightCraft's own definitions, when they are installed already, go back at once.
+/// for the pass to be run again. BrookitePhoto's own definitions, when they are installed already, go back at once.
 pub fn tell_framework_fonts(ctx: &egui::Context) {
     use craft::ui::fonts::{I18nScripts, UiFonts};
     let told = egui::Id::unique("lightcraft-framework-fonts-told");
@@ -530,10 +532,10 @@ fn theme_id() -> egui::Id {
     egui::Id::unique("lightcraft-theme")
 }
 
-/// The framework theme for `kind`: the suite default with LightCraft's own colours pinned on the framework's
+/// The framework theme for `kind`: the suite default with BrookitePhoto's own colours pinned on the framework's
 /// surfaces, text, lines, hover and pressed fills and accent (selection, focus and text-selection looks stay the
 /// framework's: suite-wide look changes come as a group, UI522), so framework panels, docks, dialogs and controls sit in the same
-/// colours as LightCraft's own chrome (the suite default's lighter grey panels and dialogs looked like a different
+/// colours as BrookitePhoto's own chrome (the suite default's lighter grey panels and dialogs looked like a different
 /// app). One definition per theme for the life of the process, so the framework's token cache keeps its identity.
 pub fn framework_theme(kind: ThemeKind) -> Option<Arc<craft::theme::ThemeDef>> {
     static THEMES: std::sync::OnceLock<Vec<Option<Arc<craft::theme::ThemeDef>>>> = std::sync::OnceLock::new();
@@ -541,7 +543,7 @@ pub fn framework_theme(kind: ThemeKind) -> Option<Arc<craft::theme::ThemeDef>> {
     ThemeKind::ALL.iter().position(|&k| k == kind).and_then(|at| all.get(at)).cloned().flatten()
 }
 
-/// The dim behind a modal dialog: the window's colours at about 45%, as LightCraft's dialogs always dimmed it.
+/// The dim behind a modal dialog: the window's colours at about 45%, as BrookitePhoto's dialogs always dimmed it.
 pub const SCRIM_ALPHA: u8 = 140;
 
 fn build_framework_theme(kind: ThemeKind) -> Option<craft::theme::ThemeDef> {
@@ -550,7 +552,7 @@ fn build_framework_theme(kind: ThemeKind) -> Option<craft::theme::ThemeDef> {
     let t = Tokens::for_kind(kind);
     let mut theme = base.clone();
     theme.id = ThemeId::parse(&format!("lightcraft.{}", kind.id())).ok()?;
-    theme.name = format!("LightCraft {}", kind.label());
+    theme.name = format!("BrookitePhoto {}", kind.label());
     theme.apps.clear();
     theme.mode_seeds = ModeSeeds::default();
     theme.seeds.neutral = Rgba::from(t.chrome);
@@ -590,7 +592,7 @@ pub fn current(ctx: &egui::Context) -> Option<ThemeKind> {
 
 /// Windows only: tell the window its theme again, the first time it has focus. A first theme that
 /// reaches a focused window as it comes up changes the title's colour but not the caption's, so
-/// with LightCraft dark on a light system the title is white on a light caption (it looks blank),
+/// with BrookitePhoto dark on a light system the title is white on a light caption (it looks blank),
 /// and light on dark is dark on dark, until focus next moves (#3381). The same command repaints
 /// the caption once the window is up. A window that opens without focus shows the right colours
 /// from the start.
@@ -894,7 +896,7 @@ mod tests {
         assert_eq!(first_frame(true), first_frame(false) + 1);
     }
 
-    /// The framework draws its panels, docks and dialogs in LightCraft's own colours in every theme (the suite
+    /// The framework draws its panels, docks and dialogs in BrookitePhoto's own colours in every theme (the suite
     /// default's lighter grey looked like another app), and one definition per theme keeps the token cache's identity.
     #[test]
     fn the_framework_theme_carries_lightcraft_colours_in_every_theme() {

@@ -1,4 +1,4 @@
-//! MRW container API retained for LightCraft callers; framing is implemented by craft-raw.
+//! MRW container API retained for BrookitePhoto callers; framing is implemented by craft-raw.
 //! The shared parser at the workspace pin preserves the original recovery and 64-record cap.
 
 pub use craft_raw::mrw::{Mrw, parse};

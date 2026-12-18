@@ -216,11 +216,11 @@ fn lens_profiles(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens) {
     use lightcraft_engine::lensfun_download::{self, Offer};
     heading(ui, t, "Lens profiles");
     let running = app.session.lensfun.running();
-    // (the user's own folder, LIGHTCRAFT_LENSFUN_DIR, is read instead and never replaced)
+    // (the user's own folder, BROOKITEPHOTO_LENSFUN_DIR, is read instead and never replaced)
     let own = std::env::var_os(lightcraft_engine::lens_profiles::ENV).is_some_and(|v| !v.is_empty());
     let installed = lensfun_download::default_dir().is_some_and(|d| lensfun_download::installed(&d));
     let status = if own {
-        crate::i18n::tr("Lens profiles are read from the folder LIGHTCRAFT_LENSFUN_DIR names.").to_string()
+        crate::i18n::tr("Lens profiles are read from the folder BROOKITEPHOTO_LENSFUN_DIR names.").to_string()
     } else if running {
         crate::i18n::tr("Downloading the lens database…").to_string()
     } else if installed {
@@ -237,7 +237,7 @@ fn lens_profiles(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens) {
         }
     });
     let mut offer = app.ui.settings.lens_database != Offer::Declined;
-    if check(ui, "settings.lensDatabaseOffer", &mut offer, "Offer the lens database download when LightCraft starts") {
+    if check(ui, "settings.lensDatabaseOffer", &mut offer, "Offer the lens database download when BrookitePhoto starts") {
         app.ui.settings.lens_database = if offer { Offer::Ask } else { Offer::Declined };
     }
     hint(

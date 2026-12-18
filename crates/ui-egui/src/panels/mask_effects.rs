@@ -552,7 +552,7 @@ pub fn save_body(
         // Group Return ends its field but must never use Name's Save path.
         save_naming_field(ui, "field:effectGroup", group, "Group (optional)", ui.available_width() - PICKER_WIDTH - ui.spacing().item_spacing.x, false);
         let (rect, _) = ui.allocate_exact_size(vec2(PICKER_WIDTH, ui.spacing().interact_size.y.max(24.0)), Sense::hover());
-        // (LightCraft's own dots: a text "…" sits at the foot of a button this small)
+        // (BrookitePhoto's own dots: a text "…" sits at the foot of a button this small)
         let dots = crate::panels::detail::host::IconGlyph(crate::icons::Icon::Dots);
         let picker = craft::ui::buttons::IconButton::new(craft::ui::primitives::IconSpec::glyph(&dots))
             .id_salt("button:effectGroupPick")
@@ -956,7 +956,7 @@ fn distinct<'a>(values: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
 }
 
 /// The toast after an import (`preset.import` / `mask.importEffects` result): how many effects,
-/// in how many groups, and the settings they carry that LightCraft can't apply.
+/// in how many groups, and the settings they carry that BrookitePhoto can't apply.
 pub fn import_toast(v: &Value) -> String {
     let rows: Vec<&Value> = v["effects"].as_array().or_else(|| v["imported"].as_array()).into_iter().flatten().collect();
     let mut msg = imported_effects_message(rows.len());

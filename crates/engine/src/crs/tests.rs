@@ -119,7 +119,7 @@ fn conditional_fields_report_away_from_their_default() {
     };
     // the lens-profile strength trio at 100 % is the profile's own bookkeeping (Lightroom
     // writes DistortionScale at 100 on every sidecar of a real set); any other strength is a
-    // correction LightCraft does not carry over
+    // correction BrookitePhoto does not carry over
     for scale in ["LensProfileDistortionScale", "LensProfileVignettingScale", "LensProfileChromaticAberrationScale"] {
         assert!(at(scale, "100").is_empty(), "{scale} at its default is quiet");
         assert_eq!(at(scale, "60"), [scale], "{scale} away from its default is reported");
@@ -579,7 +579,7 @@ fn target_follows_the_file() {
     assert_eq!(Target::for_photo(&p), Target::RawAbsolute);
 }
 
-/// Lightroom writes `crs:Temperature` as Kelvin for a raw whose camera LightCraft has matrices for: the value
+/// Lightroom writes `crs:Temperature` as Kelvin for a raw whose camera BrookitePhoto has matrices for: the value
 /// is read as written, marked Kelvin, and the as-shot reference is not needed (issue #730); the same packet on
 /// a raw without matrices still takes the #510 shift.
 #[test]

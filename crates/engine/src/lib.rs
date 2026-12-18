@@ -1,4 +1,4 @@
-//! The LightCraft engine façade.
+//! The BrookitePhoto engine façade.
 //!
 //! Every user-visible action is a command with a stable id (`photo.rate`, `develop.set`,
 //! `album.create`, `mask.add`…) and JSON parameters. The egui UI, the CLI, the control channel and
@@ -126,15 +126,15 @@ pub enum EngineError {
     Catalog(#[from] lightcraft_catalog::CatalogError),
     /// The command's change is applied (in memory, undoable) but its journal records could not
     /// be written. They stay queued and are written by the next successful save.
-    #[error("saved in memory but not written to disk: {0}; LightCraft will retry")]
+    #[error("saved in memory but not written to disk: {0}; BrookitePhoto will retry")]
     NotSaved(String),
-    /// Another process (the app, `lightcraft-cli`, another computer) has the library open.
+    /// Another process (the app, `brookitephoto-cli`, another computer) has the library open.
     #[error("{0}")]
     LibraryInUse(String),
     /// The folder (or file) asked for is a Lightroom Classic catalog or part of one, not a
-    /// LightCraft library (issue #891): nothing was created or opened. `catalog`: the `.lrcat`
+    /// BrookitePhoto library (issue #891): nothing was created or opened. `catalog`: the `.lrcat`
     /// to import with `library.importLightroom`, when one was found.
-    #[error("{} is a Lightroom Classic catalog, not a LightCraft library; import it into a LightCraft library with File → Import Lightroom Catalog…{}", path.display(), catalog.as_ref().map_or(String::new(), |c| format!(" ({})", c.display())))]
+    #[error("{} is a Lightroom Classic catalog, not a BrookitePhoto library; import it into a BrookitePhoto library with File → Import Lightroom Catalog…{}", path.display(), catalog.as_ref().map_or(String::new(), |c| format!(" ({})", c.display())))]
     LightroomCatalog { path: std::path::PathBuf, catalog: Option<std::path::PathBuf> },
     /// The work was cancelled (by the person, an agent or a newer request): not a failure.
     #[error("{0}")]
@@ -604,9 +604,9 @@ pub struct Session {
     /// The target album B adds to (`None` = the Quick Collection).
     pub target_album: Option<lightcraft_catalog::AlbumId>,
     /// Photos whose GPS position was set or cleared by a command in this session (map drops, pins
-    /// moved, Remove GPS Coordinates, the Info panel's GPS field): their sidecars take LightCraft's
+    /// moved, Remove GPS Coordinates, the Info panel's GPS field): their sidecars take BrookitePhoto's
     /// position as it is ([`sidecar::GPS_OWNED`]), so a cleared one (or an undone geotag) is removed
-    /// from the sidecar too. Other photos' sidecar GPS is never removed (LightCraft doesn't read GPS
+    /// from the sidecar too. Other photos' sidecar GPS is never removed (BrookitePhoto doesn't read GPS
     /// from sidecars). Kept with the library's preferences (`prefs.json` `gpsOwned`), so it
     /// survives a reopen; another library brings its own (photo ids are per library).
     pub gps_edited: std::collections::HashSet<PhotoId>,
@@ -614,7 +614,7 @@ pub struct Session {
     /// `prefs.json` until it is ([`Session::own_gps`]).
     pub(crate) gps_unconfirmed: std::collections::HashSet<PhotoId>,
     /// Photos whose capture time was edited by a command in this library (Edit Capture Time): as
-    /// [`Session::gps_edited`] for the position, their sidecars take LightCraft's capture time as
+    /// [`Session::gps_edited`] for the position, their sidecars take BrookitePhoto's capture time as
     /// it is ([`sidecar::CAPTURED_OWNED`]), so an edit undone back to no capture time is removed
     /// from the sidecar too. Kept with the library's preferences (`prefs.json` `capturedOwned`).
     pub captured_edited: std::collections::HashSet<PhotoId>,
@@ -699,7 +699,7 @@ pub struct Session {
     /// Apple Photos imports run on a worker by default (`export.addToPhotos` without `wait`,
     /// `app.export` without `background`): set by the desktop app, which answers control requests
     /// on its UI thread. Off (the default), they wait for Photos, so a one-shot process
-    /// (lightcraft-cli, a script) never ends in the middle of one.
+    /// (brookitephoto-cli, a script) never ends in the middle of one.
     #[cfg(not(target_arch = "wasm32"))]
     pub apple_photos_background: bool,
 }
@@ -1276,7 +1276,7 @@ impl Session {
         rect
     }
 
-    /// Apply an op that is LightCraft's own bookkeeping rather than something the user did (faces found by the background
+    /// Apply an op that is BrookitePhoto's own bookkeeping rather than something the user did (faces found by the background
     /// scan, a raw's as-shot white read by a decode, raws rechecked after an update): journaled like any op, but not
     /// an undo step, and it leaves the redo stack alone.
     pub(crate) fn apply_system(&mut self, op: Op) -> Result<()> {

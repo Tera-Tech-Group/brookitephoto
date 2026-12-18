@@ -1,4 +1,4 @@
-"""Failure-path and cancellation checks for the LightCraft inventory wrapper."""
+"""Failure-path and cancellation checks for the BrookitePhoto inventory wrapper."""
 import importlib.util
 import io
 import hashlib

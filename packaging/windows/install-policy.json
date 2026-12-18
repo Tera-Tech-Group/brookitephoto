@@ -1,11 +1,11 @@
 {
-  "id": "lightcraft",
-  "name": "LightCraft",
-  "upgradeCode": "229BB552-5EFD-479A-BA86-8CB6D926390C",
+  "id": "brookitephoto",
+  "name": "BrookitePhoto",
+  "upgradeCode": "2F485C25-5BD8-42D2-A47B-FE7919864ABA",
   "sources": [
-    "lightcraft.wxs"
+    "brookitephoto.wxs"
   ],
-  "icon": "assets/app-icon/lightcraft.ico",
+  "icon": "assets/app-icon/brookitephoto.ico",
   "localization": [],
   "extensions": [
     "UI",
@@ -14,19 +14,19 @@
   "payloads": [
     "FONT-LICENCES.txt",
     "NOTICE",
-    "lightcraft-cli.exe",
-    "lightcraft.exe"
+    "brookitephoto-cli.exe",
+    "brookitephoto.exe"
   ],
   "registry": [
     [
       "-1",
-      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\lightcraft.exe",
+      "Software\\Microsoft\\Windows\\CurrentVersion\\App Paths\\brookitephoto.exe",
       "",
       "[#LightcraftExe]"
     ],
     [
       "-1",
-      "Software\\LightCraft",
+      "Software\\BrookitePhoto",
       "InstallFolder",
       "[INSTALLFOLDER]"
     ]

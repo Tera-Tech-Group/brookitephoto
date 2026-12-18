@@ -860,7 +860,7 @@ fn pq_png_is_16_bit_rec2020_pq_with_cicp_and_content_light() {
     assert!(!bytes.windows(4).any(|w| w == b"iCCP"), "no ICC profile next to cICP");
 }
 
-/// An HDR PNG (PQ, tagged only by `cICP`, as LightCraft's own HDR export writes it) opens as the
+/// An HDR PNG (PQ, tagged only by `cICP`, as BrookitePhoto's own HDR export writes it) opens as the
 /// linear Rec. 2020 picture it holds, highlights above SDR white kept: not as untagged sRGB.
 #[test]
 fn pq_png_decodes_back_to_linear_rec2020() {

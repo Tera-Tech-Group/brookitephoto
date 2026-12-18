@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://getartcraft.com/">
+  <a href="https://norite.studio/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/brand/artcraft-logo-white.svg">
       <img alt="ArtCraft" src="docs/brand/artcraft-logo.svg" width="200">
@@ -8,7 +8,7 @@
 </p>
 
 
-<h1 align="center">LightCraft</h1>
+<h1 align="center">BrookitePhoto</h1>
 
 <h3 align="center">Your photos. Your pixels. Your machine.</h3>
 
@@ -32,26 +32,26 @@
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://norite.studio"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <p align="center">
-  <a href="https://getartcraft.com/apps/lightcraft"><b>getartcraft.com 上的 LightCraft</b></a> ·
-  <a href="https://getartcraft.com/">ArtCraft</a> ·
-  <a href="https://getartcraft.com/apps">所有 Crafting Apps</a>
+  <a href="https://norite.studio/brookitephoto"><b>getartcraft.com 上的 BrookitePhoto</b></a> ·
+  <a href="https://norite.studio/">ArtCraft</a> ·
+  <a href="https://norite.studio/apps">所有 Crafting Apps</a>
 </p>
 
 <br>
 
 <p align="center">
-  <img src="docs/images/hero-tetons.jpg" alt="LightCraft 的編輯檢視畫面：放大檢視中是安瑟·亞當斯的《提頓山脈與蛇河》，右側開啟著「光線」與「效果」面板，底片顯示窗格中是四張展示照片" width="100%">
+  <img src="docs/images/hero-tetons.jpg" alt="BrookitePhoto 的編輯檢視畫面：放大檢視中是安瑟·亞當斯的《提頓山脈與蛇河》，右側開啟著「光線」與「效果」面板，底片顯示窗格中是四張展示照片" width="100%">
   <br>
-  <sub><i>安瑟·亞當斯，《提頓山脈與蛇河》（1942）。公眾領域，美國國家檔案館。於 LightCraft 中顯影。</i></sub>
+  <sub><i>安瑟·亞當斯，《提頓山脈與蛇河》（1942）。公眾領域，美國國家檔案館。於 BrookitePhoto 中顯影。</i></sub>
 </p>
 
 > [!NOTE]
 > **ArtCraft 是一個由各行各業的創作者組成的社群。** 數位藝術、生成藝術、音樂、
-> 遊戲 &mdash; 只要你在創作，你就是我們的一員。**[來 Discord 打聲招呼吧](https://discord.gg/artcraft)。**
+> 遊戲 &mdash; 只要你在創作，你就是我們的一員。**[來 Discord 打聲招呼吧](https://norite.studio)。**
 
 <p align="center">
   <a href="#edit-like-you-mean-it">編輯</a> ·
@@ -73,7 +73,7 @@
 
 ## Edit like you mean it
 
-LightCraft 是裝在單一原生應用程式裡的完整暗房。每一項調整都是**非破壞性**的，永遠不會動到原始檔案。
+BrookitePhoto 是裝在單一原生應用程式裡的完整暗房。每一項調整都是**非破壞性**的，永遠不會動到原始檔案。
 每個滑桿都經過一條**場景參考、寬色域、32 位元浮點的管線**算繪：亮部像底片一樣柔和過渡，陰影提亮卻不產生光暈，
 色彩從拍攝到匯出始終保持乾淨。
 
@@ -130,7 +130,7 @@ LightCraft 是裝在單一原生應用程式裡的完整暗房。每一項調整
 ## Before & after
 
 按住 <kbd>\\</kbd> 偷看原圖，按 <kbd>Y</kbd> 並排比較，或按 <kbd>Shift</kbd>+<kbd>Y</kbd> 分割檢視。
-下面每一張都是 LightCraft 的真實截圖，由代理透過[控制通道](#built-for-agents)自動擷取。
+下面每一張都是 BrookitePhoto 的真實截圖，由代理透過[控制通道](#built-for-agents)自動擷取。
 
 <table>
 <tr>
@@ -155,7 +155,7 @@ LightCraft 是裝在單一原生應用程式裡的完整暗房。每一項調整
 <p align="center">
   <img src="docs/images/masking.jpg" alt="遮色片面板中有一個線性天空遮色片與一個放射狀陽光光暈遮色片；放射狀漸層在湖景照片上以紅色疊加層畫在太陽周圍" width="100%">
   <br>
-  <sub>疊加在線性「天空」遮色片之上的放射狀「陽光光暈」遮色片（色溫 +40、曝光 +0.50）。<i>照片來自 LightCraft 程式產生的示範照片庫。</i></sub>
+  <sub>疊加在線性「天空」遮色片之上的放射狀「陽光光暈」遮色片（色溫 +40、曝光 +0.50）。<i>照片來自 BrookitePhoto 程式產生的示範照片庫。</i></sub>
 </p>
 
 <br>
@@ -221,7 +221,7 @@ LightCraft 是裝在單一原生應用程式裡的完整暗房。每一項調整
 
 ## Built for agents
 
-LightCraft 裡的每一個選單項目、滑桿、筆刷筆觸、裁切控點與按鍵，都是一個擁有穩定 ID 與
+BrookitePhoto 裡的每一個選單項目、滑桿、筆刷筆觸、裁切控點與按鍵，都是一個擁有穩定 ID 與
 JSON 參數的**指令**。介面、鍵盤、CLI、JSON-lines 控制通道與一個 **MCP 伺服器**全都透過同一個入口分派。
 代理可以挑片、顯影、為天空加上遮色片並匯出，而且能*看到*結果。
 
@@ -239,25 +239,25 @@ lightcraft --control 7980 ~/Pictures/trip
 
 - **指令註冊表。** `engine.commands` 列出可用的指令；`develop.controls` 列出每個滑桿的範圍、
   預設值與目前值。
-- **MCP 伺服器。** `lightcraft-cli mcp` 把指令註冊表開放給 Claude（或任何 MCP 用戶端），
+- **MCP 伺服器。** `brookitephoto-cli mcp` 把指令註冊表開放給 Claude（或任何 MCP 用戶端），
   同時提供匯入、查詢、顯影、算繪（以影像回傳）與匯出的輔助工具。遮色片沒有專屬的輔助工具，請透過 `command_run` 使用（例如 `mask.add`）。它可以無介面執行，也可以附掛
   到正在執行的應用程式上，支援截圖、點擊與手勢。詳見 [docs/mcp.md](docs/mcp.md)。
 
   ```sh
   cargo build --release -p lightcraft-cli
-  claude mcp add lightcraft -- "$PWD/target/release/lightcraft-cli" mcp ~/Pictures/shoot          # 無介面
-  claude mcp add lightcraft-app -- "$PWD/target/release/lightcraft-cli" mcp --connect 127.0.0.1:7980  # 操作執行中的應用程式
+  claude mcp add lightcraft -- "$PWD/target/release/brookitephoto-cli" mcp ~/Pictures/shoot          # 無介面
+  claude mcp add lightcraft-app -- "$PWD/target/release/brookitephoto-cli" mcp --connect 127.0.0.1:7980  # 操作執行中的應用程式
   ```
-- **可腳本化的 CLI：** `lightcraft-cli run --import in.dng develop.set control=light.exposure value=0.7 app.export
+- **可腳本化的 CLI：** `brookitephoto-cli run --import in.dng develop.set control=light.exposure value=0.7 app.export
   path=out.jpg longEdge=2048` 可執行任意指令鏈（無介面、對已儲存的照片庫，或對執行中的應用程式），
-  每條指令印出一行 JSON 結果；`lightcraft-cli render in.dng -o out.jpg --set light.exposure=0.7 --preset …`。
+  每條指令印出一行 JSON 結果；`brookitephoto-cli render in.dng -o out.jpg --set light.exposure=0.7 --preset …`。
 - **一切皆可復原**，包括代理的操作：一次滑桿拖曳（或腳本中一連串的更新）算一步復原。
 - **縮圖目錄（原生應用程式／CLI）：** 選取照片，然後 **檔案 → 縮圖目錄 PDF…**。可選擇 A4 或 Letter、橫向、
   列數與欄數，以及檔名圖說；儲存分頁 PDF，再用你的 PDF 檢視器列印。匯出會套用目前的編輯，每張照片完整放入
   而不再次裁切，以 150 dpi 和 sRGB 算繪。背景匯出支援取消，並保護原始檔案與 XMP 附屬檔案。從 CLI 呼叫：
 
   ```sh
-  lightcraft-cli run --import ~/Pictures/shoot library.selectAll export.contactSheet path=Contact.pdf paper=a4 columns=3 rows=4 captions=true
+  brookitephoto-cli run --import ~/Pictures/shoot library.selectAll export.contactSheet path=Contact.pdf paper=a4 columns=3 rows=4 captions=true
   ```
 
   `export.contactSheet` 也接受明確的 `ids`、`landscape=true` 和 `paper=letter`。只有在整份 PDF 成功產生之後，
@@ -274,7 +274,7 @@ lightcraft --control 7980 ~/Pictures/trip
   `print.template.save`……），所以 CLI 和 MCP 也能操作它：
 
   ```sh
-  lightcraft-cli run --import ~/Pictures/shoot print.set 'layout={"style":"picturePackage","page":{"paper":"8x10"}}' \
+  brookitephoto-cli run --import ~/Pictures/shoot print.set 'layout={"style":"picturePackage","page":{"paper":"8x10"}}' \
       print.cell.add width=5 height=7 print.cell.add width=2.5 height=3.5 print.layout.autoLayout print.exportPdf path=Package.pdf
   ```
 
@@ -311,7 +311,7 @@ lightcraft --control 7980 ~/Pictures/trip
 
 ## Feature status
 
-LightCraft 還很年輕，而且進展飛快：**Alpha 階段**。**老實說，我們目前的進度是**（細節見[路線圖](ROADMAP.md)和
+BrookitePhoto 還很年輕，而且進展飛快：**Alpha 階段**。**老實說，我們目前的進度是**（細節見[路線圖](ROADMAP.md)和
 [docs/target-app-parity.md](docs/target-app-parity.md)）：
 
 - **依功能數量計算，約達 Lightroom 的 81%**（核心功能 98%），逐行記錄在
@@ -362,7 +362,7 @@ LightCraft 還很年輕，而且進展飛快：**Alpha 階段**。**老實說，
 
 ```sh
 git clone https://github.com/storytold/lightcraft && cd lightcraft
-cargo run --release -p lightcraft                       # 開啟你的照片庫（~/Pictures/LightCraft Library；新照片庫會先帶示範照片）
+cargo run --release -p lightcraft                       # 開啟你的照片庫（~/Pictures/BrookitePhoto Library；新照片庫會先帶示範照片）
 cargo run --release -p lightcraft -- ~/Pictures/trip    # 匯入你的照片（掃描資料夾，跳過重複項目）
 cargo run --release -p lightcraft -- --memory           # 用完即丟的記憶體示範工作階段（不寫入任何內容）
 cargo run --release -p lightcraft -- --control 7980     # 附帶自動化通道
@@ -444,36 +444,36 @@ git clone https://github.com/storytold/craft-fonts ../craft-fonts
 CRAFT_FONTS_DIR=../craft-fonts cargo run --release -p lightcraft
 ```
 
-不指定它時，LightCraft 一樣能建置與執行，只是中文和日文文字沒有字形。字型從不提交到
+不指定它時，BrookitePhoto 一樣能建置與執行，只是中文和日文文字沒有字形。字型從不提交到
 本儲存庫，字型的收錄規範記載在該儲存庫：見 [craft-fonts README](https://github.com/storytold/craft-fonts#readme)。
 
 **介面語言：** **設定 → 一般 → 語言**（English、简体中文、繁體中文（台灣）、日本語、Português (Brasil)、Español、Deutsch、Русский、Français、Українська、Čeština、ქართული）；選擇後立即生效並會保留。詳見 [docs/localization.md](docs/localization.md)。
 
-**記錄檔：** 桌面應用程式會把記錄檔寫到標準錯誤輸出，以及設定資料夾裡的 `logs/lightcraft.log`
-（Linux `$XDG_CONFIG_HOME/lightcraft/logs/`，預設為 `~/.config/lightcraft/logs/`；macOS
-`~/Library/Application Support/LightCraft/logs/`；Windows `%APPDATA%\LightCraft\logs\`），絕不會寫進照片庫裡。
-**可攜模式：** 在執行檔旁放一個名為 `portable.txt`（或 `LightCraft.portable`）的檔案，會把設定
-資料夾移到執行檔旁的 `LightCraftData`。從桌面選單或 Dock 啟動沒有終端機，所以請把這個檔案附在
+**記錄檔：** 桌面應用程式會把記錄檔寫到標準錯誤輸出，以及設定資料夾裡的 `logs/brookitephoto.log`
+（Linux `$XDG_CONFIG_HOME/brookitephoto/logs/`，預設為 `~/.config/brookitephoto/logs/`；macOS
+`~/Library/Application Support/BrookitePhoto/logs/`；Windows `%APPDATA%\BrookitePhoto\logs\`），絕不會寫進照片庫裡。
+**可攜模式：** 在執行檔旁放一個名為 `portable.txt`（或 `BrookitePhoto.portable`）的檔案，會把設定
+資料夾移到執行檔旁的 `BrookitePhotoData`。從桌面選單或 Dock 啟動沒有終端機，所以請把這個檔案附在
 錯誤回報裡（**說明 ▸ 開啟記錄資料夾** 會在檔案管理員中顯示它）。每次啟動會把
 上一個記錄檔移到 `lightcraft.1.log`，再上一個移到 `lightcraft.2.log`，這樣當機那次的記錄檔就能在下次啟動後
 保留下來；檔案到 16 MiB 就會停止增長，`--version` 和 `--help` 不會寫記錄檔，帶
-`LIGHTCRAFT_NO_PREFS` 執行時只會寫到標準錯誤輸出。預設情況下，LightCraft 自己的 crate 會記錄到 `info`
-層級，其他一切則記錄到 `warn`。`LIGHTCRAFT_LOG=info` 或 `debug` 的行為和以前一樣（LightCraft 自己的 crate
-用該層級，其餘只記警告與錯誤；其他值：只記警告與錯誤），並且優先於 `RUST_LOG`；未設定 `LIGHTCRAFT_LOG` 時，`RUST_LOG` 會把預設值換成
+`BROOKITEPHOTO_NO_PREFS` 執行時只會寫到標準錯誤輸出。預設情況下，BrookitePhoto 自己的 crate 會記錄到 `info`
+層級，其他一切則記錄到 `warn`。`BROOKITEPHOTO_LOG=info` 或 `debug` 的行為和以前一樣（BrookitePhoto 自己的 crate
+用該層級，其餘只記警告與錯誤；其他值：只記警告與錯誤），並且優先於 `RUST_LOG`；未設定 `BROOKITEPHOTO_LOG` 時，`RUST_LOG` 會把預設值換成
 env_logger 風格的指令，例如 `RUST_LOG=debug` 或 `RUST_LOG=warn,lightcraft_pipeline=trace`（以
 `*` 結尾的指令會涵蓋所有以它開頭的目標，如 `lightcraft*=debug`）。panic 一樣會記錄在那裡，
-並且會寫在設定資料夾裡的 `lightcraft-panics.log`；帶 `--memory` 或
-`LIGHTCRAFT_NO_PREFS` 執行時只會寫到標準錯誤輸出。記錄器程式碼位於 `apps/lightcraft/src/logging.rs`。
+並且會寫在設定資料夾裡的 `brookitephoto-panics.log`；帶 `--memory` 或
+`BROOKITEPHOTO_NO_PREFS` 執行時只會寫到標準錯誤輸出。記錄器程式碼位於 `apps/lightcraft/src/logging.rs`。
 
 網頁版需要 `wasm32-unknown-unknown` target 以及對應版本的 `wasm-bindgen` CLI
 （`cargo xtask web` 會印出確切的安裝指令）；詳見 [docs/web.md](docs/web.md)。
 
-**Nix** 會建置桌面應用程式與 `lightcraft-cli`（Nix 建置永遠包含 craft-fonts 輸入，所以日文
+**Nix** 會建置桌面應用程式與 `brookitephoto-cli`（Nix 建置永遠包含 craft-fonts 輸入，所以日文
 文字有字形）：
 
 ```sh
 nix run github:storytold/lightcraft                    # 桌面應用程式
-nix build github:storytold/lightcraft                  # → ./result/bin/{lightcraft,lightcraft-cli}
+nix build github:storytold/lightcraft                  # → ./result/bin/{lightcraft,brookitephoto-cli}
 nix develop github:storytold/lightcraft                # rust 工具鏈 + 原生相依套件 + 字型
 ```
 
@@ -486,7 +486,7 @@ nix develop github:storytold/lightcraft                # rust 工具鏈 + 原生
 ```nix
 # flake.nix
 inputs.lightcraft.url = "github:storytold/lightcraft";
-# 選用：使用你自己的 nixpkgs，而不是 LightCraft 鎖定的那個
+# 選用：使用你自己的 nixpkgs，而不是 BrookitePhoto 鎖定的那個
 # inputs.lightcraft.inputs.nixpkgs.follows = "nixpkgs";
 
 # 然後在 NixOS 或 home-manager 模組中（`inputs` 在作用範圍內）：
@@ -506,7 +506,7 @@ environment.systemPackages = [ pkgs.lightcraft ];           # home-manager：hom
 一個引擎優先的 Cargo 工作區，由一群小而經過測試的 crate 組成，並強制分層（`cargo xtask layers`）：`geom`、
 `color`、`raster`、`tiff` → `raw`、`codecs`、`meta`、`develop` → `pipeline` → `catalog` → `engine` → `ui-egui`。
 egui 前端是一個可替換的 crate；它之下沒有任何東西知道 UI 的存在。`mcp` 和各個應用程式（`lightcraft`、
-`lightcraft-cli`）則坐落在 `engine` 之上。
+`brookitephoto-cli`）則坐落在 `engine` 之上。
 
 ## Contributing
 
@@ -524,13 +524,13 @@ egui 前端是一個可替換的 crate；它之下沒有任何東西知道 UI �
   `unsafe`，對任何來自輸入的資料都做受檢的索引存取，並且每一個當機修復都要附一個回歸測試。細節見
   [AGENTS.md](AGENTS.md#never-crash-outranks-feature-work)。
 
-有問題、想法，或是想先討論一個 bug？來 [Discord](https://discord.gg/artcraft)。
+有問題、想法，或是想先討論一個 bug？來 [Discord](https://norite.studio)。
 
 <br>
 
 ## Downloads
 
-**第一次使用 LightCraft？** 從 [getartcraft.com 的 LightCraft 頁面](https://getartcraft.com/apps/lightcraft)下載。那是最簡單的安裝方式。
+**第一次使用 BrookitePhoto？** 從 [getartcraft.com 的 BrookitePhoto 頁面](https://norite.studio/brookitephoto)下載。那是最簡單的安裝方式。
 
 **想要特定的建置版本或格式？** 在 GitHub 上，[最新發布版](https://github.com/storytold/lightcraft/releases/latest)包含下面列出的所有建置版本，[所有發布版](https://github.com/storytold/lightcraft/releases)則有更早的版本與其說明。檔名中的 `<ver>` 是版本號，`SHA256SUMS.txt` 列出了每個檔案的檢查碼。
 
@@ -543,9 +543,9 @@ egui 前端是一個可替換的 crate；它之下沒有任何東西知道 UI �
 | x86（32 位元） | `lightcraft-<ver>-windows-x86.msi` | `lightcraft-<ver>-windows-x86-portable.zip` |
 
 安裝程式與執行檔都有程式碼簽章。安裝程式會詢問為誰安裝以及安裝位置（預設僅為目前帳戶，安裝到
-`%LOCALAPPDATA%\Programs\ArtCraft\LightCraft`；選擇「這台電腦上的所有人」則安裝到
-`C:\Program Files\ArtCraft\LightCraft`（32 位元版本為 `Program Files (x86)`）；升級時會留在你選擇的資料夾），結束時會有一頁確認 LightCraft 已安裝，
-並可選擇立即啟動。無訊息安裝：`msiexec /i lightcraft-<ver>-windows-x64.msi /qn INSTALLFOLDER="D:\Apps\LightCraft\"`。
+`%LOCALAPPDATA%\Programs\ArtCraft\BrookitePhoto`；選擇「這台電腦上的所有人」則安裝到
+`C:\Program Files\ArtCraft\BrookitePhoto`（32 位元版本為 `Program Files (x86)`）；升級時會留在你選擇的資料夾），結束時會有一頁確認 BrookitePhoto 已安裝，
+並可選擇立即啟動。無訊息安裝：`msiexec /i lightcraft-<ver>-windows-x64.msi /qn INSTALLFOLDER="D:\Apps\BrookitePhoto\"`。
 無訊息安裝預設僅為目前使用者安裝。`INSTALLFOLDER` 只決定安裝資料夾，不決定為誰安裝；若要為所有使用者安裝，請在提升權限的終端機或部署工具中加上 `ALLUSERS=1`。
 
 ### macOS
@@ -553,7 +553,7 @@ egui 前端是一個可替換的 crate；它之下沒有任何東西知道 UI �
 | 建置版本 | 檔案 | 備註 |
 |---|---|---|
 | 應用程式，通用版（Apple 晶片 + Intel） | `lightcraft-<ver>-macos-universal.dmg` | 已簽章並經過公證 |
-| 命令列工具，通用版 | `lightcraft-cli-<ver>-macos-universal.zip` | 已簽章並經過公證 |
+| 命令列工具，通用版 | `brookitephoto-cli-<ver>-macos-universal.zip` | 已簽章並經過公證 |
 
 ### Linux
 
@@ -567,8 +567,8 @@ egui 前端是一個可替換的 crate；它之下沒有任何東西知道 UI �
 
 RISC-V（riscv64）：`lightcraft-<ver>-linux-riscv64.tar.gz`，僅提供壓縮檔（glibc 2.39 或更新版本，例如 Ubuntu 24.04+）。
 
-在 Wayland 桌面環境中，LightCraft 會在可用時透過 XWayland 執行，因為只有 X11 支援
-視窗的檔案拖放；設定 `LIGHTCRAFT_WAYLAND=1` 可改用原生 Wayland（更清晰的小數縮放，但無法拖放）。
+在 Wayland 桌面環境中，BrookitePhoto 會在可用時透過 XWayland 執行，因為只有 X11 支援
+視窗的檔案拖放；設定 `BROOKITEPHOTO_WAYLAND=1` 可改用原生 Wayland（更清晰的小數縮放，但無法拖放）。
 
 ### FreeBSD
 
@@ -586,25 +586,25 @@ RISC-V（riscv64）：`lightcraft-<ver>-linux-riscv64.tar.gz`，僅提供壓縮�
 
 ## The Crafting Apps
 
-LightCraft 是 **Crafting Apps** 之一：來自 [ArtCraft](https://getartcraft.com/) 團隊的免費開源創作工具，
+BrookitePhoto 是 **Crafting Apps** 之一：來自 [ArtCraft](https://norite.studio/) 團隊的免費開源創作工具，
 每一個都用 Rust 從零開始撰寫，每一個都能獨立使用。
 
 | | 應用程式 | 用途 | 程式碼 | 了解更多 |
 |:-:|---|---|---|---|
-| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | 影像編輯：圖層、遮色片、文字和真正的 PSD 檔案 | [GitHub](https://github.com/storytold/photocraft) | [網站](https://getartcraft.com/apps/photocraft) |
-| <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | 向量插畫 | [GitHub](https://github.com/storytold/vectorcraft) | [網站](https://getartcraft.com/apps/vectorcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.filmcraft.png" alt="" width="32" height="32"> | **FilmCraft** | 影片剪輯、調色與聲音 | [GitHub](https://github.com/storytold/filmcraft) | [網站](https://getartcraft.com/apps/filmcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.lightcraft.png" alt="" width="32" height="32"> | **LightCraft** | **照片庫與 raw 顯影 · 你現在在這裡** | [GitHub](https://github.com/storytold/lightcraft) | [網站](https://getartcraft.com/apps/lightcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.pdfcraft.png" alt="" width="32" height="32"> | **PdfCraft** | 閱讀、整理與保護 PDF | [GitHub](https://github.com/storytold/pdfcraft) | [網站](https://getartcraft.com/apps/pdfcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.effectcraft.png" alt="" width="32" height="32"> | **EffectCraft** | 動態圖形與視覺特效 | [GitHub](https://github.com/storytold/effectcraft) | [網站](https://getartcraft.com/apps/effectcraft) |
-| <img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.designcraft.png" alt="" width="32" height="32"> | **DesignCraft** | 版面編排與出版 | [GitHub](https://github.com/storytold/designcraft) | [網站](https://getartcraft.com/apps/designcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/photocraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.photocraft.png" alt="" width="32" height="32"> | **PhotoCraft** | 影像編輯：圖層、遮色片、文字和真正的 PSD 檔案 | [GitHub](https://github.com/storytold/photocraft) | [網站](https://norite.studio/apps/photocraft) |
+| <img src="https://raw.githubusercontent.com/storytold/vectorcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.vectorcraft.png" alt="" width="32" height="32"> | **VectorCraft** | 向量插畫 | [GitHub](https://github.com/storytold/vectorcraft) | [網站](https://norite.studio/apps/vectorcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/filmcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.filmcraft.png" alt="" width="32" height="32"> | **FilmCraft** | 影片剪輯、調色與聲音 | [GitHub](https://github.com/storytold/filmcraft) | [網站](https://norite.studio/apps/filmcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/lightcraft/main/assets/app-icon/hicolor/64x64/apps/studio.norite.brookitephoto.png" alt="" width="32" height="32"> | **BrookitePhoto** | **照片庫與 raw 顯影 · 你現在在這裡** | [GitHub](https://github.com/storytold/lightcraft) | [網站](https://norite.studio/brookitephoto) |
+| <img src="https://raw.githubusercontent.com/storytold/pdfcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.pdfcraft.png" alt="" width="32" height="32"> | **PdfCraft** | 閱讀、整理與保護 PDF | [GitHub](https://github.com/storytold/pdfcraft) | [網站](https://norite.studio/apps/pdfcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/effectcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.effectcraft.png" alt="" width="32" height="32"> | **EffectCraft** | 動態圖形與視覺特效 | [GitHub](https://github.com/storytold/effectcraft) | [網站](https://norite.studio/apps/effectcraft) |
+| <img src="https://raw.githubusercontent.com/storytold/designcraft/main/assets/app-icon/hicolor/64x64/apps/ai.storyteller.designcraft.png" alt="" width="32" height="32"> | **DesignCraft** | 版面編排與出版 | [GitHub](https://github.com/storytold/designcraft) | [網站](https://norite.studio/apps/designcraft) |
 
-還有 [**ArtCraft**](https://getartcraft.com/) 本身，我們為想要真正掌控創作的人打造的 AI 影像與影片工作室。
+還有 [**ArtCraft**](https://norite.studio/) 本身，我們為想要真正掌控創作的人打造的 AI 影像與影片工作室。
 
 <br>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
+  <a href="https://norite.studio"><img alt="Join the ArtCraft community on Discord" src="https://img.shields.io/badge/Join%20us%20on%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white" height="40"></a>
 </p>
 
 <h3 align="center">Come make things with us</h3>
@@ -617,39 +617,39 @@ LightCraft 是 **Crafting Apps** 之一：來自 [ArtCraft](https://getartcraft.
 </p>
 
 <p align="center">
-  <a href="https://discord.gg/artcraft"><b>discord.gg/artcraft</b></a> ·
-  <a href="https://getartcraft.com/">getartcraft.com</a> ·
-  <a href="https://getartcraft.com/apps">The Crafting Apps</a> ·
-  <a href="https://getartcraft.com/apps/lightcraft">LightCraft</a>
+  <a href="https://norite.studio"><b>discord.gg/artcraft</b></a> ·
+  <a href="https://norite.studio/">getartcraft.com</a> ·
+  <a href="https://norite.studio/apps">The Crafting Apps</a> ·
+  <a href="https://norite.studio/brookitephoto">BrookitePhoto</a>
 </p>
 
 <br>
 
 ## License and credits
 
-LightCraft 採用 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 雙重授權，任你選擇。
-Copyright (c) 2026 ArtCraft Team and the LightCraft contributors。必要的聲明見 [NOTICE](NOTICE)。
+BrookitePhoto 採用 [MIT](LICENSE-MIT) 或 [Apache-2.0](LICENSE-APACHE) 雙重授權，任你選擇。
+Copyright (c) 2026 ArtCraft Team and the BrookitePhoto contributors。必要的聲明見 [NOTICE](NOTICE)。
 
 隨附的字型、圖示、影像與其他資產保留各自的開放授權；每一項都在
 [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md) 中列出了作者、來源與授權。
 
 展示用照片皆為公眾領域作品，取自 Wikimedia Commons：安瑟·亞當斯，*《提頓山脈與蛇河》*
 （1942，美國國家檔案館）；桃樂絲·蘭格，*《移民母親》*（1936，美國國會圖書館）；比爾·安德斯／NASA，
-*《地出》*（1968）；NASA，*《藍色大理石》*（1972）。示範照片庫由 LightCraft 程式產生。介面字型：
+*《地出》*（1968）；NASA，*《藍色大理石》*（1972）。示範照片庫由 BrookitePhoto 程式產生。介面字型：
 Inter（SIL OFL 1.1）。使用 [craft-fonts](https://github.com/storytold/craft-fonts) 建置的版本（所有正式發布版）
 還會內嵌其中文與日文字型（Noto Sans CJK SC、BIZ UDPGothic、BIZ UDMincho、Shippori Mincho；SIL OFL 1.1），列於其
 [ATTRIBUTION.md](https://github.com/storytold/craft-fonts/blob/main/ATTRIBUTION.md) 中。所有圖示皆為原創。
 
 [`docs/brand/`](docs/brand/) 中的 ArtCraft 名稱、字標與標誌是
 ArtCraft 團隊的商標，不在本授權範圍內。它們只能以未經修改的形式，作為
-本儲存庫與 LightCraft 的一部分，依 [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt) 使用。
+本儲存庫與 BrookitePhoto 的一部分，依 [`docs/brand/LICENSE-brand.txt`](docs/brand/LICENSE-brand.txt) 使用。
 分支與修改版本必須移除它們。
 
-<sub>Adobe、Photoshop、Illustrator、Premiere Pro、Lightroom、Acrobat、After Effects 與 InDesign 是 Adobe Inc. 在美國及／或其他國家的商標或註冊商標。LightCraft 是一個獨立的開源專案，與 Adobe Inc. 沒有任何關係，也未獲其贊助或認可；這些名稱僅用於說明它所相容的工作流程。</sub>
+<sub>Adobe、Photoshop、Illustrator、Premiere Pro、Lightroom、Acrobat、After Effects 與 InDesign 是 Adobe Inc. 在美國及／或其他國家的商標或註冊商標。BrookitePhoto 是一個獨立的開源專案，與 Adobe Inc. 沒有任何關係，也未獲其贊助或認可；這些名稱僅用於說明它所相容的工作流程。</sub>
 
 <p align="center">
-  <a href="https://getartcraft.com/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.svg" width="28"></a><br>
-  <sub>由 <a href="https://getartcraft.com/">ArtCraft</a> 團隊與社群製作。</sub>
+  <a href="https://norite.studio/"><img alt="ArtCraft" src="docs/brand/artcraft-mark.svg" width="28"></a><br>
+  <sub>由 <a href="https://norite.studio/">ArtCraft</a> 團隊與社群製作。</sub>
 </p>
 
 ## Star history

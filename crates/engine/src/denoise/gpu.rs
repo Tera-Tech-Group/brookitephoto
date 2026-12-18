@@ -25,7 +25,7 @@ pub(crate) const GPU_SETUP_MARKER: &str = "gpu-setup.marker";
 
 /// Why the card is not tried when a set-up marker is found.
 #[cfg(feature = "denoise")]
-pub(super) const GPU_CRASHED: &str = "LightCraft closed while it was setting up the graphics card for AI Denoise last time";
+pub(super) const GPU_CRASHED: &str = "BrookitePhoto closed while it was setting up the graphics card for AI Denoise last time";
 
 /// Why the card is not used when its set-up ran out of time (the start of it).
 #[cfg(feature = "denoise")]
@@ -62,7 +62,7 @@ impl Drop for SetUpEnded {
 
 /// Set the graphics card up with `card` on a thread of its own while `meanwhile` runs here, and give up on the card when
 /// it takes longer than `limit` (a driver building kernels for minutes, or stuck). The `marker` file exists while `card`
-/// runs: one found before it starts was left by a LightCraft that closed during a set-up (a driver crash takes the app
+/// runs: one found before it starts was left by a BrookitePhoto that closed during a set-up (a driver crash takes the app
 /// with it), so the card is not tried again until the user chooses where denoise runs (`denoise.settings {runOn}`).
 #[cfg(feature = "denoise")]
 pub(super) fn set_up_card<T: Send + 'static, R>(

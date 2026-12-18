@@ -1654,7 +1654,7 @@ mod smart_provenance_tests {
 
     #[test]
     fn runtime_lens_reload_during_smart_decode_preserves_destinations_and_scan_marker() {
-        const CHILD: &str = "LIGHTCRAFT_TEST_SMART_RELOAD_CHILD";
+        const CHILD: &str = "BROOKITEPHOTO_TEST_SMART_RELOAD_CHILD";
         const DB: &str = r#"<lensdatabase><lens><maker>Test</maker><model>18mm</model><mount>T</mount>
             <cropfactor>1.5</cropfactor><calibration><distortion model="poly3" focal="18" k1="-0.03" />
             </calibration></lens></lensdatabase>"#;
@@ -1668,7 +1668,7 @@ mod smart_provenance_tests {
                 ])
                 .env(CHILD, "1")
                 .env(crate::lens_profiles::ENV, &dir)
-                .env("LIGHTCRAFT_CONFIG_DIR", &dir)
+                .env("BROOKITEPHOTO_CONFIG_DIR", &dir)
                 .output()
                 .unwrap();
             std::fs::remove_dir_all(dir).unwrap();

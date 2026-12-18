@@ -405,10 +405,10 @@ pub fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
     composition_grid(&p, &t, grid_rect);
     app.loupe_shown = Some((id, shown));
     app.loupe_timing.observe(id, shown, now);
-    // the camera's own JPEG is on screen, not LightCraft's rendering of the raw: say so (once), so
+    // the camera's own JPEG is on screen, not BrookitePhoto's rendering of the raw: say so (once), so
     // colour and tone are not judged on it (PERF-CULL-4; Lightroom Classic badges its embedded
-    // previews). Not over a window render, which is LightCraft's own, nor over the JPEG matched to
-    // LightCraft's render (#5629).
+    // previews). Not over a window render, which is BrookitePhoto's own, nor over the JPEG matched to
+    // BrookitePhoto's render (#5629).
     if camera_jpeg_shown(app, &photo, shown, drawn, camera_drawn == Some(true)) {
         camera_preview_badge(ui, canvas, img_rect.intersect(canvas));
     }
@@ -1111,7 +1111,7 @@ pub(crate) fn drop_unsettled(renderer: &mut crate::render::Renderer, photo: Phot
 struct CameraFull {
     /// The camera JPEG at full size goes under the window render.
     wanted: bool,
-    /// The key of the JPEG matched to LightCraft's render, when that is the one asked for: drawn,
+    /// The key of the JPEG matched to BrookitePhoto's render, when that is the one asked for: drawn,
     /// it is not the camera's own look, so it gets no "Camera preview" badge.
     matched: Option<u64>,
 }
@@ -1119,13 +1119,13 @@ struct CameraFull {
 /// Zoomed in on an unedited raw (`zoomed`: one view, window renders up): its camera JPEG at full
 /// size under the window render, so a focus check doesn't wait for the raw (PERF-CULL-5; Capture
 /// One's Cull view shows the embedded JPEG at 100 % too). Released when the view is not zoomed any
-/// more (180 MB). Until LightCraft's own whole-frame render is the loupe's main picture the JPEG is
+/// more (180 MB). Until BrookitePhoto's own whole-frame render is the loupe's main picture the JPEG is
 /// as the camera made it, which the "Camera preview" badge says. From then on, in any panel, it
 /// is matched to the tone and colour of the photo's kept view render (`apply_crop`: which one,
 /// issue #5629), so the swap to the camera JPEG and on to the window render does not change the
 /// exposure. With no view render kept (the photo was rendered with the Edit panel open, soft
 /// proofed or with a mask overlay, or it was evicted) the magnified render stands in, and the
-/// JPEG is asked for once one is kept. Nor does it go over LightCraft's render while that is soft
+/// JPEG is asked for once one is kept. Nor does it go over BrookitePhoto's render while that is soft
 /// proofed or carries a diagnostic `overlay`, which the kept view render never has.
 fn request_camera_full(
     app: &mut LightcraftApp,
@@ -1168,7 +1168,7 @@ fn request_camera_full(
 /// there: only where the window will go (`cover`, see [`window_cover`]). A window capped smaller
 /// than the view leaves strips around it, and those keep the developed whole-frame render rather
 /// than an unlabelled camera JPEG (CodeRabbit on #3544). Whether it was drawn (`Some`), and then
-/// whether it is the one matched to LightCraft's render.
+/// whether it is the one matched to BrookitePhoto's render.
 fn draw_camera_full(
     app: &LightcraftApp,
     p: &egui::Painter,
@@ -1249,7 +1249,7 @@ fn shown_after_windows(shown: &'static str, camera_full_drawn: bool, drawn: Wind
 }
 
 /// Whether the camera's own JPEG is what is on screen: not under a window render, and not the
-/// full-size JPEG matched to LightCraft's render (`matched`).
+/// full-size JPEG matched to BrookitePhoto's render (`matched`).
 fn camera_jpeg_shown(app: &LightcraftApp, photo: &lightcraft_catalog::Photo, shown: &str, drawn: WindowsDrawn, matched: bool) -> bool {
     !drawn.any && !matched && (shown == "embedded" || (shown == "thumb" && app.session.embedded_thumb_is_final(photo)))
 }
@@ -1900,7 +1900,7 @@ mod tests {
         assert!(clip.contains_rect(next) && !next.intersects(bottom), "{next:?} covers {bottom:?}");
     }
 
-    /// Issue #5629 review: zoomed in on an unedited raw once LightCraft's render is the main
+    /// Issue #5629 review: zoomed in on an unedited raw once BrookitePhoto's render is the main
     /// picture, the camera JPEG is matched to the view render. With none kept (rendered with the
     /// Edit panel open, soft proofed, evicted) nothing shows over the render; once one is kept the
     /// matched JPEG comes (a failed match used to stay remembered for as long as the zoom lasted),
@@ -1931,7 +1931,7 @@ mod tests {
         app.renderer = Renderer::with_worker_threads(1);
         app.renderer.keep_pixels = true;
         let ctx = egui::Context::default();
-        // LightCraft's render is the loupe's main picture (made without keeping a view render)
+        // BrookitePhoto's render is the loupe's main picture (made without keeping a view render)
         let main = ctx.load_texture("main", egui::ColorImage::new([48, 32], vec![egui::Color32::GRAY; 48 * 32]), Default::default());
         let tex = Tex {
             look: None,
@@ -1959,13 +1959,13 @@ mod tests {
         for _ in 0..3 {
             frame(&mut app);
         }
-        assert!(!app.renderer.textures.contains_key(&Slot::QuickFull), "no camera's own look over LightCraft's render");
+        assert!(!app.renderer.textures.contains_key(&Slot::QuickFull), "no camera's own look over BrookitePhoto's render");
         // the photo is rendered with its view render kept (the Edit panel closed, proofing off)
         assert!(app.session.loupe_job(PhotoId(1), 48, 32, true).unwrap().run().rendered.is_ok());
         frame(&mut app);
         let first =
             app.renderer.textures.get(&Slot::QuickFull).filter(|t| t.photo == PhotoId(1)).and_then(|t| t.pixels.as_ref()).map(|p| p.pixels[0]);
-        assert!(first.is_some_and(|c| c.to_array() != CAMERA), "the camera JPEG, matched to LightCraft's render: {first:?}");
+        assert!(first.is_some_and(|c| c.to_array() != CAMERA), "the camera JPEG, matched to BrookitePhoto's render: {first:?}");
         // with the Edit panel open the loupe keeps no view render of its own, but the kept one still matches
         app.ui.right = crate::state::RightPanel::Edit;
         frame(&mut app);

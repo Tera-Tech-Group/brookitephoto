@@ -189,7 +189,7 @@ pub(crate) fn installed_models(dir: &Path) -> Vec<Installed> {
     out
 }
 
-/// Forget that setting the graphics card up for a model closed LightCraft before (the markers [`set_up_card`] leaves):
+/// Forget that setting the graphics card up for a model closed BrookitePhoto before (the markers [`set_up_card`] leaves):
 /// the user chose where denoise runs, so the card may be tried again.
 pub(crate) fn forget_gpu_set_ups(dir: &Path) {
     for i in installed_models(dir) {

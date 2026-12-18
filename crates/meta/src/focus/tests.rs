@@ -403,11 +403,11 @@ fn cameras_that_can_have_a_point() {
 }
 
 /// Opt-in: decode real α1 / A7S III files and compare with the values ExifTool (run as a black box)
-/// reports for them. `LIGHTCRAFT_FOCUS_SAMPLES=<dir>` is the photo folder the paths below are relative
+/// reports for them. `BROOKITEPHOTO_FOCUS_SAMPLES=<dir>` is the photo folder the paths below are relative
 /// to; skipped without it. No user file is part of the repository.
 #[test]
 fn real_sony_files_match_exiftool() {
-    let Ok(dir) = std::env::var("LIGHTCRAFT_FOCUS_SAMPLES") else { return };
+    let Ok(dir) = std::env::var("BROOKITEPHOTO_FOCUS_SAMPLES") else { return };
     let dir = std::path::Path::new(&dir);
     type Want = Option<([f64; 4], [f64; 2], &'static [&'static str])>;
     // (file, EXIF orientation, ExifTool's FocusLocation and FocusFrameSize, the words we show; None = no point)

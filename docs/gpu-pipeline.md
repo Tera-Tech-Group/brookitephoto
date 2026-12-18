@@ -34,7 +34,7 @@ when warped geometry rebuilds.
 wgpu loads the driver of **every** backend in an instance's set while it enumerates adapters — even
 when it then picks another one. A Vulkan driver that crashes there (issue #136: an access violation
 in Intel's `igvk64.dll` on a UHD 630 under Windows 11) takes the process down before any window
-appears, and a native crash cannot be caught. So LightCraft only lets wgpu touch the backends it
+appears, and a native crash cannot be caught. So BrookitePhoto only lets wgpu touch the backends it
 means to use (`lightcraft_gpu::backend`), for its compute device *and* for the desktop window
 (eframe/egui-wgpu, `window_wgpu_options` in `apps/lightcraft/src/main.rs`):
 
@@ -45,54 +45,54 @@ means to use (`lightcraft_gpu::backend`), for its compute device *and* for the d
 | Linux / BSD | Vulkan (the window also lists GL, eframe's default; no GL backend is compiled in) |
 
 Overrides (read once at launch):
-- `LIGHTCRAFT_GPU_BACKEND=dx12 | vulkan | metal | gl | auto | off` (comma lists allowed, e.g.
+- `BROOKITEPHOTO_GPU_BACKEND=dx12 | vulkan | metal | gl | auto | off` (comma lists allowed, e.g.
   `vulkan,dx12`): the backends for both the window and GPU rendering; `off` turns GPU rendering off
   (CPU pipeline) — the window still needs a backend and keeps the platform default. A backend this
   build doesn't contain (`gl`) is ignored with a warning.
 - else `WGPU_BACKEND` (wgpu's own variable, same names) — before #136 only the window honoured it,
   the compute device always used Vulkan + DX12 (+ Metal).
-- `LIGHTCRAFT_GPU=0`: GPU rendering off for the process (the window is unaffected).
-- `LIGHTCRAFT_GPU=1` (also `on`, `true`, `yes`): GPU rendering on whatever the card. It overrides the
+- `BROOKITEPHOTO_GPU=0`: GPU rendering off for the process (the window is unaffected).
+- `BROOKITEPHOTO_GPU=1` (also `on`, `true`, `yes`): GPU rendering on whatever the card. It overrides the
   older-AMD rule below (the preference still applies in the app).
 - On macOS, an older AMD card (GCN up to Polaris, driven by `AMDRadeonX4000`: Radeon R7/R9 M-series,
   HD 7000/8000, FirePro D300/D500/D700, Radeon Pro 450–580X, RX 460–590; `backend::is_older_amd`) keeps the
   GPU off for the process, because GPU rendering has frozen the whole Mac there (issues #5813, #5951). The
   card `pick_adapter` would choose is looked up once, adapter only, never a device. The CLI and MCP
-  stay on the CPU unless `LIGHTCRAFT_GPU=1`. The desktop app lets its preference decide instead
+  stay on the CPU unless `BROOKITEPHOTO_GPU=1`. The desktop app lets its preference decide instead
   (`gpu::allow_older_amd`): the first start on such a Mac saves *Use the GPU for rendering* unchecked
   (`olderAmdChecked` in `ui.json`) with a notice, and after that the checkbox rules, live. The AI mask
-  model (SAM 3 on Metal) follows the same switch, except that with `LIGHTCRAFT_GPU=1` set it can use Metal
+  model (SAM 3 on Metal) follows the same switch, except that with `BROOKITEPHOTO_GPU=1` set it can use Metal
   even while the box is unchecked; choose CPU under Settings ▸ Performance ▸ AI masks ▸ Run on to keep it
   off the GPU.
-- Both `LIGHTCRAFT_GPU=0` and `LIGHTCRAFT_GPU_BACKEND=off` also keep AI Denoise, the face models
+- Both `BROOKITEPHOTO_GPU=0` and `BROOKITEPHOTO_GPU_BACKEND=off` also keep AI Denoise, the face models
   and the AI mask model (SAM 3 on Metal) on the CPU.
-- `LIGHTCRAFT_GPU_ADAPTER=<part of a card's name>` (any case, e.g. `4070`, `radeon`, `"rtx 4070 super"`):
+- `BROOKITEPHOTO_GPU_ADAPTER=<part of a card's name>` (any case, e.g. `4070`, `radeon`, `"rtx 4070 super"`):
   the graphics card for GPU rendering, AI Denoise and the face models, on a machine with more than one
   (`backend::pick_adapter`). Of the hardware cards whose name contains it, the one whose whole name it
   is wins, then dedicated before built-in before virtual cards, then wgpu's order
   (`backend::choose_named_adapter`); the log says which when several match (`… matches 2 graphics
   cards (…): using …`). Software renderers (WARP, llvmpipe) never: a name that matches only one is
   logged as such. A name that matches no card is logged
-  (`gpu: LIGHTCRAFT_GPU_ADAPTER=… names none of the graphics cards (…); using the default choice`) and
+  (`gpu: BROOKITEPHOTO_GPU_ADAPTER=… names none of the graphics cards (…); using the default choice`) and
   the default high-performance card is used. Each line is logged once, though the render device, AI
   Denoise and the face models each ask. Each of those makes its own wgpu instance and device, so
   devices on different cards share no buffer, pipeline or queue. The window keeps the card wgpu picks for it by power preference, and
   rendering runs on a device of its own on the chosen card (the photo is copied to the window's card).
   Rendering shares the window's device when the variable is unset or names the window's card
-  (`backend::may_adopt_window_device`). The log's `gpu: LIGHTCRAFT_GPU_ADAPTER=…: using …` line names the card
+  (`backend::may_adopt_window_device`). The log's `gpu: BROOKITEPHOTO_GPU_ADAPTER=…: using …` line names the card
   used. Handy to keep test runs or a long export off the card the screens hang on.
-- `LIGHTCRAFT_GPU_ALLOW_SOFTWARE=1`: accept a software adapter (llvmpipe / lavapipe, WARP), which is
+- `BROOKITEPHOTO_GPU_ALLOW_SOFTWARE=1`: accept a software adapter (llvmpipe / lavapipe, WARP), which is
   otherwise refused because the CPU pipeline is faster. For running the GPU tests on a machine
   without a GPU (below); the app never sets it.
 
 **DX12 shader compiler (issue #471).** Every instance (window and compute) compiles DX12 shaders with
 FXC (`d3dcompiler_47.dll`, part of Windows; `lightcraft_gpu::backend::backend_options`). wgpu's
-default, `Auto`, loads whichever `dxcompiler.dll` the DLL search path finds first. LightCraft ships
+default, `Auto`, loads whichever `dxcompiler.dll` the DLL search path finds first. BrookitePhoto ships
 none, so that copy belongs to another program (a Windows SDK, a folder on `PATH`). An older copy without
 `dxil.dll` beside it (e.g. DXC 1.7) warns that the DXIL is unsigned, wgpu treats the warning as a
 compile error, its indirect-validation pipelines fail, the device is lost, and the window never opened
 (`WGPU error: Parent device is lost`). `WGPU_DX12_COMPILER=dxc | auto | fxc` (wgpu's variable) still
-chooses; with `dxc`, put `dxcompiler.dll` *and* `dxil.dll` (DXC ≥ 1.8.2502) next to `lightcraft.exe`.
+chooses; with `dxc`, put `dxcompiler.dll` *and* `dxil.dll` (DXC ≥ 1.8.2502) next to `brookitephoto.exe`.
 FXC builds the compute kernels somewhat slower than DXC (≈ 9 s vs 7.5 s for the GPU test suite on an
 RTX 4080), off the startup path.
 
@@ -114,7 +114,7 @@ skip when the device cannot build the kernels hides this, so read the skip note 
 **Off the startup path.** The compute device is created on a background thread once the window is
 up (`gpu::warm_up` from the first frame's settings), and never while GPU rendering is off: with
 Settings ▸ Performance ▸ *Use the GPU for rendering* unchecked (applied before the window opens),
-`LIGHTCRAFT_GPU=0` or `LIGHTCRAFT_GPU_BACKEND=off`, no GPU driver is loaded for rendering at all.
+`BROOKITEPHOTO_GPU=0` or `BROOKITEPHOTO_GPU_BACKEND=off`, no GPU driver is loaded for rendering at all.
 
 **Quitting.** The devices are never dropped, and renders run on worker threads: a render still inside
 the driver while the process exits crashes there (a SIGSEGV in the NVIDIA Vulkan driver on Linux,
@@ -134,26 +134,26 @@ already ran. Without that, a test process ending a few milliseconds after its fi
 hung inside the Vulkan loader as it opened the driver.
 
 **Crash sentinel.** The desktop app writes `gpu-init.marker` into its settings folder (next to
-`ui.json`: `%APPDATA%\LightCraft`, `~/Library/Application Support/LightCraft`,
-`~/.config/lightcraft`) just before the compute device is created and its kernels are compiled (and, on the first
+`ui.json`: `%APPDATA%\BrookitePhoto`, `~/Library/Application Support/BrookitePhoto`,
+`~/.config/brookitephoto`) just before the compute device is created and its kernels are compiled (and, on the first
 AI denoise, before that network's kernels are) and removes it as soon as that returns, successfully or
 not (issue #250: Apple's Metal compiler, `MTLCompilerService`, aborting on a kernel on an older Intel
 Mac). The file is flushed to disk when it is written, as a machine reset can follow. It also covers
 GPU renders (#5951): from the start of each render until the first one in the process has finished on the GPU, and
 afterwards only for a render that has run longer than 5 s (a watcher thread writes it then, and
 removes it when that render ends; renders that finish sooner touch no file). A kernel the driver refuses without crashing is caught by wgpu error scopes: the log says why
-(`gpu: rendering on the CPU: …`) and renders stay on the CPU. `LIGHTCRAFT_GPU=0` (or Settings ▸
+(`gpu: rendering on the CPU: …`) and renders stay on the CPU. `BROOKITEPHOTO_GPU=0` (or Settings ▸
 uncheck *Use the GPU for rendering*) forces the CPU path from the start. If the marker is still there at the next launch, the process died inside
-the driver: LightCraft starts with GPU rendering off (the preference is saved unchecked), removes the
+the driver: BrookitePhoto starts with GPU rendering off (the preference is saved unchecked), removes the
 marker and says so in a notice. Checking *Use the GPU for rendering* again tries the GPU once more
-(and re-arms the sentinel). The marker is per settings folder, so starting a second LightCraft while the
-first is in a marked render can read that marker, report a crash and turn the GPU off. Not with `LIGHTCRAFT_NO_PREFS` (tests, scripts), and not in a `--memory` session,
+(and re-arms the sentinel). The marker is per settings folder, so starting a second BrookitePhoto while the
+first is in a marked render can read that marker, report a crash and turn the GPU off. Not with `BROOKITEPHOTO_NO_PREFS` (tests, scripts), and not in a `--memory` session,
 which writes nothing: it neither arms the sentinel nor removes a marker it finds (it still starts with GPU
 rendering off when one is there, and the next ordinary launch reports and clears it). Killing the app during
 the ~0.3 s of device creation, or two instances starting at the same moment, can trip it falsely —
 harmless: rendering is then on the CPU until the box is checked again. The sentinel covers the compute
 device and every kernel build; a crash while the window's renderer starts is avoided by the backend defaults above
-or worked around with `LIGHTCRAFT_GPU_BACKEND`.
+or worked around with `BROOKITEPHOTO_GPU_BACKEND`.
 
 **The window's renderer and its fallback (Windows).** Before the window opens, each renderer is probed in
 order: DX12, Vulkan, GL, then eframe's OpenGL renderer (glow). A probe creates a device and builds egui's
@@ -170,7 +170,7 @@ while the first is still starting leaves the first's marker alone and does not r
 of it). That second copy writes no marker while the first holds it, so if its own start dies it is not relaunched.
 A crash or kill releases the lock, so a marker with no live owner (also one an older version left) still counts as
 a failed start; a copy that hangs inside the driver without dying keeps the lock until it is ended.
-`LIGHTCRAFT_GPU_BACKEND=dx12 | vulkan | gl | glow` (or `WGPU_BACKEND`) forces one; DX12 stays
+`BROOKITEPHOTO_GPU_BACKEND=dx12 | vulkan | gl | glow` (or `WGPU_BACKEND`) forces one; DX12 stays
 first because a broken Vulkan driver can crash the process uncatchably (#136). Compute keeps its own
 device and falls back to the CPU as before.
 
@@ -183,35 +183,35 @@ drawables), and the window used it from #136 until this change, so a drag reache
 texture uploads; renders run on the compute device), which is what `LOW_LATENCY` is meant for.
 During a live window resize egui-wgpu still uses three drawables on macOS.
 
-**Troubleshooting a crash at startup (Windows).** Start LightCraft from a `.cmd` file or a terminal
-with `set LIGHTCRAFT_GPU_BACKEND=dx12` (the default since #136), or `=off` to keep the GPU out of
+**Troubleshooting a crash at startup (Windows).** Start BrookitePhoto from a `.cmd` file or a terminal
+with `set BROOKITEPHOTO_GPU_BACKEND=dx12` (the default since #136), or `=off` to keep the GPU out of
 rendering; `set VK_LOADER_DRIVERS_DISABLE=*igvk64*` (Vulkan loader) hides a specific Vulkan driver
 from every program started with it. Help ▸ System Info and `app.gpu` show the adapter and backend in
 use (e.g. `Intel(R) UHD Graphics 630 (Dx12)`).
 
-**LightCraft restarts during an export or a render; the log says "device lost" (Windows DX12 issue #1337; Linux/Vulkan issue #5566).**
+**BrookitePhoto restarts during an export or a render; the log says "device lost" (Windows DX12 issue #1337; Linux/Vulkan issue #5566).**
 When the graphics driver resets the GPU (the Windows watchdog, a driver hang: DXGI `0x887A0005`, "GPU
 device instance has been suspended"; on Linux/Vulkan a driver reset), the window's renderer (egui-wgpu)
-panics on the lost device. LightCraft treats that panic as a GPU loss when its message says the device
+panics on the lost device. BrookitePhoto treats that panic as a GPU loss when its message says the device
 was lost (`Err` value `Lost`, "device lost"), or, whatever the message ("Failed to create staging
 buffer" on Linux), when renders share the window's device and wgpu has already reported that device
-lost. Any other renderer panic, such as a staging-buffer panic with `LIGHTCRAFT_GPU_WINDOW=0` or before
-wgpu reports the loss, ends in the "LightCraft stopped" dialog. On a loss LightCraft records it in
+lost. Any other renderer panic, such as a staging-buffer panic with `BROOKITEPHOTO_GPU_WINDOW=0` or before
+wgpu reports the loss, ends in the "BrookitePhoto stopped" dialog. On a loss BrookitePhoto records it in
 `gpu-lost.marker` in the settings folder and restarts once with *Use the GPU for rendering* off, so
 photos render on the CPU, and the restarted window says why. A second loss within 2 minutes of that
-restart, or launch files still waiting for the library chooser, end in the "LightCraft stopped"
+restart, or launch files still waiting for the library chooser, end in the "BrookitePhoto stopped"
 dialog instead, and the next start renders on the CPU; a `--memory` session also stops, but records
 nothing. Turn the GPU back on in Settings ▸ Performance after a driver update.
 
 **The whole Mac freezes or restarts while photos render (macOS, older AMD cards; issues #5813, #5951).**
 On Radeon cards driven by `AMDRadeonX4000` (a MacBook Pro with a Radeon Pro 4xx/5xx or R9 M-series,
 an iMac or Mac Pro with an older Radeon or FirePro) the driver can hang in GPU rendering and take
-WindowServer, and then the Mac, with it. LightCraft starts with GPU rendering off on such a Mac and says
+WindowServer, and then the Mac, with it. BrookitePhoto starts with GPU rendering off on such a Mac and says
 so. Turn it on in Settings ▸ Performance ▸ *Use the GPU for rendering* at your own risk. If a freeze or
 reset happens while the render marker above is written, it is found at the next launch and the GPU goes off
 again. After the first render of a run has succeeded, a whole-machine freeze within the first 5 s of a later
-render can leave no marker: then uncheck the box yourself. Start with `LIGHTCRAFT_GPU=0` to keep GPU rendering off for certain. If the window itself
-freezes, `LIGHTCRAFT_GPU_BACKEND=glow` draws it with OpenGL instead of Metal. `LIGHTCRAFT_GPU=1`
+render can leave no marker: then uncheck the box yourself. Start with `BROOKITEPHOTO_GPU=0` to keep GPU rendering off for certain. If the window itself
+freezes, `BROOKITEPHOTO_GPU_BACKEND=glow` draws it with OpenGL instead of Metal. `BROOKITEPHOTO_GPU=1`
 overrides the older-AMD rule for that start. A render that came back with pixels the GPU never wrote ("incomplete image") is
 recorded in `gpu-lost.marker` too, so the next launch renders on the CPU.
 
@@ -222,7 +222,7 @@ walks the whole system drive while the window's GPU device is created (`D3D12Cre
 unresponsive window for minutes. The Vulkan driver shares that code, so another backend doesn't
 help. Set *Shader Cache Size* back to **Driver Default** (or any size); the setting is global, there
 is no per-program override. Other programs that create a DX12 or Vulkan device at startup hang the
-same way (PhotoCraft does). It is a driver issue: nothing in LightCraft itself
+same way (PhotoCraft does). It is a driver issue: nothing in BrookitePhoto itself
 walks the drive.
 
 ## Where it is used
@@ -245,7 +245,7 @@ walks the drive.
   profile (a printer or paper profile), and photos with a content-aware Fill spot (no GPU kernel
   for it).
 - Anything the GPU path cannot do returns `None` and the CPU renders instead: no adapter (CI
-  machines, software-only adapters), `LIGHTCRAFT_GPU=0` or `LIGHTCRAFT_GPU_BACKEND=off` (whole
+  machines, software-only adapters), `BROOKITEPHOTO_GPU=0` or `BROOKITEPHOTO_GPU_BACKEND=off` (whole
   process; see [Backends](#backends-environment-variables-and-troubleshooting-issue-136)), the `app.gpu {enabled}`
   command (runtime preference; `ui.inspect` → `perf.gpu` shows the adapter), a buffer larger than
   the device's storage-buffer limit, or a render the device did not complete correctly (see
@@ -295,12 +295,12 @@ walks the drive.
   the dark channel is recomputed). Dropped buffers are recycled (exact size, ≤ 2 GB pool) once the
   thread that dropped them has submitted — allocating and zero-filling fresh 100–300 MB buffers
   per pass cost as much as the passes.
-- `LIGHTCRAFT_PROFILE=1` prints GPU stage timings (each stage is then submitted and waited for).
+- `BROOKITEPHOTO_PROFILE=1` prints GPU stage timings (each stage is then submitted and waited for).
 
 ## Limits, failures and the CPU fallback
 Issue #78: on an Intel UHD (ICL GT1) iGPU with Mesa/Vulkan, exports from the desktop app came out
-as valid JPEGs that were entirely black, while previews, `lightcraft-cli render` and
-`LIGHTCRAFT_GPU=0` were fine — and the GPU export took ~15 s against ~3 s on the CPU. The readback
+as valid JPEGs that were entirely black, while previews, `brookitephoto-cli render` and
+`BROOKITEPHOTO_GPU=0` were fine — and the GPU export took ~15 s against ~3 s on the CPU. The readback
 returned a buffer the per-pixel stage had never written, with no error. The likeliest cause: the
 whole export was recorded as one command submission lasting seconds on that GPU, and the driver
 reset it (GPU hang check / preemption timeout — the app's own window keeps the GPU busy, the CLI
@@ -347,19 +347,19 @@ cannot vouch for:
 | validation / internal error, device lost, readback failure or timeout, incomplete image, panic | CPU | CPU (whole process) |
 
 **Diagnosing.** `ui.inspect` → `perf.gpu` (adapter in use), `perf.gpuReason` (why renders don't use
-the GPU, e.g. `"disabled by LIGHTCRAFT_GPU=0"`, `"software adapter (llvmpipe (LLVM 21.1.8, 256 bits))
+the GPU, e.g. `"disabled by BROOKITEPHOTO_GPU=0"`, `"software adapter (llvmpipe (LLVM 21.1.8, 256 bits))
 skipped: …"`, `"stopped after a GPU failure: device lost …"`), `perf.gpuFallback` (the latest render
 redone on the CPU and why, e.g. `"6000×4000: the GPU returned an incomplete image (24000000 of
 24000000 pixels unwritten); the GPU is not used again"`). The same in `app.gpu` (`reason`,
-`lastFallback`), Help ▸ System Info and Settings ▸ Performance. `LIGHTCRAFT_PROFILE=1` prints the
+`lastFallback`), Help ▸ System Info and Settings ▸ Performance. `BROOKITEPHOTO_PROFILE=1` prints the
 fallback with the stage timings; `RUST_LOG=warn` logs it.
 `perf.gpuFallback` is one value for the whole process, overwritten by the latest render on any
 thread. A render's *own* reason comes from `lightcraft_gpu::try_render` (`Err(Fallback::Failed(why))`;
 `Fallback::NotTried` when the GPU was not used at all), which `lightcraft_engine::media::develop_reporting`
 passes on as `RenderResult::gpu_fallback`; an export carries it as `Exported::gpu_fallback`, and
 each file of an `app.export` batch result has `gpuFallback` when its render fell back (issue #675).
-**Reproducing a smaller GPU:** `LIGHTCRAFT_GPU_LIMITS=webgpu` (or `downlevel`) creates the device
-with 128 MiB storage bindings / 256 MiB buffers, `LIGHTCRAFT_GPU_LIMITS=<n>` with n MiB / 2n MiB;
+**Reproducing a smaller GPU:** `BROOKITEPHOTO_GPU_LIMITS=webgpu` (or `downlevel`) creates the device
+with 128 MiB storage bindings / 256 MiB buffers, `BROOKITEPHOTO_GPU_LIMITS=<n>` with n MiB / 2n MiB;
 the window's device, when adopted, is capped the same way.
 Tests inject failures with `lightcraft_gpu::inject_fault` (`crates/gpu/tests/it/fallback.rs`,
 `export_falls_back_to_the_cpu_when_gpu_work_is_lost`). The fault is thread-local, and so are its
@@ -390,11 +390,11 @@ mean 0.0003 LSB. That is the same picture as on Metal, inside the bounds
 
 **Running them without a GPU (issue #1050).** `Gpu::new` turns down software adapters, so on a
 machine without a hardware GPU (a VM, a container) every GPU test skips.
-`LIGHTCRAFT_GPU_ALLOW_SOFTWARE=1` lets them through for one run (tests only: the app never sets it):
+`BROOKITEPHOTO_GPU_ALLOW_SOFTWARE=1` lets them through for one run (tests only: the app never sets it):
 
 ```sh
 log="$(mktemp -d)/gpu-skips.jsonl"   # a new private directory; an absolute path, as tests run in crates/gpu
-LIGHTCRAFT_GPU_ALLOW_SOFTWARE=1 LIGHTCRAFT_SKIP_LOG="$log" cargo test -p lightcraft-gpu --tests
+BROOKITEPHOTO_GPU_ALLOW_SOFTWARE=1 LIGHTCRAFT_SKIP_LOG="$log" cargo test -p lightcraft-gpu --tests
 grep '"need":"gpu"' "$log" | grep -v -e 'lost on purpose' -e 'memory never ran out'   # no output: only the two below skipped
 ```
 
@@ -418,7 +418,7 @@ Remaining differences come from f32 vs f64 coordinate math, fast-math transcende
 Metal and summation order in the box filters — all far below one 8-bit step.
 
 ## Measurements
-**In the app:** Help ▸ Debug ▸ Frame Rate (`view.frameRate`, `{show?}`; `LIGHTCRAFT_FPS=1`
+**In the app:** Help ▸ Debug ▸ Frame Rate (`view.frameRate`, `{show?}`; `BROOKITEPHOTO_FPS=1`
 starts with it on, never saved) draws frames per second, each frame's UI CPU time against its
 time spent waiting (for vsync, or for the GPU), the latest whole-frame and zoom-window render
 times, the render queue, renders thrown away as superseded, the GPU adapter and its memory, and a
@@ -445,7 +445,7 @@ On Windows (Radeon 780M iGPU, DX12), a full-size JPEG export of the same raw wit
 1.9–2.0 s on the CPU: the horizontal box pass had each thread slide a running sum over 16 pixels, so
 the threads of a workgroup read pixels 16 apart, and it took 9–15× as long as the vertical pass.
 Summing each pixel's window instead (adjacent threads, adjacent pixels): 1.9–2.0 s, with the GPU's
-NR stage 1.5 → 0.4 s and spatial planes 0.89 → 0.29 s (`LIGHTCRAFT_PROFILE`). Summing the window
+NR stage 1.5 → 0.4 s and spatial planes 0.89 → 0.29 s (`BROOKITEPHOTO_PROFILE`). Summing the window
 costs 2r + 1 reads per pixel, though: at Dehaze's radius (sigma = 2 % of the long edge) one
 horizontal pass took 1.8 s on an Intel iGPU at 6000 × 4000, and 8.8 s at radius 500. So when any of
 a blur's box radii is 8 or more (`TRANSPOSE_FROM`), all of its horizontal passes run as vertical
@@ -490,7 +490,7 @@ A headless `ui.screenshot` (the control channel keeps CPU copies of what is draw
 view shows a GPU-resident draft reads that texture back for the picture (`ScreenTextures::read`,
 `lightcraft_gpu::read_texture`); drawing never does.
 
-- `LIGHTCRAFT_GPU_WINDOW=0`: never adopt the window's device (a device of its own, renders read
+- `BROOKITEPHOTO_GPU_WINDOW=0`: never adopt the window's device (a device of its own, renders read
   back) - to compare, or for a driver that misbehaves with compute and drawing on one device.
 - `ui.inspect` → `perf.gpuWindowDevice` (renders run on the window's device), `perf.screenTextures`
   (the UI can draw GPU-resident renders), `perf.mainOnGpu` (the loupe shows one now).
@@ -525,17 +525,17 @@ A view's stages keep an uploaded source only up to 96 MB (a Preview-level source
   sources, rendered previews) and the GPU renderer's device buffers (allocated, of which pooled
   and retired); `ui.inspect` → `memory` adds the loupe's stage caches (CPU images, GPU buffers)
   and the textures.
-- Heap profile: build `lightcraft-cli` with `--features dhat-heap`; `library.memory` then also
-  reports live/peak heap bytes and the run writes `dhat-heap.json` (`LIGHTCRAFT_DHAT_FILE`), whose
+- Heap profile: build `brookitephoto-cli` with `--features dhat-heap`; `library.memory` then also
+  reports live/peak heap bytes and the run writes `dhat-heap.json` (`BROOKITEPHOTO_DHAT_FILE`), whose
   allocation sites at the peak (`t-gmax`) show who holds the memory.
 - Measuring the scenario (import 14 raws from `corpus/raw`, open the loupe, step 12 times):
-  `/usr/bin/time -l lightcraft-cli snapshot <files> --script steps.jsonl -o out.png` → "maximum
+  `/usr/bin/time -l brookitephoto-cli snapshot <files> --script steps.jsonl -o out.png` → "maximum
   resident set size" and "peak memory footprint". Run it several times: the high-water mark is
   noisy (allocator caching, scheduling). On Apple silicon GPU buffers count in the footprint.
 - Imports read raw headers only (`lightcraft_raw::probe_info`): no pixel data is decompressed,
   except the first rows a few vendor formats need for facts their headers lack (Nikon NEF: the
   first 128 rows for the masked trailing columns, issue #708).
-- One budget (`memory::budget`, default min(25 % of RAM, 1.5 GiB); `LIGHTCRAFT_MEMORY_MB` or
+- One budget (`memory::budget`, default min(25 % of RAM, 1.5 GiB); `BROOKITEPHOTO_MEMORY_MB` or
   `app.memoryBudget {mb}`): half for the engine caches (decoded thumbnail / preview / full
   sources and rendered previews, evicted least recently used *across* them; the photo on screen
   stays), a quarter for decodes in flight (`memory::work_gate`: grid thumbnails, neighbour
@@ -594,7 +594,7 @@ stop-after-a-device-error handling; any failure is an `Err` and the candle backb
   backbone: IoU 1.0. With f16 weights: max rel 3.8e-3, mean abs 5.4e-4, mask IoU ≥ 0.9997.
 - Tests: kernel unit tests against plain loops (`src/sam3/tests.rs`: cut-off tiles, K not a multiple of the tile,
   windowed and global attention, LN, RoPE, im2col/reorder, f16 rounding), skipped without a GPU; the end-to-end
-  test runs with `LIGHTCRAFT_SAM3_DIR` set. Tested on NVIDIA (RTX 5070, Vulkan), Apple silicon (M4 Pro, Metal
+  test runs with `BROOKITEPHOTO_SAM3_DIR` set. Tested on NVIDIA (RTX 5070, Vulkan), Apple silicon (M4 Pro, Metal
   through wgpu: first forward 3.1 s, CPU 17.2 s; max rel 4.9e-5, masks IoU ≥ 0.99992) and AMD (RX 7900 XTX on
   Windows 11, DX12 and Vulkan, all four `sam3_` tests: backbone 0.46 s on DX12 and 0.51 s on Vulkan against 26 s in
   candle on the CPU, max rel 4.3e-5 / 5.1e-5; on DX12 Describe, semantic and click masks IoU ≥ 0.9993). Intel is untested.

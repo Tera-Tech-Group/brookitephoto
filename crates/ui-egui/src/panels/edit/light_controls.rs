@@ -32,7 +32,7 @@ fn available(app: &LightcraftApp) -> bool {
         && crate::docking::exposed(app, crate::docking::Panel::Tools)
 }
 
-/// Preserve LightCraft's hovered-or-focused Up/Down policy (Shift = five steps). This reads
+/// Preserve BrookitePhoto's hovered-or-focused Up/Down policy (Shift = five steps). This reads
 /// host input before SDK hooks; it queues only bounded deltas, never edits a photo in a hidden
 /// logic tick. SDK typing, pointer gestures, wheel and all other shortcuts stay untouched.
 /// Runs after `value_keys::prepare_keys` (see `edit::prepare_keys`), which has already taken the arrows of a hovered value readout.
@@ -51,7 +51,7 @@ pub(crate) fn prepare_keys(app: &LightcraftApp, ctx: &egui::Context, raw: &mut e
     }
     let Some(photo) = app.session.active() else { return };
     let focused = craft::ui::runtime::focus::focused_rec(ctx);
-    // LightCraft has always accepted both decimal separators, independently of UI locale.
+    // BrookitePhoto has always accepted both decimal separators, independently of UI locale.
     // Limit normalization to a genuine currently registered tonal numeric editor; other
     // text fields and all shortcuts keep their original input.
     if let Some(rec) = focused.as_ref().filter(|rec| rec.stop.text) {
@@ -194,7 +194,7 @@ fn set(app: &mut LightcraftApp, spec: &ControlSpec, value: f64) -> Result<(), St
     app.run("develop.set", json!({"control": spec.id, "value": value})).map(|_| ())
 }
 
-/// SDK events are the same begin → live update → end transaction already used by LightCraft's
+/// SDK events are the same begin → live update → end transaction already used by BrookitePhoto's
 /// sliders. A typed commit or arrow-key Set is one complete transaction; Escape cancels the
 /// engine interaction, restoring its captured settings instead of creating an undo step.
 fn apply(app: &mut LightcraftApp, ctx: &egui::Context, spec: &ControlSpec, event: &EditEvent<f64>) {

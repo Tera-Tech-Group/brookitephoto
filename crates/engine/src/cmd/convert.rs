@@ -1234,7 +1234,7 @@ mod tests {
 
         // The keys hash the process-wide lens database generation, which other tests bump by reloading it, so
         // the comparisons run alone in a child process.
-        const CHILD: &str = "LIGHTCRAFT_TEST_RELOAD_WB_KEYS_CHILD";
+        const CHILD: &str = "BROOKITEPHOTO_TEST_RELOAD_WB_KEYS_CHILD";
         if std::env::var_os(CHILD).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "cmd::convert::tests::reload_refreshes_offline_wb_without_changing_online_cache_keys", "--nocapture"])

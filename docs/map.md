@@ -85,11 +85,11 @@ As in Lightroom Classic's Map module:
   wrapped into −180…180. Type a position closer to a pole in the Info panel's GPS field.
 - **Sidecars.** Positions are written to XMP sidecars as EXIF GPS (`exif:GPSLatitude`, `exif:GPSLongitude`)
   when sidecars are written (Photo ▸ Save Metadata to File, or at once with automatic XMP writing on). For a
-  photo whose position you set or cleared in LightCraft (a drop, a pin move, Remove GPS Coordinates, the Info
-  panel's GPS field), the sidecar takes LightCraft's position as it is: clearing it, or undoing a geotag,
+  photo whose position you set or cleared in BrookitePhoto (a drop, a pin move, Remove GPS Coordinates, the Info
+  panel's GPS field), the sidecar takes BrookitePhoto's position as it is: clearing it, or undoing a geotag,
   removes the GPS from the sidecar. The library remembers these photos (`prefs.json` `gpsOwned`), so a
   position cleared before you close it still leaves the sidecar when it is written later. A photo whose position you never touched here keeps
-  whatever GPS another app put in its sidecar, since LightCraft doesn't read GPS from sidecars.
+  whatever GPS another app put in its sidecar, since BrookitePhoto doesn't read GPS from sidecars.
 
 `map.state` reports the view (`lat`, `lon`, `zoom`, `maxZoom`, `source`, `offline`, `attribution`), the map
 canvas, whether the filmstrip is drawn, every pin or cluster drawn in the last frame (`pins`: `ids`, `count`,
@@ -359,12 +359,12 @@ to OpenStreetMap and the rest of `prefs.json` is kept. A custom source that poin
 tile servers (`tile.openstreetmap.org`, whatever its id) is the OpenStreetMap source, with its credit and
 zoom 19: another credit, or a higher zoom, is refused.
 
-**Cache.** Tiles are cached on disk in the per-user cache folder: `~/Library/Caches/LightCraft/maptiles` on
-macOS, `%LOCALAPPDATA%\LightCraft\Cache\maptiles` on Windows, `$XDG_CACHE_HOME/lightcraft/maptiles` (else
-`~/.cache/lightcraft/maptiles`) elsewhere, `<exe dir>/LightCraftData/Cache/maptiles` in portable mode, or
-`$LIGHTCRAFT_MAP_CACHE` when set. Each source has its own subfolder. Clearing and trimming the cache only
-delete files named as LightCraft names its tiles (`<source>/<z>/<x>/<y>.tile`, with numeric `z`, `x` and
-`y`, and their temporary files); point `$LIGHTCRAFT_MAP_CACHE` at a folder of its own. The cache follows the server's
+**Cache.** Tiles are cached on disk in the per-user cache folder: `~/Library/Caches/BrookitePhoto/maptiles` on
+macOS, `%LOCALAPPDATA%\BrookitePhoto\Cache\maptiles` on Windows, `$XDG_CACHE_HOME/brookitephoto/maptiles` (else
+`~/.cache/brookitephoto/maptiles`) elsewhere, `<exe dir>/BrookitePhotoData/Cache/maptiles` in portable mode, or
+`$BROOKITEPHOTO_MAP_CACHE` when set. Each source has its own subfolder. Clearing and trimming the cache only
+delete files named as BrookitePhoto names its tiles (`<source>/<z>/<x>/<y>.tile`, with numeric `z`, `x` and
+`y`, and their temporary files); point `$BROOKITEPHOTO_MAP_CACHE` at a folder of its own. The cache follows the server's
 `Cache-Control` / `Expires` headers (7 days when there are none), refreshes an expired tile with a
 conditional request (`If-None-Match` / `If-Modified-Since`; a `304` only renews it) while still showing it,
 writes atomically (a temporary file renamed into place), deletes and fetches again an entry that is
@@ -376,7 +376,7 @@ loaded yet is drawn from a loaded tile up to four zoom levels above it, else the
 
 ## OpenStreetMap tile usage policy
 
-LightCraft uses OpenStreetMap's tile server under its tile usage policy
+BrookitePhoto uses OpenStreetMap's tile server under its tile usage policy
 (<https://operations.osmfoundation.org/policies/tiles/>, read 2026-11-14):
 
 - **Only what is in view.** The tiles requested are those drawn plus at most one ring around them, at the
@@ -386,7 +386,7 @@ LightCraft uses OpenStreetMap's tile server under its tile usage policy
 - **Gently.** At most two requests at a time. After an error, a `429` or a `5xx` the host is left alone with
   exponential backoff (1 s doubling up to 5 min, at least its `Retry-After`), then asked one request at a
   time until it answers. A tile the server refuses (404, not an image) is not asked for again for 10 min.
-- **Identified.** Every request carries `User-Agent: LightCraft/<version> (+https://github.com/storytold/lightcraft)`,
+- **Identified.** Every request carries `User-Agent: BrookitePhoto/<version> (+https://github.com/Tera-Tech-Group/brookitephoto)`,
   and nothing about you. Requests never send `Cache-Control: no-cache` or `Pragma`.
 - **Cached** as described above, honouring the server's headers.
 - **Checked.** A response over 2 MiB, one that is not a PNG, JPEG or WebP image of at most 1024 px a side,
@@ -397,10 +397,10 @@ Sessions that a host has not put online (tests, the web build) never fetch tiles
 
 ## Esri layers (your own ArcGIS key)
 
-Two Esri map styles are offered once you give LightCraft your own ArcGIS Location Platform API key:
+Two Esri map styles are offered once you give BrookitePhoto your own ArcGIS Location Platform API key:
 **Esri Streets** (`esri-streets`, Esri's `arcgis/streets` style) and **Esri Outdoor (topographic)**
 (`esri-topo`, the `arcgis/outdoor` style). This is the "bring your own key" pattern of QGIS, darktable and
-digiKam: LightCraft has no Esri account of its own, and your tile use counts against your key.
+digiKam: BrookitePhoto has no Esri account of its own, and your tile use counts against your key.
 
 **Setting it up.** Create a free ArcGIS Location Platform account at <https://location.arcgis.com>, create an
 API key with the static basemap tiles privilege (`premium:user:staticbasemaptiles`) and nothing else, and paste
@@ -413,7 +413,7 @@ saying a key is needed and where to get one, and nothing is fetched from Esri. A
 style opens on OpenStreetMap with a one-line notice; `prefs.json` keeps the Esri choice, which comes back once
 a key is set.
 
-**The key is a secret.** It is kept in LightCraft's settings folder in `map-keys.json` (readable only by you
+**The key is a secret.** It is kept in BrookitePhoto's settings folder in `map-keys.json` (readable only by you
 on macOS and Linux), never in the library, `prefs.json` or `ui.json`. It is not journaled, never logged, never
 shown again after you apply it (Settings shows only whether one is set), and `map.tileSource`,
 `map.providers` and `map.setEsriKey` report only `esriKeySet: true | false`. It is sent only to Esri's tile
@@ -425,7 +425,7 @@ an error message that would quote a request URL has the key replaced by `[key]`.
 `https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/<style>/static/tile/{z}/{y}/{x}?token=<key>`
 (read 2026-11-15: <https://developers.arcgis.com/rest/static-basemap-tiles/>,
 <https://developers.arcgis.com/rest/static-basemap-tiles/arcgis-streets-tile-get/>). Its tiles are 512 px PNGs on
-the same grid as a 256 px pyramid one level down ("zoom levels are 1 less"), so LightCraft fetches the 512 px
+the same grid as a 256 px pyramid one level down ("zoom levels are 1 less"), so BrookitePhoto fetches the 512 px
 tile once and cuts the four 256 px tiles it holds out of it; at zoom 0 it scales the world tile down. The same
 fetch queue as for OpenStreetMap applies (two requests at a time, backoff, cache with the server's
 `Cache-Control`). The keyless `services.arcgisonline.com` / `server.arcgisonline.com` endpoints are not used:

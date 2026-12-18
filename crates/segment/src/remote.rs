@@ -11,7 +11,7 @@ const CONTROL_LIMIT: usize = 16 * 1024;
 const RESPONSE_LIMIT: usize = 4 * 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(9 * 60);
 const ACCEPT_RETRY_DELAY: Duration = Duration::from_millis(100);
-pub const ENV: &str = "LIGHTCRAFT_SAM3_REMOTE";
+pub const ENV: &str = "BROOKITEPHOTO_SAM3_REMOTE";
 
 #[derive(Serialize, Deserialize)]
 pub enum Operation {

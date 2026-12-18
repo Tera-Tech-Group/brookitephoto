@@ -103,7 +103,7 @@ fn with_width(rect: egui::Rect, width: f32) -> egui::Rect {
 
 type DockModel = craft::behavior::dock::Workspace<Panel>;
 
-/// LightCraft's saved workspace. The framework edits the panel arrangement; the application
+/// BrookitePhoto's saved workspace. The framework edits the panel arrangement; the application
 /// keeps its lock and optional saved layout alongside it, at their existing preference keys.
 #[derive(Clone, PartialEq, Serialize, Deserialize)]
 pub struct Workspace {
@@ -203,7 +203,7 @@ fn error(error: DockError) -> String {
     error.to_string()
 }
 
-/// The shared checks plus LightCraft's own: saved settings cannot float, hide, share or
+/// The shared checks plus BrookitePhoto's own: saved settings cannot float, hide, share or
 /// collapse the photo view, nor send a hidden panel back onto it.
 pub fn validate(workspace: &Workspace) -> Result<(), String> {
     workspace.model.validate().map_err(error)?;
@@ -586,7 +586,7 @@ fn command_impl(app: &mut crate::LightcraftApp, reset: bool, params: &Value, ren
     let mut workspace = current(app);
     if reset {
         workspace = default_workspace();
-        // The usual LightCraft starting workspace shows its current tool beside the photo.
+        // The usual BrookitePhoto starting workspace shows its current tool beside the photo.
         set_visible(&mut workspace, Panel::Library, false)?;
         set_visible(&mut workspace, Panel::Presets, false)?;
     } else {
@@ -611,8 +611,8 @@ struct Specs {
 impl PanelSpecs<Panel> for Specs {
     fn spec(&self, panel: &Panel) -> PanelSpec {
         let spec = PanelSpec::new(crate::i18n::tr(panel.label()).to_string()).limits(panel_limits(*panel));
-        // LightCraft's panels frame and pad their own content, as they did before the dock: the dock shows their
-        // bodies edge to edge, without its panel padding (only a document's group does that; LightCraft has no OS
+        // BrookitePhoto's panels frame and pad their own content, as they did before the dock: the dock shows their
+        // bodies edge to edge, without its panel padding (only a document's group does that; BrookitePhoto has no OS
         // windows for the kind to change). A framework gap: no body-padding option of its own.
         if *panel == Panel::Canvas { spec.canvas() } else { spec.window_kind(WindowKind::Document) }
     }
@@ -781,7 +781,7 @@ fn specs() -> Arc<Tracked<Specs>> {
     })
 }
 
-/// How LightCraft's dock behaves: a panel dropped at an empty window edge makes a dock, the photo
+/// How BrookitePhoto's dock behaves: a panel dropped at an empty window edge makes a dock, the photo
 /// takes no tabs, and floating panels stay in the app window (they had no OS windows before).
 fn dock_config() -> DockConfig {
     DockConfig::default().side_edge_zones(false).new_dock_zones(true).close_others_item(true).native_windows(false)
@@ -1347,7 +1347,7 @@ mod tests {
         apply(&mut workspace, Action::resize_column(Panel::Tools, 333.0)).unwrap();
         apply(&mut workspace, Action::move_beside(Panel::Presets, Panel::Library, DockPlacement::group(true, None))).unwrap();
         set_visible(&mut workspace, Panel::Library, false).unwrap();
-        // The framework-only format has neither of LightCraft's optional workspace preferences.
+        // The framework-only format has neither of BrookitePhoto's optional workspace preferences.
         let sdk_only = serde_json::to_value(&workspace.model).unwrap();
         let mut legacy = sdk_only.clone();
         let saved = default_workspace().layout().clone();

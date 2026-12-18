@@ -4,7 +4,7 @@
 use crate::exif::Tiff;
 use serde::{Deserialize, Serialize};
 
-/// Image container formats LightCraft recognises.
+/// Image container formats BrookitePhoto recognises.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Format {
     Jpeg,
@@ -367,7 +367,7 @@ mod tests {
         let bytes = ftyp_box(None, b"heic", &compatible);
 
         // AVIF starts at 4092, well beyond the shared image detector's 64-byte scan.
-        // CR3 starts at 4096, just past LightCraft's scan, so it cannot take precedence.
+        // CR3 starts at 4096, just past BrookitePhoto's scan, so it cannot take precedence.
         assert_eq!(sniff(&bytes), Some(Format::Avif));
         assert_eq!(sniff(&bytes[..4095]), Some(Format::Heif));
     }

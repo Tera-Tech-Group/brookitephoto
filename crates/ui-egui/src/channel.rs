@@ -1,17 +1,17 @@
-//! The app id every LightCraft OS window carries and the channel name it shows.
+//! The app id every BrookitePhoto OS window carries and the channel name it shows.
 //!
 //! The identity is selected once, before any UI service is created. Stable keeps the original id,
 //! name and version line; Nightly uses its own window/Wayland id and its own name, so a dock, an
 //! Alt-Tab list or a window rule can tell the two apart, and About never claims to be Stable.
-//! The package/bundle identity (`ai.storyteller.lightcraft.nightly`) is a different string: it names
+//! The package/bundle identity (`studio.norite.brookitephoto.nightly`) is a different string: it names
 //! the installed artifact, not a window.
 
 /// Matches the `.desktop` file and hicolor icon name, so Wayland docks pick up the icon.
-pub const APP_ID: &str = "ai.storyteller.lightcraft";
+pub const APP_ID: &str = "studio.norite.brookitephoto";
 /// The window/Wayland id and (on Windows) the AppUserModelID of the Nightly channel.
-pub const NIGHTLY_APP_ID: &str = "ai.storyteller.lightcraft.nightly-v1";
-pub const APP_NAME: &str = "LightCraft";
-pub const NIGHTLY_APP_NAME: &str = "LightCraft Nightly";
+pub const NIGHTLY_APP_ID: &str = "studio.norite.brookitephoto.nightly-v1";
+pub const APP_NAME: &str = "BrookitePhoto";
+pub const NIGHTLY_APP_NAME: &str = "BrookitePhoto Nightly";
 
 /// Immutable startup identity. The desktop selects it before any UI/runtime service is created.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -125,9 +125,9 @@ mod tests {
         assert_eq!(identity(), LaunchIdentity::Stable);
         assert!(!is_nightly());
         assert_eq!(name(), APP_NAME);
-        assert_eq!(window_title(None), "LightCraft");
-        assert_eq!(window_title(Some("")), "LightCraft");
-        assert_eq!(window_title(Some("Wedding")), "LightCraft \u{2014} Wedding");
+        assert_eq!(window_title(None), "BrookitePhoto");
+        assert_eq!(window_title(Some("")), "BrookitePhoto");
+        assert_eq!(window_title(Some("Wedding")), "BrookitePhoto \u{2014} Wedding");
         assert_eq!(display_version(), env!("CARGO_PKG_VERSION"));
     }
 }

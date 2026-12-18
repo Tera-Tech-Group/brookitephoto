@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build and package LightCraft for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
+# Build and package BrookitePhoto for Linux (<arch> is x86_64 or aarch64, or riscv64 when cross-compiling):
 #
-#   $DIST/lightcraft-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
-#   $DIST/lightcraft-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
-#   $DIST/lightcraft-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
-#   $DIST/lightcraft-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
-#   $DIST/lightcraft-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
+#   $DIST/brookitephoto-<version>-linux-<arch>.AppImage  any distro with glibc >= the build host's
+#   $DIST/brookitephoto-<version>-linux-<arch>.AppImage.zsync  delta updates (needs zsyncmake)
+#   $DIST/brookitephoto-<version>-linux-<arch>.deb       Debian, Ubuntu, Mint, Pop!_OS, ...
+#   $DIST/brookitephoto-<version>-linux-<arch>.rpm       Fedora, openSUSE, RHEL, ...
+#   $DIST/brookitephoto-<version>-linux-<arch>.tar.gz    plain FHS-style tree (bin/, share/)
 #
 # Usage: packaging/linux/package.sh [--skip-build] [--formats "appimage deb rpm tar"] [--arch-tar-dir DIRECTORY]
 # Fonts: use CRAFT_FONTS_DIR or ../craft-fonts; download the pinned checkout if absent.
@@ -20,7 +20,7 @@ set -euo pipefail
 # shellcheck source=../env.sh
 . "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 HERE="$ROOT/packaging/linux"
-APP_ID=ai.storyteller.lightcraft
+APP_ID=studio.norite.brookitephoto
 
 SKIP_BUILD=0
 FORMATS="appimage deb rpm tar"
@@ -46,7 +46,7 @@ case "$ARCH" in
   aarch64 | arm64) ARCH=aarch64; DEB_ARCH=arm64 ;;
   *) echo "unsupported architecture $ARCH" >&2; exit 2 ;;
 esac
-export LIGHTCRAFT_MAINTAINER="${LIGHTCRAFT_MAINTAINER:-LightCraft maintainers <lightcraft@storyteller.ai>}"
+export LIGHTCRAFT_MAINTAINER="${LIGHTCRAFT_MAINTAINER:-Norite <https://norite.studio>}"
 IS_NIGHTLY=0
 if [[ "${LIGHTCRAFT_BUILD_CHANNEL:-}" == nightly-v1 || "$VERSION" == *-nightly* ]]; then
   IS_NIGHTLY=1
@@ -63,7 +63,7 @@ if [[ -n "$ARCH_TAR_DIR" && "$IS_NIGHTLY" != 1 ]]; then
   exit 2
 fi
 
-echo "==> LightCraft $VERSION for Linux $ARCH ($FORMATS, channel=${LIGHTCRAFT_BUILD_CHANNEL:-stable})"
+echo "==> BrookitePhoto $VERSION for Linux $ARCH ($FORMATS, channel=${LIGHTCRAFT_BUILD_CHANNEL:-stable})"
 
 if [[ "$SKIP_BUILD" = 0 ]]; then
   # shellcheck source=../fonts.sh
@@ -78,12 +78,12 @@ STAGE="$WORK/root"
 rm -rf "$WORK"
 
 # ---- stage an FHS tree (shared by every format) -------------------------------------------------
-install -Dm755 "$BIN/lightcraft" "$STAGE/usr/bin/lightcraft"
-install -Dm755 "$BIN/lightcraft-cli" "$STAGE/usr/bin/lightcraft-cli"
-"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/lightcraft" "$STAGE/usr/bin/lightcraft-cli" 2>/dev/null || true
+install -Dm755 "$BIN/brookitephoto" "$STAGE/usr/bin/brookitephoto"
+install -Dm755 "$BIN/brookitephoto-cli" "$STAGE/usr/bin/brookitephoto-cli"
+"${CROSS_COMPILE:-}strip" "$STAGE/usr/bin/brookitephoto" "$STAGE/usr/bin/brookitephoto-cli" 2>/dev/null || true
 install -Dm644 "$HERE/$APP_ID.desktop" "$STAGE/usr/share/applications/$APP_ID.desktop"
 if [[ "$IS_NIGHTLY" = 1 ]]; then
-  sed -e 's|^StartupWMClass=.*|StartupWMClass=ai.storyteller.lightcraft.nightly-v1|' \
+  sed -e 's|^StartupWMClass=.*|StartupWMClass=studio.norite.brookitephoto.nightly-v1|' \
       "$STAGE/usr/share/applications/$APP_ID.desktop" >"$STAGE/usr/share/applications/$APP_ID.desktop.tmp"
   mv "$STAGE/usr/share/applications/$APP_ID.desktop.tmp" "$STAGE/usr/share/applications/$APP_ID.desktop"
 fi
@@ -109,43 +109,43 @@ has() {
 }
 
 # ---- the Nightly FHS layout (used by deb/rpm) ---------------------------------------------------
-# The real binaries move to usr/lib/lightcraft-nightly and usr/bin holds launchers: the GUI starts
+# The real binaries move to usr/lib/brookitephoto-nightly and usr/bin holds launchers: the GUI starts
 # through its launch profile, the headless CLI takes the same profile through its two host
 # variables. The plain tar keeps the canonical $STAGE tree for CI's nightly smoke test, Arch
 # side-by-side fixture, and Flatpak/OCI staging.
 stage_nightly() {
   local stage="$WORK/nightly-root" icon
-  export NFPM_NAME="lightcraft-nightly"
-  export NFPM_BIN="lightcraft-nightly"
-  export NFPM_CLI="lightcraft-nightly-cli"
+  export NFPM_NAME="brookitephoto-nightly"
+  export NFPM_BIN="brookitephoto-nightly"
+  export NFPM_CLI="brookitephoto-nightly-cli"
   NIGHTLY_DESK_ID="$APP_ID.nightly-v1"
   rm -rf "$stage"
   cp -R "$STAGE" "$stage"
-  install -Dm755 "$stage/usr/bin/lightcraft" "$stage/usr/lib/lightcraft-nightly/lightcraft"
-  install -Dm755 "$stage/usr/bin/lightcraft-cli" "$stage/usr/lib/lightcraft-nightly/lightcraft-cli"
+  install -Dm755 "$stage/usr/bin/brookitephoto" "$stage/usr/lib/brookitephoto-nightly/lightcraft"
+  install -Dm755 "$stage/usr/bin/brookitephoto-cli" "$stage/usr/lib/brookitephoto-nightly/brookitephoto-cli"
   # The same launchers the unpacked tar runs (packaging/linux/nightly-*-launch.sh): they resolve the
   # real binary beside themselves, so /usr and an unpacked tar behave alike.
   install -Dm755 "$HERE/nightly-fhs-launch.sh" "$stage/usr/bin/$NFPM_BIN"
   install -Dm755 "$HERE/nightly-fhs-cli-launch.sh" "$stage/usr/bin/$NFPM_CLI"
-  rm -f "$stage/usr/bin/lightcraft" "$stage/usr/bin/lightcraft-cli"
+  rm -f "$stage/usr/bin/brookitephoto" "$stage/usr/bin/brookitephoto-cli"
   mv "$stage/usr/share/doc/lightcraft" "$stage/usr/share/doc/$NFPM_NAME"
-  sed -e "s#^Exec=lightcraft\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
-      -e "s|^TryExec=lightcraft$|TryExec=$NFPM_BIN|" \
+  sed -e "s#^Exec=brookitephoto\([[:space:]]\|$\)#Exec=$NFPM_BIN\1#" \
+      -e "s|^TryExec=brookitephoto$|TryExec=$NFPM_BIN|" \
       -e "s|^Icon=$APP_ID$|Icon=$NIGHTLY_DESK_ID|" \
       -e "s|^StartupWMClass=.*|StartupWMClass=$NIGHTLY_DESK_ID|" \
-      -e "s|^Name=LightCraft$|Name=LightCraft Nightly|" \
+      -e "s|^Name=BrookitePhoto$|Name=BrookitePhoto Nightly|" \
       -e '/^MimeType=/d' \
       "$stage/usr/share/applications/$APP_ID.desktop" >"$stage/usr/share/applications/$NIGHTLY_DESK_ID.desktop"
   rm -f "$stage/usr/share/applications/$APP_ID.desktop"
   sed -e "s|<id>$APP_ID</id>|<id>$NIGHTLY_DESK_ID</id>|g" \
-      -e "s|<name>LightCraft</name>|<name>LightCraft Nightly</name>|g" \
+      -e "s|<name>BrookitePhoto</name>|<name>BrookitePhoto Nightly</name>|g" \
       -e "s|<launchable type=\"desktop-id\">$APP_ID.desktop</launchable>|<launchable type=\"desktop-id\">$NIGHTLY_DESK_ID.desktop</launchable>|g" \
       -e "s|<icon type=\"stock\">$APP_ID</icon>|<icon type=\"stock\">$NIGHTLY_DESK_ID</icon>|g" \
       -e "s|<binary>lightcraft</binary>|<binary>$NFPM_BIN</binary>|g" \
       "$stage/usr/share/metainfo/$APP_ID.metainfo.xml" >"$stage/usr/share/metainfo/$NIGHTLY_DESK_ID.metainfo.xml"
   rm -f "$stage/usr/share/metainfo/$APP_ID.metainfo.xml"
   rm -rf "$stage/usr/share/mime" "$stage/usr/share/icons/hicolor"
-  icon="$ROOT/assets/app-icon/lightcraft-nightly.png"
+  icon="$ROOT/assets/app-icon/brookitephoto-nightly.png"
   [[ -f "$icon" ]] || icon="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
   install -Dm644 "$icon" "$stage/usr/share/icons/hicolor/256x256/apps/$NIGHTLY_DESK_ID.png"
   NIGHTLY_STAGE="$stage"
@@ -184,7 +184,7 @@ if has deb || has rpm; then
   if [[ -z "$NIGHTLY_STAGE" ]]; then
     export NFPM_NAME="lightcraft"
     export NFPM_BIN="lightcraft"
-    export NFPM_CLI="lightcraft-cli"
+    export NFPM_CLI="brookitephoto-cli"
   fi
   NFPM_STAGE="$STAGE"
   [[ -n "$NIGHTLY_STAGE" ]] && NFPM_STAGE="$NIGHTLY_STAGE"
@@ -215,7 +215,7 @@ if has appimage; then
     aarch64) RUNTIME_SHA256=00cbdfcf917cc6c0ff6d3347d59e0ca1f7f45a6df1a428a0d6d8a78664d87444 ;;
     *) RUNTIME_SHA256='' ;;
   esac
-  APPDIR="$WORK/LightCraft.AppDir"
+  APPDIR="$WORK/BrookitePhoto.AppDir"
   cp -R "$STAGE" "$APPDIR"
   if [[ "$IS_NIGHTLY" = 1 ]]; then
     APPIMAGE_ID="$APP_ID.nightly-v1"
@@ -226,27 +226,27 @@ HERE="$(dirname "$(readlink -f "$0")")"
 # A real script (not the stable symlink), so an AppImage launch selects the Nightly profile even
 # when the desktop entry's Exec is bypassed; APPIMAGE/APPDIR stay untouched for the app.
 case "${1:-}" in
-  --launch-profile | --profile-root | --version | -V | --help | -h) exec "$HERE/usr/bin/lightcraft" "$@" ;;
+  --launch-profile | --profile-root | --version | -V | --help | -h) exec "$HERE/usr/bin/brookitephoto" "$@" ;;
 esac
-profile="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}/lightcraft-nightly"
-exec "$HERE/usr/bin/lightcraft" --launch-profile nightly-v1 --profile-root "$profile" -- "$@"
+profile="${XDG_DATA_HOME:-${HOME:?HOME is required}/.local/share}/brookitephoto-nightly"
+exec "$HERE/usr/bin/brookitephoto" --launch-profile nightly-v1 --profile-root "$profile" -- "$@"
 APPRUN
     chmod 755 "$APPDIR/AppRun"
     sed -e "s|^Icon=$APP_ID$|Icon=$APPIMAGE_ID|" \
-        -e "s|^Name=LightCraft$|Name=LightCraft Nightly|" \
+        -e "s|^Name=BrookitePhoto$|Name=BrookitePhoto Nightly|" \
         -e '/^MimeType=/d' \
         "$APPDIR/usr/share/applications/$APP_ID.desktop" >"$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop"
     rm -f "$APPDIR/usr/share/applications/$APP_ID.desktop"
     cp "$APPDIR/usr/share/applications/$APPIMAGE_ID.desktop" "$APPDIR/$APPIMAGE_ID.desktop"
     rm -rf "$APPDIR/usr/share/icons/hicolor"
-    NIGHTLY_ICON="$ROOT/assets/app-icon/lightcraft-nightly.png"
+    NIGHTLY_ICON="$ROOT/assets/app-icon/brookitephoto-nightly.png"
     [[ -f "$NIGHTLY_ICON" ]] || NIGHTLY_ICON="$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png"
     install -Dm644 "$NIGHTLY_ICON" \
       "$APPDIR/usr/share/icons/hicolor/256x256/apps/$APPIMAGE_ID.png"
     cp "$NIGHTLY_ICON" "$APPDIR/$APPIMAGE_ID.png"
     ln -s "$APPIMAGE_ID.png" "$APPDIR/.DirIcon"
   else
-    ln -s usr/bin/lightcraft "$APPDIR/AppRun"
+    ln -s usr/bin/brookitephoto "$APPDIR/AppRun"
     cp "$HERE/$APP_ID.desktop" "$APPDIR/$APP_ID.desktop"
     cp "$ROOT/assets/app-icon/hicolor/256x256/apps/$APP_ID.png" "$APPDIR/$APP_ID.png"
     ln -s "$APP_ID.png" "$APPDIR/.DirIcon"
@@ -318,9 +318,9 @@ APPRUN
 fi
 
 if [[ -z "${CROSS_TARGET:-}" ]]; then
-  "$STAGE/usr/bin/lightcraft-cli" --version
+  "$STAGE/usr/bin/brookitephoto-cli" --version
 elif [[ -n "${EMULATOR:-}" ]]; then
-  "$EMULATOR" "$STAGE/usr/bin/lightcraft-cli" --version
+  "$EMULATOR" "$STAGE/usr/bin/brookitephoto-cli" --version
 fi
 echo "==> done"
 ls -lh "$DIST"

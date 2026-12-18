@@ -32,7 +32,7 @@ removed, and the blocks are put back with weights; a second step matches blocks 
 shrinks by a Wiener filter built from it. How hard it thresholds follows the photo's noise: gently at low noise, to
 keep fine detail, and harder as the noise grows. It then demosaics with
 edge-directed green and colour-difference red and blue. It is written for
-LightCraft, pure Rust, MIT OR Apache-2.0, has no weights and no download, and uses the
+BrookitePhoto, pure Rust, MIT OR Apache-2.0, has no weights and no download, and uses the
 same tiling, cache, queue, preview and export path as a model. Its tile is 256 cells with a
 16-cell overlap. The filter (the grouping, the transforms and the putting back, which are nearly all of its work) runs on
 the graphics card when there is one that agrees with the processor and is faster (`crates/gpu/src/bm3d.rs`, WGSL kernels
@@ -144,7 +144,7 @@ ISO 6400 up.
 ## Models and terms (optional)
 
 **No model weights are bundled.** Choosing a model in Settings makes it the default for new edits. Models live in the per-user `denoise-models` folder
-(override with `LIGHTCRAFT_DENOISE_MODELS`). Settings provides **Install from file…**
+(override with `BROOKITEPHOTO_DENOISE_MODELS`). Settings provides **Install from file…**
 for a user-supplied ONNX file with a `denoise-model.json` beside it. The default build
 offers no model downloads. The separate `rawnind-model` Cargo feature enables the
 pinned RawNIND offer only when a release's model policy permits it.
@@ -256,15 +256,15 @@ A laptop can hand tiles to a desktop with a bigger graphics card over a LAN or a
 selected model the way the app does (the card when it can run it, checked against the CPU first; else the CPU):
 
 ```text
-export LIGHTCRAFT_DENOISE_TOKEN='a long random string, at least 16 characters'
-lightcraft-cli denoise-serve --listen 100.101.102.103:7990          # e.g. the machine's Tailscale address
+export BROOKITEPHOTO_DENOISE_TOKEN='a long random string, at least 16 characters'
+brookitephoto-cli denoise-serve --listen 100.101.102.103:7990          # e.g. the machine's Tailscale address
 ```
 
-On the laptop, before LightCraft starts:
+On the laptop, before BrookitePhoto starts:
 
 ```text
-export LIGHTCRAFT_DENOISE_URL=100.101.102.103:7990
-export LIGHTCRAFT_DENOISE_TOKEN='…the same token…'
+export BROOKITEPHOTO_DENOISE_URL=100.101.102.103:7990
+export BROOKITEPHOTO_DENOISE_TOKEN='…the same token…'
 ```
 
 When the laptop first uses the model it greets the server and times a check tile there and back. If that is faster

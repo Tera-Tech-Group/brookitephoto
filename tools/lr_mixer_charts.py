@@ -7,7 +7,7 @@
         50, 75 and 100.
     (render every DNG through Camera Raw to a 16-bit Adobe RGB (1998) TIFF with the same file name)
     python3 tools/lr_mixer_charts.py fit RENDER_DIR OUT_RS [CHART_DIR]
-        Reads the renders (and the charts' `mixer__manifest.json` from CHART_DIR, by default RENDER_DIR), fits LightCraft's model of each mixer slider to them and writes the model's constants
+        Reads the renders (and the charts' `mixer__manifest.json` from CHART_DIR, by default RENDER_DIR), fits BrookitePhoto's model of each mixer slider to them and writes the model's constants
         (`lightcraft_pipeline::mixer_stage_model`). The measurements themselves are not written out.
 
 The charts are original test data generated here; nothing in them comes from Adobe. Only Camera Raw's output is
@@ -124,7 +124,7 @@ def response(lab0, lab, light, chroma):
 
 # ---- fit ----------------------------------------------------------------------------------------------------
 #
-# LightCraft's own model of the colour mixer, fitted to the measured chart responses. Nothing measured is written
+# BrookitePhoto's own model of the colour mixer, fitted to the measured chart responses. Nothing measured is written
 # out: only the model's 168 constants. For slider `kind` (Hue, Saturation, Luminance) of band `b` and output `o` (hue
 # shift in degrees, relative chroma change, lightness change), with t = amount / 100, dc = (C - 0.09) / 0.05 and
 # dl = (L - 0.75) / 0.15 for an OkLCh colour:
@@ -218,7 +218,7 @@ def fit(render_dir, out_rs, chart_dir=None):
     bands, kinds, amps = unpack(params)
     num = lambda v: f"{v:.6e}"
     row = lambda vs: "[" + ", ".join(num(v) for v in vs) + "]"
-    s = ["// Written by `tools/lr_mixer_charts.py fit`: LightCraft's model of the colour mixer, fitted to the tool's OkLCh",
+    s = ["// Written by `tools/lr_mixer_charts.py fit`: BrookitePhoto's model of the colour mixer, fitted to the tool's OkLCh",
          "// charts (provenance in docs/mixer-stage.md). Constants of the model only.",
          "",
          "/// The model's reference chroma and lightness: `dc = (C - centre) / scale`, `dl` likewise.",

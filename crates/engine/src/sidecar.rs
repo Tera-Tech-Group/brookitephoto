@@ -7,7 +7,7 @@
 //! A sidecar is written only beside an original that is an existing file at an absolute path;
 //! otherwise the save fails.
 //!
-//! An existing sidecar is never replaced wholesale (issue #92): LightCraft's properties
+//! An existing sidecar is never replaced wholesale (issue #92): BrookitePhoto's properties
 //! ([`OWNED`], [`OWNED_IF_STATED`]) are merged into it ([`lightcraft_meta::merge_xmp`]) and
 //! everything else — another editor's `crs:` develop settings, `xmpMM` history, unknown
 //! namespaces — is kept byte for byte. A sidecar that can't be read as XMP is first copied to
@@ -235,7 +235,7 @@ pub fn parse_sidecar_with(xmp: &str, target: crate::crs::Target, frame: lightcra
             .then(|| lightcraft_catalog::keywords::from_file(&m.keywords, &m.hierarchical_keywords)),
         // A sidecar that has `mwg-rs:Regions` at all (even an empty list) was written by an app that
         // knows about regions, so it's authoritative: its list, empty or not, replaces the catalog's.
-        // One without it (most writers, LightCraft's own included, which keeps another app's
+        // One without it (most writers, BrookitePhoto's own included, which keeps another app's
         // `mwg-rs:Regions` byte for byte but never writes one) says nothing about regions, and the
         // photo's are kept.
         regions: d.values.contains_key("mwg-rs:Regions").then(|| m.regions.clone()),
@@ -254,8 +254,8 @@ pub fn parse_sidecar_with(xmp: &str, target: crate::crs::Target, frame: lightcra
             out.rating = Some(r.clamp(0, 5) as u8);
         }
     }
-    // LightCraft never writes `-1` beside an `lc:flag` other than `reject`: a `-1` there is a reject another app made
-    // after LightCraft's last save (keeping the `lc:` properties it doesn't know), which the older flag doesn't undo
+    // BrookitePhoto never writes `-1` beside an `lc:flag` other than `reject`: a `-1` there is a reject another app made
+    // after BrookitePhoto's last save (keeping the `lc:` properties it doesn't know), which the older flag doesn't undo
     if let Some(f) = lc("flag").and_then(|f| Flag::parse(&f))
         && out.flag != Some(Flag::Reject)
     {
@@ -495,7 +495,7 @@ impl SidecarData {
         }
     }
 
-    /// Take the orientation of the photo file at `original` (LightCraft shows the photo turned by it, and the packet
+    /// Take the orientation of the photo file at `original` (BrookitePhoto shows the photo turned by it, and the packet
     /// may not repeat it) when the regions need it: they were drawn on a stated size ([`SidecarData::regions_drawn_on`])
     /// or are read as drawn on the photo as stored ([`SidecarData::stored_regions`]). Only then is the file read
     /// ([`file_orientation`]).
@@ -808,7 +808,7 @@ pub fn sidecar_packet_with(
     // Names in `dc:subject`, paths in `lr:hierarchicalSubject` (`keywords::to_file`).
     let keywords = lightcraft_catalog::keywords::to_file(&p.meta.keywords);
     let meta = lightcraft_meta::Metadata {
-        software: Some("LightCraft".into()),
+        software: Some("BrookitePhoto".into()),
         title: nz(&p.meta.title),
         caption: nz(&p.meta.caption),
         alt_text: nz(&p.meta.alt_text),
@@ -852,8 +852,8 @@ pub fn sidecar_packet_with(
     lightcraft_meta::write_xmp_lc(&meta, &lc)
 }
 
-/// The properties LightCraft writes and owns in a sidecar: replaced on every save (removed when
-/// LightCraft has no value, so clearing a field clears it in the file too). All of them are read
+/// The properties BrookitePhoto writes and owns in a sidecar: replaced on every save (removed when
+/// BrookitePhoto has no value, so clearing a field clears it in the file too). All of them are read
 /// back on import and by Read Metadata from File.
 pub const OWNED: &[&str] = &[
     "xmp:Rating",
@@ -876,18 +876,18 @@ pub const OWNED: &[&str] = &[
     "lc:*",
 ];
 
-/// Properties replaced only when LightCraft has a value (capture time; GPS, which LightCraft
-/// doesn't read from sidecars): otherwise the sidecar's own value stays. Anything else LightCraft
+/// Properties replaced only when BrookitePhoto has a value (capture time; GPS, which BrookitePhoto
+/// doesn't read from sidecars): otherwise the sidecar's own value stays. Anything else BrookitePhoto
 /// writes (`xmp:CreatorTool`) goes only into new sidecars.
 pub const OWNED_IF_STATED: &[&str] = &["exif:DateTimeOriginal", "photoshop:DateCreated", "exif:GPSLatitude", "exif:GPSLongitude"];
 
-/// GPS properties added to [`OWNED`] for a photo whose position was set or cleared in LightCraft
-/// ([`Session::gps_edited`]): its position is LightCraft's, so one cleared (or a geotag undone) is
+/// GPS properties added to [`OWNED`] for a photo whose position was set or cleared in BrookitePhoto
+/// ([`Session::gps_edited`]): its position is BrookitePhoto's, so one cleared (or a geotag undone) is
 /// removed from the sidecar instead of the old value staying (ported from PR #810).
 pub const GPS_OWNED: &[&str] = &["exif:GPSLatitude", "exif:GPSLongitude", "exif:GPSAltitude", "exif:GPSAltitudeRef"];
 
-/// Capture-time properties (the ones LightCraft writes) added to [`OWNED`] for a photo whose
-/// capture time was edited in LightCraft ([`Session::captured_edited`]): an edit undone back to no
+/// Capture-time properties (the ones BrookitePhoto writes) added to [`OWNED`] for a photo whose
+/// capture time was edited in BrookitePhoto ([`Session::captured_edited`]): an edit undone back to no
 /// capture time is removed from the sidecar, as [`GPS_OWNED`] does for the position.
 pub const CAPTURED_OWNED: &[&str] = &["exif:DateTimeOriginal", "photoshop:DateCreated"];
 
@@ -2220,8 +2220,8 @@ mod tests {
         assert_eq!((plain.artist.as_deref(), plain.copyright.as_deref()), (Some("Ann Lee"), Some("© 2026 Me")));
     }
 
-    /// Another app rejects a photo in a sidecar LightCraft wrote (Bridge writes `xmp:Rating="-1"` and keeps the
-    /// `lc:` properties it doesn't know): the reject is read, not undone by the `lc:flag` LightCraft wrote before.
+    /// Another app rejects a photo in a sidecar BrookitePhoto wrote (Bridge writes `xmp:Rating="-1"` and keeps the
+    /// `lc:` properties it doesn't know): the reject is read, not undone by the `lc:flag` BrookitePhoto wrote before.
     #[test]
     fn a_reject_another_app_wrote_wins_over_an_older_lc_flag() {
         let cat = lightcraft_catalog::Catalog::new();
@@ -2273,7 +2273,7 @@ mod tests {
     }
 
     /// A reject read from another app's `xmp:Rating="-1"` is written back as -1, so the photo is
-    /// still rejected in that app after LightCraft saves the sidecar; a rated reject keeps its stars.
+    /// still rejected in that app after BrookitePhoto saves the sidecar; a rated reject keeps its stars.
     #[test]
     fn a_reject_is_written_as_rating_minus_one() {
         let mut p = photo();

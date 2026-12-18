@@ -589,7 +589,7 @@ fn watermark_draws_in_the_anchored_corner_only() {
     for p in img.data.iter_mut() {
         *p = [0, 0, 0, 255];
     }
-    let o = ExportOptions::from_json(&serde_json::json!({"watermark": {"text": "LightCraft", "size": 0.08, "opacity": 1.0, "shadow": false}}));
+    let o = ExportOptions::from_json(&serde_json::json!({"watermark": {"text": "BrookitePhoto", "size": 0.08, "opacity": 1.0, "shadow": false}}));
     let wm = o.watermark.clone().unwrap();
     draw_watermark(&mut img, &wm);
     let lit = |x0: usize, x1: usize, y0: usize, y1: usize| {
@@ -648,7 +648,7 @@ fn watermark_rotation_turns_the_text_in_its_corner() {
         let (y0, y1) = (on.iter().map(|p| p.1).min().unwrap(), on.iter().map(|p| p.1).max().unwrap());
         (x0, x1, y0, y1, img)
     };
-    let base = Watermark { text: "LightCraft".into(), size: 0.08, opacity: 1.0, shadow: false, inset_x: 0.0, inset_y: 0.0, ..Default::default() };
+    let base = Watermark { text: "BrookitePhoto".into(), size: 0.08, opacity: 1.0, shadow: false, inset_x: 0.0, inset_y: 0.0, ..Default::default() };
     let (a0, a1, b0, b1, flat) = lit(&base);
     assert!(a1 - a0 > 2 * (b1 - b0), "unturned text is wide");
     for rotation in [90, 270] {
@@ -674,7 +674,7 @@ fn watermark_rotation_turns_the_text_in_its_corner() {
 /// clamped to 6 px in a 150 px export covers the same share of a 600 px preview.
 #[test]
 fn watermark_preview_scales_the_minimum_text_size() {
-    let wm = Watermark { text: "LightCraft".into(), size: 0.01, opacity: 1.0, shadow: false, ..Default::default() };
+    let wm = Watermark { text: "BrookitePhoto".into(), size: 0.01, opacity: 1.0, shadow: false, ..Default::default() };
     let rows = |img: &Rgba8| (0..img.height).filter(|&y| (0..img.width).any(|x| img.get(x, y)[0] > 64)).count() as f32;
     let mut export = Rgba8::new(200, 150);
     draw_watermark(&mut export, &wm);
@@ -711,7 +711,7 @@ fn japanese_watermark_options_and_legacy_defaults() {
 #[test]
 fn watermarks_work_without_craft_fonts() {
     assert_eq!(watermark_fonts(&[]).len(), 1, "Inter only");
-    for wm in [vertical_japanese(), Watermark { text: "LightCraft 日本語".into(), ..Watermark::default() }] {
+    for wm in [vertical_japanese(), Watermark { text: "BrookitePhoto 日本語".into(), ..Watermark::default() }] {
         let mut covered = 0usize;
         watermark_coverage(400, 300, &wm, &[], 1.0, |_, _, k, _| covered += usize::from(k > 0.0));
         assert!(covered > 0, "{:?} draws something", wm.text);
@@ -1890,7 +1890,7 @@ fn mean_srgb8(d: &lightcraft_codecs::Decoded) -> [f64; 3] {
 }
 
 /// Negative channels from decoding reach the export encoders: a dark frame pushed +4 EV exports in every rendered
-/// format, depth and HDR mode as a file that decodes to the right size with finite samples (AVIF, which LightCraft
+/// format, depth and HDR mode as a file that decodes to the right size with finite samples (AVIF, which BrookitePhoto
 /// can't decode, and the linear DNG are checked for their structure), and comes out less tinted than the same frame
 /// with its channels clamped at decoding. (At full size the white-balance clamp before noise reduction still zeroes
 /// them, #2598; the half-size export averages them first.)

@@ -10,11 +10,11 @@
 //!
 //! Where the model runs ([`Placement`]): on macOS candle runs all of it on the GPU through Metal.
 //! Elsewhere candle runs on the CPU, and the backbone (most of the work) on the GPU with
-//! `lightcraft-gpu`'s wgpu kernels, unless the GPU is switched off (`LIGHTCRAFT_GPU=0`,
-//! `LIGHTCRAFT_GPU_BACKEND=off`, or Settings ▸ Performance ▸ Use the GPU for rendering, as for AI
+//! `lightcraft-gpu`'s wgpu kernels, unless the GPU is switched off (`BROOKITEPHOTO_GPU=0`,
+//! `BROOKITEPHOTO_GPU_BACKEND=off`, or Settings ▸ Performance ▸ Use the GPU for rendering, as for AI
 //! Denoise and faces); a GPU that can't be used or fails on a photo leaves the backbone to the CPU.
 //! Settings ▸ Performance ▸ AI masks ▸ CPU ([`Job::cpu`]) puts all of it on the CPU, on every
-//! platform, and so do `LIGHTCRAFT_GPU=0` and `LIGHTCRAFT_GPU_BACKEND=off` (macOS included, as
+//! platform, and so do `BROOKITEPHOTO_GPU=0` and `BROOKITEPHOTO_GPU_BACKEND=off` (macOS included, as
 //! for AI Denoise and the face models).
 //!
 //! Where candle runs the model on the GPU (Metal on macOS), a job that fails there (a panic or an
@@ -102,7 +102,7 @@ pub struct Outcome {
 
 /// The notice of the job after which the model runs on the CPU.
 pub const GPU_FAILED: &str =
-    "The GPU couldn't run the AI mask model, so it runs on the CPU until LightCraft restarts (slower). Details are in the log.";
+    "The GPU couldn't run the AI mask model, so it runs on the CPU until BrookitePhoto restarts (slower). Details are in the log.";
 
 /// Why a job failed.
 #[derive(Debug)]
@@ -162,7 +162,7 @@ pub struct Backend {
     /// What the backbone (the 32-layer ViT, most of the work) runs on: a GPU's name ("NVIDIA
     /// GeForce RTX 5070 (Vulkan)"), "Metal GPU" or "CPU". `None` until the model first loads.
     pub device: Option<String>,
-    /// What runs the backbone: "wgpu" (LightCraft's GPU kernels) or "candle".
+    /// What runs the backbone: "wgpu" (BrookitePhoto's GPU kernels) or "candle".
     pub runtime: Option<String>,
     /// What runs the rest (the necks and the click and text heads): "CPU" or "Metal GPU", with the parts the GPU
     /// accelerator runs ("CPU; the necks on the GPU").
@@ -201,8 +201,8 @@ fn placement(best_is_cpu: bool, switched_off: Option<String>, cpu: bool) -> Plac
 }
 
 /// Where the model is to run now: [`placement`], unless candle's GPU failed on it this session (`failed`: why;
-/// the CPU until LightCraft restarts) or the environment switches the GPU off (`LIGHTCRAFT_GPU=0`,
-/// `LIGHTCRAFT_GPU_BACKEND=off`), which keeps it off Metal too.
+/// the CPU until BrookitePhoto restarts) or the environment switches the GPU off (`BROOKITEPHOTO_GPU=0`,
+/// `BROOKITEPHOTO_GPU_BACKEND=off`), which keeps it off Metal too.
 fn wanted(best_is_cpu: bool, cpu: bool, failed: Option<&str>) -> Placement {
     if cpu {
         return placement(best_is_cpu, None, true);
@@ -456,7 +456,7 @@ fn run(rx: &mpsc::Receiver<Job>, shared: &Shared, idle: Duration, metal: bool) {
             log::warn!("SAM 3 failed on the GPU ({why}); trying the CPU");
             state = State::default();
             (job.kind, job.render) = (kind, render);
-            let reason = format!("the GPU couldn't run it ({why}); the CPU until LightCraft restarts");
+            let reason = format!("the GPU couldn't run it ({why}); the CPU until BrookitePhoto restarts");
             match attempt(&mut state, shared, &mut job, Some(&reason)) {
                 Ok(r) => {
                     log::warn!("SAM 3 runs on the CPU from now on: it failed on the GPU and works on the CPU");
@@ -836,7 +836,7 @@ mod tests {
     fn the_backbone_goes_to_the_gpu_only_where_candle_has_none_and_the_gpu_is_on() {
         // macOS: candle runs everything on Metal, as before (the GPU switches are wgpu's)
         assert_eq!(placement(false, None, false), Placement::Best);
-        assert_eq!(placement(false, Some("disabled by LIGHTCRAFT_GPU=0".into()), false), Placement::Best);
+        assert_eq!(placement(false, Some("disabled by BROOKITEPHOTO_GPU=0".into()), false), Placement::Best);
         // elsewhere: the backbone on the GPU unless it is switched off
         assert_eq!(placement(true, None, false), Placement::GpuBackbone);
         let off = "disabled by the GPU rendering preference (app.gpu)";
@@ -848,7 +848,7 @@ mod tests {
         let chosen = Placement::Cpu(super::super::CPU_CHOSEN.into());
         // macOS (Metal) and elsewhere, the GPU on or off
         for best_is_cpu in [false, true] {
-            for off in [None, Some("disabled by LIGHTCRAFT_GPU=0".to_string())] {
+            for off in [None, Some("disabled by BROOKITEPHOTO_GPU=0".to_string())] {
                 assert_eq!(placement(best_is_cpu, off.clone(), true), chosen, "{best_is_cpu} {off:?}");
             }
         }
@@ -871,8 +871,8 @@ mod tests {
         assert!(moves(&placement(false, None, true), &placement(false, None, false), false));
         assert!(moves(&Placement::GpuBackbone, &chosen(), true));
         // the CPU for one reason or the other: it stays loaded
-        assert!(!moves(&cpu("disabled by LIGHTCRAFT_GPU=0"), &chosen(), true));
-        assert!(!moves(&chosen(), &cpu("disabled by LIGHTCRAFT_GPU=0"), false));
+        assert!(!moves(&cpu("disabled by BROOKITEPHOTO_GPU=0"), &chosen(), true));
+        assert!(!moves(&chosen(), &cpu("disabled by BROOKITEPHOTO_GPU=0"), false));
         assert!(!moves(&Placement::GpuBackbone, &placement(true, None, false), true));
     }
 
@@ -908,7 +908,7 @@ mod tests {
     #[test]
     fn with_the_gpu_switched_off_the_gpu_backbone_is_never_built() {
         let dir = empty_model("off");
-        let off = Placement::Cpu("disabled by LIGHTCRAFT_GPU_BACKEND=off".into());
+        let off = Placement::Cpu("disabled by BROOKITEPHOTO_GPU_BACKEND=off".into());
         // candle loads (and fails: the checkpoint is empty), without touching the GPU
         assert!(load(&dir, Device::Cpu, &off, never).is_err());
         assert!(load(&dir, Device::Cpu, &Placement::Best, never).is_err());

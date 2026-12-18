@@ -10,7 +10,7 @@
 //! ```text
 //! mkdir -m 700 -p $PRIVATE
 //! python3 /home/codex/work/maintenance/task.py run --job-id … --task … --kind build --source <checkout> --evidence … \
-//!   --env TMPDIR=$PRIVATE --env LIGHTCRAFT_REAL_JOURNEY_ROOT=$PRIVATE/lc-real-journey-<unique> \
+//!   --env TMPDIR=$PRIVATE --env BROOKITEPHOTO_REAL_JOURNEY_ROOT=$PRIVATE/lc-real-journey-<unique> \
 //!   -- cargo test -p lightcraft-ui-egui --lib -- --ignored tests::real_journey --test-threads=1
 //! ```
 
@@ -42,9 +42,9 @@ fn execute(h: &mut Headless, command: &str, params: Value) -> Value {
 }
 
 /// What to do when the executor bound neither variable.
-const HOW_TO_RUN: &str = "bind TMPDIR to a private tmp (mode 700, not /tmp) and LIGHTCRAFT_REAL_JOURNEY_ROOT to a fresh \
+const HOW_TO_RUN: &str = "bind TMPDIR to a private tmp (mode 700, not /tmp) and BROOKITEPHOTO_REAL_JOURNEY_ROOT to a fresh \
      $TMPDIR/lc-real-journey-<unique>: task.py run ... --env TMPDIR=$PRIVATE --env \
-     LIGHTCRAFT_REAL_JOURNEY_ROOT=$PRIVATE/lc-real-journey-<unique> -- cargo test -p lightcraft-ui-egui --lib -- --ignored \
+     BROOKITEPHOTO_REAL_JOURNEY_ROOT=$PRIVATE/lc-real-journey-<unique> -- cargo test -p lightcraft-ui-egui --lib -- --ignored \
      tests::real_journey (see the module docs)";
 
 /// The executor must bind TMPDIR to its admitted private tmp and pass a fresh direct child.
@@ -55,7 +55,7 @@ fn fresh_root() -> PathBuf {
     assert!(tmp.is_absolute());
     let tmp = tmp.canonicalize().expect("private TMPDIR must already exist");
     assert_ne!(tmp, Path::new("/tmp"), "never use the shared system tmp");
-    let root = PathBuf::from(std::env::var_os("LIGHTCRAFT_REAL_JOURNEY_ROOT").expect(HOW_TO_RUN));
+    let root = PathBuf::from(std::env::var_os("BROOKITEPHOTO_REAL_JOURNEY_ROOT").expect(HOW_TO_RUN));
     assert!(root.is_absolute());
     assert_eq!(root.parent(), Some(tmp.as_path()), "case must be a direct child of private TMPDIR");
     let name = root.file_name().unwrap().to_str().unwrap();
@@ -350,7 +350,7 @@ fn write_evidence(root: &Path, j: &Journey, p: &Persisted, delivered: &[u8]) {
 }
 
 #[test]
-#[ignore = "needs a private TMPDIR and LIGHTCRAFT_REAL_JOURNEY_ROOT; run with --ignored (see the module docs)"]
+#[ignore = "needs a private TMPDIR and BROOKITEPHOTO_REAL_JOURNEY_ROOT; run with --ignored (see the module docs)"]
 #[cfg(not(target_arch = "wasm32"))]
 fn persistent_selected_import_develop_undo_redo_reopen_export() {
     let root = fresh_root();

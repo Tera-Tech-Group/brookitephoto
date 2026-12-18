@@ -201,7 +201,7 @@ fn path_writes_never_replace_an_original() {
 }
 
 /// Issue #181: a misspelled or unreadable `app.export` param is an error through the headless
-/// backend (what `lightcraft-cli run` and the MCP `export` tool use), not a silent default.
+/// backend (what `brookitephoto-cli run` and the MCP `export` tool use), not a silent default.
 #[test]
 fn export_refuses_unknown_params_and_bad_values() {
     let mut b = Headless::demo();
@@ -270,7 +270,7 @@ fn export_tool_forwards_its_advertised_options() {
 }
 
 /// Issue #236: `app.export {addToPhotos, photosAlbum}` through the headless backend (the MCP
-/// `export` tool, `lightcraft-cli run`): the files written go to Photos and the result says how
+/// `export` tool, `brookitephoto-cli run`): the files written go to Photos and the result says how
 /// it went; where Photos isn't (not macOS), it is refused before anything is written. A fake
 /// runner replaces the real one first: tests never start osascript or Photos.
 #[test]
@@ -304,7 +304,7 @@ fn export_adds_to_apple_photos_where_there_is_photos() {
     let _ = std::fs::remove_dir_all(&base);
 }
 
-/// Review of #236: a one-shot process (`lightcraft-cli run`, an MCP server reaching EOF) must not
+/// Review of #236: a one-shot process (`brookitephoto-cli run`, an MCP server reaching EOF) must not
 /// end in the middle of an Apple Photos import, abandoning osascript and the result. The test runs
 /// itself as a child process (`LC_PHOTOS_CHILD`): the child adds a file with a fake runner that
 /// takes a while and then leaves a marker, prints the reply and ends as the CLI does (dropping
@@ -331,7 +331,7 @@ fn a_one_shot_process_never_ends_during_a_photos_import() {
         }
         let r = h.call("engine.execute", json!({"command": "export.addToPhotos", "params": p})).unwrap();
         println!("CHILD-REPLY {r}");
-        drop(h); // what lightcraft-cli does before it exits
+        drop(h); // what brookitephoto-cli does before it exits
         return;
     }
     let _serial = crate::serial_sockets_and_children();
@@ -888,13 +888,13 @@ fn resource_templates_read_any_photo_without_changing_the_selection() {
     let before = rpc(&mut s, 3, "resources/read", json!({"uri": "lightcraft://library"}));
     let other = ids[1];
     let read = |s: &mut Server, uri: &str| rpc(s, 4, "resources/read", json!({"uri": uri}));
-    let photo_uri = format!("lightcraft://photo/{other}");
+    let photo_uri = format!("brookitephoto://photo/{other}");
     let r = read(&mut s, &photo_uri);
     assert_eq!(r["result"]["contents"][0]["uri"], photo_uri.as_str(), "{r}");
     let photo: Value = serde_json::from_str(r["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(photo["id"], other);
     assert_ne!(photo["id"], ids[0]);
-    let develop_uri = format!("lightcraft://develop/{other}");
+    let develop_uri = format!("brookitephoto://develop/{other}");
     let r = read(&mut s, &develop_uri);
     assert_eq!(r["result"]["contents"][0]["uri"], develop_uri.as_str(), "{r}");
     let develop: Value = serde_json::from_str(r["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();

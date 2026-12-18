@@ -1,8 +1,8 @@
 # XMP sidecars and interchange
 
-LightCraft keeps its catalog as the source of truth, and can also store each photo's metadata and develop settings in
-an XMP sidecar next to the original. Sidecars let edits travel with the files (backups, another LightCraft library,
-other tools), and let LightCraft pick up edits made elsewhere.
+BrookitePhoto keeps its catalog as the source of truth, and can also store each photo's metadata and develop settings in
+an XMP sidecar next to the original. Sidecars let edits travel with the files (backups, another BrookitePhoto library,
+other tools), and let BrookitePhoto pick up edits made elsewhere.
 
 ## Sidecar files
 
@@ -18,7 +18,7 @@ If you cancel or return the slider to its starting value, a rating or other edit
 the drag still reaches XMP with the restored settings. Edits and retries for other photos
 continue during the drag, even when one command changes several photos.
 
-When switching libraries, LightCraft retries waiting writes against the previous library.
+When switching libraries, BrookitePhoto retries waiting writes against the previous library.
 If any still fail, it reports them and stops retrying. Reopen that library and use
 **Save Metadata to File** when the folder is writable.
 
@@ -47,7 +47,7 @@ has no valid capture time, the sidecar's `exif:DateTimeOriginal`, else `photosho
 `photo.readMetadataFromFile` (undoable). An incomplete or malformed XMP timestamp is not projected as a capture time,
 remains available in the raw property map, and does not prevent the next valid capture-time property from being used.
 `xmp:Rating="-1"` (the XMP convention for rejected) sets the reject flag, also when the sidecar still holds an `lc:flag`
-LightCraft wrote before another app rejected the photo. Develop settings come from
+BrookitePhoto wrote before another app rejected the photo. Develop settings come from
 `lc:settings` when present (exact); otherwise from the `crs:` fields below (approximate).
 
 When foreign `crs:` settings are only partly transferable, `library.import` includes per-photo `warnings` in its
@@ -87,20 +87,20 @@ short reads and I/O errors.
 A sidecar may already hold another application's data — e.g. its `crs:` develop settings and `xmpMM:History` — often
 the only copy of those edits outside that application's catalog. Saving never drops it:
 
-- LightCraft **owns** the properties in the table above: `xmp:Rating`, `xmp:Label`, `dc:title`, `dc:description`,
+- BrookitePhoto **owns** the properties in the table above: `xmp:Rating`, `xmp:Label`, `dc:title`, `dc:description`,
   `dc:rights`, `dc:creator`, `dc:subject`, `lr:hierarchicalSubject`, `Iptc4xmpCore:Location`, `Iptc4xmpCore:AltTextAccessibility`,
   `Iptc4xmpCore:ExtDescrAccessibility`, `photoshop:City`/`State`/`Country`, `xmpRights:Marked`/`UsageTerms`/
-  `WebStatement` and everything in `lc:`. They are replaced on every save, and removed when LightCraft has no value
-  (clearing a title in LightCraft clears it in the file). All of them are read back on import, so the library starts
+  `WebStatement` and everything in `lc:`. They are replaced on every save, and removed when BrookitePhoto has no value
+  (clearing a title in BrookitePhoto clears it in the file). All of them are read back on import, so the library starts
   from what the sidecar said.
 - The **capture time** (`exif:DateTimeOriginal`, `photoshop:DateCreated`) and **GPS** (`exif:GPSLatitude`,
-  `exif:GPSLongitude`) are replaced only when LightCraft has a value; otherwise the file's stay.
+  `exif:GPSLongitude`) are replaced only when BrookitePhoto has a value; otherwise the file's stay.
 - **Everything else is kept byte for byte**: other namespaces (`crs:`, `xmpMM:`, the rest of `lr:`, unknown
-  ones), `xmp:CreatorTool`, comments, the packet wrapper and padding. LightCraft's properties go into one
+  ones), `xmp:CreatorTool`, comments, the packet wrapper and padding. BrookitePhoto's properties go into one
   `rdf:Description` of their own; owned properties written by another application (in attribute or element form) are
   removed from its description, which otherwise stays as it was.
 - Ownership follows the namespace URI, not the prefix spelling. A foreign namespace bound to `lc:` or `xmp:`
-  stays foreign: its properties are preserved and do not become LightCraft settings or ratings. Genuine namespace
+  stays foreign: its properties are preserved and do not become BrookitePhoto settings or ratings. Genuine namespace
   aliases remain interchangeable, including namespace declarations containing XML character references.
 - A sidecar that can't be read as XMP (not well-formed, not UTF-8, no `rdf:RDF`) is first copied to
   `<name>.xmp.bak-<date><time>` (`-1`, `-2`… if taken — a backup is never overwritten), then replaced. A sidecar that
@@ -109,11 +109,11 @@ the only copy of those edits outside that application's catalog. Saving never dr
 Keywords are written the way Lightroom Classic and darktable write them, so other applications can search them: names
 in `dc:subject`, paths in `lr:hierarchicalSubject` (`keywords::to_file`; read back by `keywords::from_file`, which gives
 the same keywords). No export option applies to a sidecar, so no keyword is left out and no synonym added. Sidecars
-from LightCraft 0.13 and older have paths in `dc:subject`; they still read as paths, and the next save writes them this
+from BrookitePhoto 0.13 and older have paths in `dc:subject`; they still read as paths, and the next save writes them this
 way.
 
-Limits: LightCraft doesn't write `crs:`: the other application's
-develop settings stay as that application left them, next to LightCraft's own (`lc:settings`, which LightCraft reads
+Limits: BrookitePhoto doesn't write `crs:`: the other application's
+develop settings stay as that application left them, next to BrookitePhoto's own (`lc:settings`, which BrookitePhoto reads
 first).
 
 ## Shared names
@@ -152,12 +152,12 @@ sidecar.
 
 ## Face regions (MWG)
 
-LightCraft reads face, pet, focus and barcode regions in the Metadata Working Group's region schema
+BrookitePhoto reads face, pet, focus and barcode regions in the Metadata Working Group's region schema
 (`mwg-rs:Regions`, `http://www.metadataworkinggroup.com/schemas/regions/`), as Lightroom, digiKam, Picasa and others
 write them, from sidecars and from XMP embedded in the file. Named faces become people in the People view
 (LR-LIB-PEOPLE in [`parity-checklist.md`](parity-checklist.md)), and every region is drawn as a box in the loupe.
 
-- **Read only.** LightCraft never writes `mwg-rs:Regions`; saving a sidecar keeps another application's regions byte
+- **Read only.** BrookitePhoto never writes `mwg-rs:Regions`; saving a sidecar keeps another application's regions byte
   for byte. Removing or resizing a box in the loupe changes the library only.
 - **Areas**: `stArea:x`/`y` are the box's centre, `w`/`h` its size, normalized to the photo (`stArea:unit="pixel"`
   areas are divided by `mwg-rs:AppliedToDimensions`, and dropped without it). Boxes are clipped to the photo; one
@@ -172,7 +172,7 @@ write them, from sidecars and from XMP embedded in the file. Named faces become 
   metadata states, and the orientation is found wherever the file keeps its Exif (WebP after the image data, for
   one). The exception is a raw with a sidecar that has no `mwg-rs:Regions`: its boxes come from the file and the size
   its Exif states decides, and with no such size they are taken as written. A square photo or size looks the same both
-  ways and is taken as written. Boxes follow LightCraft's own Rotate Left/Right and flips.
+  ways and is taken as written. Boxes follow BrookitePhoto's own Rotate Left/Right and flips.
   The `regionFrame` setting (Settings ▸ Import ▸ Face regions in files are drawn on; `library.xmpPreferences`) decides
   this for boxes without a `mwg-rs:Rotation`. **Detect** (the default) is the shape-based rule above. **Stored** reads
   such boxes as drawn on the photo as stored, so they are turned by the orientation the photo is shown by for every
@@ -192,7 +192,7 @@ write them, from sidecars and from XMP embedded in the file. Named faces become 
 ## Reading `crs:` develop fields
 
 Many raw developers store edits as `crs:` properties (`http://ns.adobe.com/camera-raw-settings/1.0/`) in sidecars, in
-DNG files and in XMP presets. LightCraft reads the common ones and maps them to its own controls. We implemented this
+DNG files and in XMP presets. BrookitePhoto reads the common ones and maps them to its own controls. We implemented this
 from the public XMP specification and by observing what each field does; no third-party code or preset files were used.
 Our pipeline renders differently, so **values carry over but the look is approximate**. One exception: on Apple
 ProRAW from process V17 the Light sliders (Exposure, Contrast, Highlights, Shadows, Whites, Blacks) run Lightroom
@@ -207,16 +207,16 @@ Light sliders, the process-version 2012+ ones (`Exposure2012` …) and the older
 the set of the photo's process version and ignores the other. So do we: under `crs:ProcessVersion` 6.6 and later the
 2012 fields are read, below it the older ones, approximated with today's sliders; a packet without a process version
 (such as a preset) is older when it has no `…2012` fields. Beyond that, `crs:ProcessVersion` numbers the other
-application's renderer and is not mapped: the photo keeps LightCraft's own process, the latest for a newly imported photo
+application's renderer and is not mapped: the photo keeps BrookitePhoto's own process, the latest for a newly imported photo
 ([process-versions.md](process-versions.md)).
 
-| `crs:` field(s) | LightCraft control | Notes |
+| `crs:` field(s) | BrookitePhoto control | Notes |
 |---|---|---|
 | `Exposure2012` | `light.exposure` | EV, 1:1 |
 | `Contrast2012`, `Highlights2012`, `Shadows2012`, `Whites2012`, `Blacks2012` | `light.contrast` … `light.blacks` | −100..100, 1:1 |
 | `HDREditMode` | `hdr.enabled` | `1` / `True` = HDR editing on, `0` / `False` off |
 | `WhiteBalance` | `wb.mode` | `As Shot`, `Auto`, `Daylight`, `Cloudy`, `Shade`, `Tungsten`, `Fluorescent`, `Flash`; other names → custom |
-| `Temperature`, `Tint` | `wb.temp`, `wb.tint` (+ `wb.scale: kelvin`) | Kelvin / tint as written for raws with colour matrices — in the file (DNG) or measured for the camera (`lightcraft_raw::spectral`: ILCE-7M3, D850, EOS 5D Mark III…, issue #730) or read from its white-balance presets (`lightcraft_raw::kelvin_presets`: ILCA-99M2, ILCA-77M2…) — and for presets; the mapped settings say `"scale": "kelvin"` so the value stays Kelvin wherever it lands. Raws LightCraft develops relative to their as-shot look (ARW, NEF, RW2, RAF, CR3, CR2, PEF, SRW of other cameras: 6500 K / 0 means as shot) take the same mired shift from the packet's `AsShotTemperature` / `AsShotTint` instead; without that reference a custom Kelvin stays As Shot and is reported (`Temperature, Tint (custom white balance without AsShotTemperature: kept As Shot)`), because read on the relative scale it would be a large colour cast (issue #510). Note that LightCraft's Kelvin for a camera comes from its measured matrices, Lightroom's from Adobe's: the two scales differ (about 7–10 % on the ILCE-7M3), so the number is carried over, not the exact look |
+| `Temperature`, `Tint` | `wb.temp`, `wb.tint` (+ `wb.scale: kelvin`) | Kelvin / tint as written for raws with colour matrices — in the file (DNG) or measured for the camera (`lightcraft_raw::spectral`: ILCE-7M3, D850, EOS 5D Mark III…, issue #730) or read from its white-balance presets (`lightcraft_raw::kelvin_presets`: ILCA-99M2, ILCA-77M2…) — and for presets; the mapped settings say `"scale": "kelvin"` so the value stays Kelvin wherever it lands. Raws BrookitePhoto develops relative to their as-shot look (ARW, NEF, RW2, RAF, CR3, CR2, PEF, SRW of other cameras: 6500 K / 0 means as shot) take the same mired shift from the packet's `AsShotTemperature` / `AsShotTint` instead; without that reference a custom Kelvin stays As Shot and is reported (`Temperature, Tint (custom white balance without AsShotTemperature: kept As Shot)`), because read on the relative scale it would be a large colour cast (issue #510). Note that BrookitePhoto's Kelvin for a camera comes from its measured matrices, Lightroom's from Adobe's: the two scales differ (about 7–10 % on the ILCE-7M3), so the number is carried over, not the exact look |
 | `IncrementalTemperature`, `IncrementalTint` | `wb.temp`, `wb.tint` | rendered files: −100..100 on our relative scale (mired shift around 6500 K, same as the Temp slider); a rendered file with only `Temperature` shifts from `AsShotTemperature` like the raws above when it is present |
 | `Vibrance`, `Saturation` | `color.vibrance`, `color.saturation` | 1:1 |
 | `Texture`, `Clarity2012`, `Dehaze` | `effects.texture`, `effects.clarity`, `effects.dehaze` | 1:1 |
@@ -254,7 +254,7 @@ Without `HasCrop`, sidecars follow the same rule as catalog import: any valid cr
 supplies a crop, a missing edge is the frame's own edge and a missing angle is zero. `0/0/1/1` at
 angle zero is the full image, and an explicit `HasCrop="False"` always clears the crop.
 
-`crs:CameraProfile` is kept as the selected name in the photo's import warning and the active profile is left as it is: the name carries no rendering data and never selects an Adobe profile. Import reports such a profile as not applied (colours may differ from Lightroom), except Lightroom's default profiles (`Adobe Standard`, `Adobe Color`), which every sidecar names and which LightCraft's own starting look stands in for.
+`crs:CameraProfile` is kept as the selected name in the photo's import warning and the active profile is left as it is: the name carries no rendering data and never selects an Adobe profile. Import reports such a profile as not applied (colours may differ from Lightroom), except Lightroom's default profiles (`Adobe Standard`, `Adobe Color`), which every sidecar names and which BrookitePhoto's own starting look stands in for.
 
 **Profiles named by presets (`Look`, issue #1001).** A preset keeps the profile it names (`crs:Look`: `Name`, `Group`,
 `UUID`, `Amount`; in `.lrtemplate` files the `Look` table) as `profile.look` in its settings. When the user has imported
@@ -268,7 +268,7 @@ References are resolved again whenever profiles are imported or deleted, so a pa
 either order. The look's embedded `Parameters` are not read.
 
 **Not mapped:** camera profiles (`CameraProfile`; we have our own profile set), red eye, lens blur,
-process-version 2010 field names, AI features, and the RGB channel mixer (Lightroom has none; it is kept in LightCraft's
+process-version 2010 field names, AI features, and the RGB channel mixer (Lightroom has none; it is kept in BrookitePhoto's
 own settings). Local adjustments and spot removal are read as described below.
 
 **Reported, not applied:** the legacy leftovers (`Defringe`, `Smoothness`, the process-version 2010 channel curves
@@ -345,7 +345,7 @@ Enhancers*); presets without a number keep their folder's group. An earlier impo
 Same-named effects are replaced (a star is kept).
 
 Settings with no local slider here are listed per preset in `unmapped` (and the toast) and **kept** with the effect in
-`extra` (an `.lceffect` export carries them), but not applied: `grain` (Grain; LightCraft has no local grain),
+`extra` (an `.lceffect` export carries them), but not applied: `grain` (Grain; BrookitePhoto has no local grain),
 `pointColors` (Point Color: `SrcHue/Sat/Lum`, `HueShift`, `SatScale`, `LumScale`, `RangeAmount`, `Hue/Sat/LumRange`
 `{LowerNone, LowerFull, UpperFull, UpperNone}`; there is global Point Color only), `toningLuminance`. Zero values aren't
 listed (`refineSaturation = 0` in most files). Lightroom keeps brush size, feather, flow and density per brush, not in
@@ -365,7 +365,7 @@ mask's kind: the next brush / linear / radial / … mask starts with it (`mask.t
 | Import | `preset.import {paths, group?, dryRun?}`: files or folders (recursive): `.lcpreset`, `.xmp`, classic `.lrtemplate` (a Lua table: `value.settings` holds the same field names as `crs:`), photos that carry their edits in XMP ("DNG presets" from mobile apps; their crop, geometry and custom white balance are left out) and `.zip` bundles of any of these. Local adjustment (brush) presets — Lightroom Classic's `.lrtemplate` with `type = "LocalizedAdjustmentPreset"`, Camera Raw's local-correction `.xmp`, our `.lceffect`, also inside zips — become mask effects (`mask.effects`) instead (see *Local adjustment presets* below); the result lists them under `effects`, and divider presets under `effectDividers`. Presets in a folder (or a folder inside a zip) go to a group named after it, unless the file names its own group. The result lists, per preset, the settings that couldn't be carried over (`unmapped`, e.g. `CameraProfile`, a profile named by `Look` that isn't imported, local masks), and the app's toast names them; fields that only describe the preset or the photo (`Cluster`, `SortName`, `Description`, `SupportsAmount2`, `RequiresRGBTables`, `CropConstrainToWarp`, `OverrideLookVignette`, `AsShotTemperature` / `AsShotTint`, empty `PointColors` slots) aren't listed. Older (process version 2010) fields — `Exposure`, `Contrast`, `FillLight`, `HighlightRecovery`, `Shadows`, `Brightness`, `Clarity` — are approximated with today's sliders when the preset's process version is older than 2012 (6.6), or, without one, when it has no 2012-era fields. The older `ToneCurve` is read when the preset has no `ToneCurvePV2012`, as for photos (see the curve rows above). Dropping preset files on the window imports them too. In the app: File ▸ Import Presets…, or Presets panel ▸ ⋯ ▸ Import Presets…. A preset that's already there (same name, group and settings) is skipped. If an id clashes, the import gets a fresh `user.*` id, and built-in presets are never replaced. |
 | XMP presets | Read with the `crs:` table above, with `crs:Name` as the name (falling back to the file name) and `crs:Group` as the group (falling back to "Imported Presets"). Only the fields the preset sets are included, so applying it leaves everything else alone and the Amount slider scales it like any other preset. We only read XMP presets; we don't write them. |
 
-LightCraft ships no third-party presets. Its built-in presets are its own values (`crates/engine/src/presets.rs`).
+BrookitePhoto ships no third-party presets. Its built-in presets are its own values (`crates/engine/src/presets.rs`).
 
 ## Luminar looks (`.lmp`, `.mplumpack`)
 
@@ -412,5 +412,5 @@ profile without a `ProfileToneCurve` (most chart-made ones) keeps the photo's ow
 tone of the look fitted to its camera JPEG — so the
 photo's source is decoded again when its profile changes; rendered (non-raw) photos ignore it. Smart previews and the
 web build's render worker keep the file's own colour. A library on disk keeps a copy of each file in `Profiles/`;
-`profile.deleteCamera` (or `profile.deleteImported`) removes one. No profile ships with LightCraft, and the repository
+`profile.deleteCamera` (or `profile.deleteImported`) removes one. No profile ships with BrookitePhoto, and the repository
 holds none: tests build theirs in memory (`lightcraft_raw::dcp::write_dcp`).

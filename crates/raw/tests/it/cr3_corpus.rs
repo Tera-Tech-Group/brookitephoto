@@ -86,12 +86,12 @@ fn canon_r8_craw_sensor_is_exact() {
 }
 
 /// EOS R5 Mark II (raw.pixls.us 7881–7884, CC0). No external decoder was run on these: the hashes pin
-/// LightCraft's own decode. Lossless RAW is CRX 0x100, as in the oracle-checked fixtures above, with
+/// BrookitePhoto's own decode. Lossless RAW is CRX 0x100, as in the oracle-checked fixtures above, with
 /// odd-height (2825- and 1787-row) Bayer planes; every entropy stream decodes to its exact end. These
 /// low-ISO C-RAW files need no QP-map escape (most of the camera's files do; that is covered by the unit
 /// tests in `crx.rs`, see docs/cr3.md). The developed images match the camera's own previews.
 fn check_r5m2(name: &str, hash: u64, sensor: (usize, usize), developed: Option<(usize, usize)>) {
-    check_against(name, hash, sensor, developed, "the pinned LightCraft decode");
+    check_against(name, hash, sensor, developed, "the pinned BrookitePhoto decode");
 }
 
 #[test]
@@ -164,7 +164,7 @@ fn green_vs_camera_jpeg(raw: &lightcraft_raw::RawImage, jpeg: &[u8], gw: usize, 
 }
 
 /// One CC0 file per further CR3 body (raw.pixls.us; URLs and SHA-256 in `RAW_SAMPLES`, xtask/src/main.rs).
-/// No external decoder was run on these: the sensor hashes pin LightCraft's own decode, every CRX stream
+/// No external decoder was run on these: the sensor hashes pin BrookitePhoto's own decode, every CRX stream
 /// decodes, and the mosaic follows the camera's own embedded JPEG (`green_vs_camera_jpeg` on 24 × 16 cells).
 /// The renders were also inspected at 100 % for tile, band and quantiser artefacts (none). See docs/cr3.md.
 #[test]
@@ -201,7 +201,7 @@ fn canon_cr3_bodies_decode_like_the_camera_jpeg() {
             eprintln!("skip: {} absent", path.display());
             continue;
         };
-        check_against(name, hash, sensor, None, "the pinned LightCraft decode");
+        check_against(name, hash, sensor, None, "the pinned BrookitePhoto decode");
         let raw = decode(&bytes).unwrap();
         let jpeg = lightcraft_raw::embedded_preview(&bytes).unwrap_or_else(|| panic!("{name}: no camera JPEG"));
         let r = green_vs_camera_jpeg(&raw, &jpeg, 24, 16);

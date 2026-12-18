@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local regression fixtures for LightCraft nightly workflows and signing policy."""
+"""Local regression fixtures for BrookitePhoto nightly workflows and signing policy."""
 import copy
 from decimal import Decimal
 import json
@@ -25,7 +25,7 @@ def security_bound_problem(maximum):
     return None
 
 NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64")
-# The pinned shared registry enables Windows, Linux and macOS for LightCraft.
+# The pinned shared registry enables Windows, Linux and macOS for BrookitePhoto.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
     "AZURE_SIGNING_ENDPOINT", "AZURE_TENANT_ID", "LINUX_SIGNING_KEY", "APPLE_CERTIFICATE",
@@ -60,7 +60,7 @@ def assert_nightly_serialization(source):
         if row is None or row[1] in values:
             raise ValueError("malformed or duplicate nightly concurrency entry")
         values[row[1]] = row[2].rstrip()
-    if values != {"group": "lightcraft-nightly-release", "cancel-in-progress": "false"}:
+    if values != {"group": "brookitephoto-nightly-release", "cancel-in-progress": "false"}:
         raise ValueError("nightly serialization must use its stable group and no cancellation")
 
 
@@ -234,8 +234,8 @@ class TrustedSourcePreparation(unittest.TestCase):
             ("cancel-in-progress: false", "cancel-in-progress: true"),
             ("cancel-in-progress: false", "cancel-in-progress: ${{ github.event_name == 'push' }}"),
             ("cancel-in-progress: false\n", ""),
-            ("group: lightcraft-nightly-release", "group: ${{ github.run_id }}"),
-            ("group: lightcraft-nightly-release", "group: release-${{ github.ref }}"),
+            ("group: brookitephoto-nightly-release", "group: ${{ github.run_id }}"),
+            ("group: brookitephoto-nightly-release", "group: release-${{ github.ref }}"),
             ("concurrency:\n", "concurrency: ${{ github.run_id }}\n"),
             ("concurrency:\n", "  concurrency:\n"),
         ):

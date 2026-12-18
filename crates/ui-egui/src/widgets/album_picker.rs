@@ -33,7 +33,7 @@ fn measuring(ui: &Ui) -> bool {
     ui.is_sizing_pass() || craft::ui::runtime::measure::active(ui.ctx())
 }
 
-/// Reuse LightCraft's original artwork in the SDK face; no extra interaction or focus stop.
+/// Reuse BrookitePhoto's original artwork in the SDK face; no extra interaction or focus stop.
 #[derive(craft::ui::contract::MemoProps)]
 struct AlbumIcon(Icon);
 

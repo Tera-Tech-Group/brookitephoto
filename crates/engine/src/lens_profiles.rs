@@ -4,7 +4,7 @@
 //! [`crate::files::embedded_lens`]), the lens named in its EXIF is looked up in a lensfun-format database. The
 //! database is lensfun's `data/db` (CC BY-SA 3.0): never bundled with the app, it is downloaded at run time into the
 //! app's data folder ([`crate::lensfun_download`], which the desktop app offers on its first launch and Settings can start), or it is the
-//! directory in `LIGHTCRAFT_LENSFUN_DIR` (which wins). The profile is converted to the same
+//! directory in `BROOKITEPHOTO_LENSFUN_DIR` (which wins). The profile is converted to the same
 //! [`lightcraft_develop::EmbeddedLens`] form (marked [`LensSource::Database`]), so "Enable Profile Corrections", its
 //! amount sliders, the GPU path and DNG export treat both alike. Without a database nothing changes.
 use std::path::{Path, PathBuf};
@@ -15,9 +15,9 @@ use lightcraft_develop::{EmbeddedLens, LensSource};
 use lightcraft_lensdb::{LensDb, Shot};
 
 /// The environment variable naming the lens database directory.
-pub const ENV: &str = "LIGHTCRAFT_LENSFUN_DIR";
+pub const ENV: &str = "BROOKITEPHOTO_LENSFUN_DIR";
 
-/// The database folder a host set up ([`use_dir`]), read when `LIGHTCRAFT_LENSFUN_DIR` is not set.
+/// The database folder a host set up ([`use_dir`]), read when `BROOKITEPHOTO_LENSFUN_DIR` is not set.
 static HOST_DIR: RwLock<Option<PathBuf>> = RwLock::new(None);
 /// The loaded database and the folder it was read from (`None` inside: nothing usable there).
 static LOADED: RwLock<Option<(PathBuf, Option<Arc<LensDb>>)>> = RwLock::new(None);
@@ -27,7 +27,7 @@ static GENERATION: AtomicU64 = AtomicU64::new(0);
 static REPLACED: AtomicU64 = AtomicU64::new(0);
 
 /// Use `dir` (the app's downloaded lensfun data, [`crate::lensfun_download::default_dir`]) when
-/// `LIGHTCRAFT_LENSFUN_DIR` is not set. Hosts with a file system call it; tests and sessions that don't stay
+/// `BROOKITEPHOTO_LENSFUN_DIR` is not set. Hosts with a file system call it; tests and sessions that don't stay
 /// without a database.
 pub fn use_dir(dir: Option<PathBuf>) {
     *HOST_DIR.write().unwrap_or_else(PoisonError::into_inner) = dir;
@@ -47,7 +47,7 @@ pub fn replacements() -> u64 {
     REPLACED.load(Ordering::Relaxed)
 }
 
-/// The folder the host selected ([`use_dir`]), whatever `LIGHTCRAFT_LENSFUN_DIR` says.
+/// The folder the host selected ([`use_dir`]), whatever `BROOKITEPHOTO_LENSFUN_DIR` says.
 pub fn host_dir() -> Option<PathBuf> {
     HOST_DIR.read().unwrap_or_else(PoisonError::into_inner).clone()
 }
@@ -65,7 +65,7 @@ pub fn generation() -> u64 {
     GENERATION.load(Ordering::Relaxed)
 }
 
-/// The folder the database is read from: `LIGHTCRAFT_LENSFUN_DIR`, else the host's ([`use_dir`]).
+/// The folder the database is read from: `BROOKITEPHOTO_LENSFUN_DIR`, else the host's ([`use_dir`]).
 pub fn dir() -> Option<PathBuf> {
     source().map(|(d, _)| d)
 }
@@ -134,7 +134,7 @@ fn load(dir: &Path, downloaded: bool) -> Option<Arc<LensDb>> {
 }
 
 /// The log line for a database read from `dir`: where it is and how many lenses and cameras it has, so a user
-/// setting up `LIGHTCRAFT_LENSFUN_DIR` can see whether it was found; a folder without lenses is a warning.
+/// setting up `BROOKITEPHOTO_LENSFUN_DIR` can see whether it was found; a folder without lenses is a warning.
 fn summary(dir: &Path, whose: &str, db: &LensDb) -> (log::Level, String) {
     let (lenses, cameras) = (db.lenses.len(), db.cameras.len());
     if lenses == 0 {
@@ -483,7 +483,7 @@ mod tests {
 
     #[test]
     fn public_cache_key_hashes_the_configured_database() {
-        const CHILD: &str = "LIGHTCRAFT_TEST_LENS_CACHE_KEY_CHILD";
+        const CHILD: &str = "BROOKITEPHOTO_TEST_LENS_CACHE_KEY_CHILD";
         if std::env::var_os(CHILD).is_none() {
             let dir = std::env::temp_dir().join(format!("lc-lens-key-wiring-{}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
@@ -492,8 +492,8 @@ mod tests {
                 .args(["--exact", "lens_profiles::tests::public_cache_key_hashes_the_configured_database", "--nocapture"])
                 .env(CHILD, "1")
                 .env(ENV, &dir)
-                .env("LIGHTCRAFT_CAMERA_PROFILES", &dir)
-                .env("LIGHTCRAFT_CONFIG_DIR", &dir)
+                .env("BROOKITEPHOTO_CAMERA_PROFILES", &dir)
+                .env("BROOKITEPHOTO_CONFIG_DIR", &dir)
                 .output()
                 .unwrap();
             std::fs::remove_dir_all(&dir).unwrap();
@@ -873,7 +873,7 @@ mod tests {
         let out = std::process::Command::new(exe)
             .args(["--exact", "lens_profiles::tests::lens_database_summary_child", "--ignored", "--test-threads=1", "--nocapture"])
             .env(ENV, &dir)
-            .env("LIGHTCRAFT_LOG", "trace")
+            .env("BROOKITEPHOTO_LOG", "trace")
             .output()
             .unwrap();
         let stderr = String::from_utf8_lossy(&out.stderr).to_lowercase();

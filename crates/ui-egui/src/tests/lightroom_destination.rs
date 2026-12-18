@@ -16,7 +16,7 @@ use crate::{LightcraftApp, Services, UiState};
 
 const T: Duration = Duration::from_secs(20);
 
-/// A folder of its own per test: `Library` (a LightCraft library, demo photos in it unless
+/// A folder of its own per test: `Library` (a BrookitePhoto library, demo photos in it unless
 /// `empty`) and `Lightroom/Travel.lrcat` (a fake catalog) side by side.
 struct Fixture {
     /// The test's own folder.
@@ -106,9 +106,9 @@ fn import_ends(h: &mut Headless, lrcat: &Path) -> Value {
     last
 }
 
-/// A headless screenshot into `$LIGHTCRAFT_TEST_SHOTS`, when it is set.
+/// A headless screenshot into `$BROOKITEPHOTO_TEST_SHOTS`, when it is set.
 fn shot(h: &mut Headless, name: &str) {
-    if let Some(p) = std::env::var_os("LIGHTCRAFT_TEST_SHOTS") {
+    if let Some(p) = std::env::var_os("BROOKITEPHOTO_TEST_SHOTS") {
         let r = h.request("ui.screenshot", json!({"path": Path::new(&p).join(name).to_string_lossy(), "headless": true}), T);
         assert_eq!(r["ok"], true, "{r}");
     }
@@ -210,7 +210,7 @@ fn an_empty_library_opens_the_window_on_merge() {
     h.step();
     assert!(matches!(&h.app.ui.dialog, Some(Dialog::LightroomDestination { new_library: false, photos: 0, .. })), "{:?}", h.app.ui.dialog);
     // (the window in French, which translates it: the language is this test thread's own)
-    if std::env::var_os("LIGHTCRAFT_TEST_SHOTS").is_some() {
+    if std::env::var_os("BROOKITEPHOTO_TEST_SHOTS").is_some() {
         h.app.run("app.language.french", json!({})).unwrap();
         h.step();
         h.step();

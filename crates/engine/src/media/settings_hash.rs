@@ -36,7 +36,7 @@ impl SettingsHashes {
 }
 
 /// Add the rendering process `s` renders with in this build to persistent render key `h`, from
-/// process V3 on: a process number from a newer LightCraft renders with an older build's latest
+/// process V3 on: a process number from a newer BrookitePhoto renders with an older build's latest
 /// process, so the same settings (and settings hash) render differently in a build that knows that
 /// process, and the keys must tell those renders apart. Builds before V3 (which have no process in
 /// their keys) resolve every number above V2 to V2: naming V3 and later keeps this build's renders

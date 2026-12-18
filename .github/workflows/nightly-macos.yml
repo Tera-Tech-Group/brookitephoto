@@ -1,6 +1,6 @@
 name: Nightly macOS build
 
-# Builds the unsigned Apple-silicon LightCraft Nightly (packaging/macos/nightly.sh) on a hosted macOS
+# Builds the unsigned Apple-silicon BrookitePhoto Nightly (packaging/macos/nightly.sh) on a hosted macOS
 # runner and checks the archive as the Launcher unpacks it, ending with the bundle's version query
 # (packaging/macos/nightly-verify.sh --expect unsigned). No secrets and no environment: the real Nightly
 # is signed and notarized by the shared release-ref signer (craft-common-actions), which calls
@@ -52,7 +52,7 @@ jobs:
         uses: storytold/craft-common-actions/actions/rust-channel@main
         with:
           targets: aarch64-apple-darwin
-      - uses: step-security/dtolnay-rust-toolchain@b359fd585504ce357228f3cd44e1f2b184083459 # v1.0.1
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
         with:
           toolchain: ${{ steps.rust.outputs.toolchain }}
           targets: ${{ steps.rust.outputs.targets }}

@@ -492,7 +492,7 @@ pub(super) fn show_in_panel(app: &mut LightcraftApp, ui: &mut egui::Ui, id: Phot
     let _ = Stroke::NONE;
 }
 
-/// LightCraft's shortcut gate lets a focused develop slider keep only its arrow keys; the framework may put
+/// BrookitePhoto's shortcut gate lets a focused develop slider keep only its arrow keys; the framework may put
 /// the focus on an arena root rather than the slider's own id, so adopt the root the focus is on.
 fn note_focused_slider(ctx: &egui::Context, slider: egui::Id) {
     if let Some(focused) = craft::ui::runtime::focus::focused_rec(ctx)

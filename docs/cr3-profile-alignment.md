@@ -1,10 +1,10 @@
 # CR3 profile correspondence geometry
 
 A Canon CR3 can pair different scene points when the camera corrects radial distortion in its
-embedded JPEG. During colour calibration, LightCraft compares a resolved lens profile with the
+embedded JPEG. During colour calibration, BrookitePhoto compares a resolved lens profile with the
 framing it already estimated from the unwarped sensor. The selected geometry determines which
 sensor and JPEG samples train the look. The RAW decoder and the Optics setting still determine
-how LightCraft renders the photograph.
+how BrookitePhoto renders the photograph.
 
 A resolved external lens profile may propose geometry only for file-local colour calibration
 and pooled camera-profile samples, with a fallback camera matrix and no in-file lens warp. The sensor, sensor clip mask, and embedded JPEG are
@@ -41,7 +41,7 @@ Profile resolution follows the [shared lens lookup rules](lens-profiles.md). Wit
 lens model nor a lens specification, a CR3 can propose the only profile on its camera’s exact,
 lowercase-initial fixed mount. An ambiguous mount or an unmatched specification keeps the
 framing fallback. A fixed-mount match must pass the same JPEG edge checks as a named lens or
-an explicit specification alias. The lookup uses the downloaded database or `LIGHTCRAFT_LENSFUN_DIR`
+an explicit specification alias. The lookup uses the downloaded database or `BROOKITEPHOTO_LENSFUN_DIR`
 override and supports reloading. When the camera database has no crop factor, the lookup can
 derive the frame crop factor by dividing the 35 mm-equivalent focal length by the actual focal
 length. Applying a lens profile requires a known calibration crop factor from the database.
@@ -50,7 +50,7 @@ Synthetic tests cover lens-only and lens-plus-framing acceptance, unrelated/flat
 rejection, crop-relative profile orientation at multiple resolutions, clip-mask contributions,
 and the complete CR3 correspondence route for EXIF orientations 1–8 with non-unity white balance.
 The opt-in `corpus_cr3_profile_geometry_diagnostics` test creates a fresh numbered directory
-under `LIGHTCRAFT_CR3_DIAGNOSTICS` for each run. Its `geometry.tsv` lists each measured file
+under `BROOKITEPHOTO_CR3_DIAGNOSTICS` for each run. Its `geometry.tsv` lists each measured file
 after all three proxy PNGs have been written. The final `artifact_id` column gives their shared
 filename prefix, followed by `-plain.png`, `-chosen.png`, or `-jpeg.png`.
 The plain diagnostic route removes only the proposed profile warp. Both routes use the same lens vignetting data.

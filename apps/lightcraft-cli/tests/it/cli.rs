@@ -1,4 +1,4 @@
-//! End-to-end tests of the `lightcraft-cli` binary: `mcp` over real stdio pipes, `render`, `commands`.
+//! End-to-end tests of the `brookitephoto-cli` binary: `mcp` over real stdio pipes, `render`, `commands`.
 
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
@@ -90,7 +90,7 @@ fn print_commands_chain_into_a_picture_package_pdf() {
 }
 
 fn tmp(name: &str) -> std::path::PathBuf {
-    let d = std::env::temp_dir().join(format!("lightcraft-cli-test-{}", std::process::id()));
+    let d = std::env::temp_dir().join(format!("brookitephoto-cli-test-{}", std::process::id()));
     std::fs::create_dir_all(&d).unwrap();
     d.join(name)
 }
@@ -247,7 +247,7 @@ fn mcp_window_options() {
             .arg("mcp")
             .args(args)
             .env("CRAFT_FLAGS", flags)
-            .env("LIGHTCRAFT_CONFIG_DIR", &config)
+            .env("BROOKITEPHOTO_CONFIG_DIR", &config)
             .stdin(Stdio::null())
             .output()
             .unwrap()
@@ -261,13 +261,13 @@ fn mcp_window_options() {
     let r = mcp(&["--connect", "127.0.0.1:9"], "-AI-MCP");
     assert!(!String::from_utf8_lossy(&r.stderr).contains("deprecated"), "{r:?}");
     // no settings folder: no window to look for, so it works without one, as before
-    let r = Command::new(binary()).arg("mcp").env("CRAFT_FLAGS", "AI-MCP").env("LIGHTCRAFT_CONFIG_DIR", "").stdin(Stdio::null()).output().unwrap();
+    let r = Command::new(binary()).arg("mcp").env("CRAFT_FLAGS", "AI-MCP").env("BROOKITEPHOTO_CONFIG_DIR", "").stdin(Stdio::null()).output().unwrap();
     assert!(r.status.success() && String::from_utf8_lossy(&r.stderr).contains("serving MCP on stdio"), "{r:?}");
 
     let mut child = Command::new(binary())
         .args(["mcp", "--when-closed", "error", "--command-tools"])
         .env("CRAFT_FLAGS", "AI-MCP")
-        .env("LIGHTCRAFT_CONFIG_DIR", &config)
+        .env("BROOKITEPHOTO_CONFIG_DIR", &config)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -649,8 +649,8 @@ fn snapshot_defaults_to_cpu_without_gpu_environment_overrides() {
     .unwrap();
     let image = tmp("default-cpu.png");
     let output = Command::new(binary())
-        .env_remove("LIGHTCRAFT_GPU")
-        .env_remove("LIGHTCRAFT_GPU_BACKEND")
+        .env_remove("BROOKITEPHOTO_GPU")
+        .env_remove("BROOKITEPHOTO_GPU_BACKEND")
         .env_remove("WGPU_BACKEND")
         .args(["snapshot", "--demo", "--script", script.to_str().unwrap(), "-o", image.to_str().unwrap(), "--size", "480x320"])
         .output()
@@ -675,8 +675,8 @@ fn snapshot_defaults_to_cpu_without_gpu_environment_overrides() {
 /// touches the GPU driver and skips when the environment turns the GPU off.
 #[test]
 fn enabling_the_gpu_without_waiting_answers_before_the_device_exists() {
-    if std::env::var("LIGHTCRAFT_GPU").is_ok_and(|v| matches!(v.trim(), "0" | "off" | "false" | "no")) {
-        lightcraft_testkit::skip!(Gpu, "LIGHTCRAFT_GPU=0: enabling the GPU starts creating a device");
+    if std::env::var("BROOKITEPHOTO_GPU").is_ok_and(|v| matches!(v.trim(), "0" | "off" | "false" | "no")) {
+        lightcraft_testkit::skip!(Gpu, "BROOKITEPHOTO_GPU=0: enabling the GPU starts creating a device");
         return;
     }
     let script = tmp("gpu-starting.jsonl");
@@ -687,8 +687,8 @@ fn enabling_the_gpu_without_waiting_answers_before_the_device_exists() {
     .unwrap();
     let image = tmp("gpu-starting.png");
     let output = Command::new(binary())
-        .env_remove("LIGHTCRAFT_GPU")
-        .env_remove("LIGHTCRAFT_GPU_BACKEND")
+        .env_remove("BROOKITEPHOTO_GPU")
+        .env_remove("BROOKITEPHOTO_GPU_BACKEND")
         .env_remove("WGPU_BACKEND")
         .args(["snapshot", "--demo", "--script", script.to_str().unwrap(), "-o", image.to_str().unwrap(), "--size", "480x320"])
         .output()
@@ -719,11 +719,13 @@ fn snapshot_starts_without_a_gpu() {
         ),
     )
     .unwrap();
-    for (var, value, reason) in [("LIGHTCRAFT_GPU", "0", "LIGHTCRAFT_GPU=0"), ("LIGHTCRAFT_GPU_BACKEND", "off", "LIGHTCRAFT_GPU_BACKEND=off")] {
+    for (var, value, reason) in
+        [("BROOKITEPHOTO_GPU", "0", "BROOKITEPHOTO_GPU=0"), ("BROOKITEPHOTO_GPU_BACKEND", "off", "BROOKITEPHOTO_GPU_BACKEND=off")]
+    {
         let out = tmp(&format!("nogpu-{var}.png"));
         let o = Command::new(binary())
-            .env_remove("LIGHTCRAFT_GPU")
-            .env_remove("LIGHTCRAFT_GPU_BACKEND")
+            .env_remove("BROOKITEPHOTO_GPU")
+            .env_remove("BROOKITEPHOTO_GPU_BACKEND")
             .env(var, value)
             .args(["snapshot", "--demo", "--script", script.to_str().unwrap(), "-o", out.to_str().unwrap(), "--size", "480x320"])
             .output()
@@ -1084,7 +1086,7 @@ fn devices_are_listed_and_imported_from() {
     let _ = std::fs::remove_dir_all(&base);
     std::fs::create_dir_all(base.join("CARD/DCIM/100TEST")).unwrap();
     gradient_png(&base.join("CARD/DCIM/100TEST/IMG_0001.png"));
-    let o = Command::new(binary()).env("LIGHTCRAFT_DEVICE_ROOTS", &base).args(["run", "--demo", "library.devices"]).output().unwrap();
+    let o = Command::new(binary()).env("BROOKITEPHOTO_DEVICE_ROOTS", &base).args(["run", "--demo", "library.devices"]).output().unwrap();
     assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     let line: Value = serde_json::from_slice(o.stdout.split(|b| *b == b'\n').next().unwrap()).unwrap();
     let dev = &line["result"][0];
@@ -1115,7 +1117,7 @@ fn a_library_open_in_another_process_is_refused() {
     }
     let (ok, _, stderr) = run_cli(&["--library", lib_s, "library.info"], None);
     assert!(!ok);
-    assert!(stderr.contains("already open in lightcraft-cli") && stderr.contains(&format!("process {}", holder.id())), "{stderr}");
+    assert!(stderr.contains("already open in brookitephoto-cli") && stderr.contains(&format!("process {}", holder.id())), "{stderr}");
     assert!(stderr.contains("mcp --connect"), "{stderr}");
 
     // A second stdio connection from the same client may never display stderr (#579).
@@ -1142,7 +1144,7 @@ fn a_library_open_in_another_process_is_refused() {
     assert_eq!(reply["error"]["code"], -32000);
     assert!(reply.get("result").is_none(), "{reply}");
     let why = reply["error"]["message"].as_str().unwrap();
-    assert!(why.contains("lightcraft-cli") && why.contains(&format!("process {}", holder.id())), "{why}");
+    assert!(why.contains("brookitephoto-cli") && why.contains(&format!("process {}", holder.id())), "{why}");
     assert!(why.contains("mcp --connect") && why.contains("--library"), "{why}");
     // A stalled client can keep stdin open without sending anything, stop
     // midway through a frame, or fail to drain a reply larger than its pipe.
@@ -1221,10 +1223,10 @@ fn warnings_are_logged_on_stderr() {
     let run = |level: &str| {
         let o = Command::new(binary())
             .args(["render", input.to_str().unwrap(), "-o", out.to_str().unwrap()])
-            .env("LIGHTCRAFT_GPU_BACKEND", "bogus")
+            .env("BROOKITEPHOTO_GPU_BACKEND", "bogus")
             .env("RUST_LOG", level)
-            .env_remove("LIGHTCRAFT_LOG")
-            .env_remove("LIGHTCRAFT_GPU")
+            .env_remove("BROOKITEPHOTO_LOG")
+            .env_remove("BROOKITEPHOTO_GPU")
             .output()
             .unwrap();
         let stderr = String::from_utf8_lossy(&o.stderr).into_owned();
@@ -1232,7 +1234,7 @@ fn warnings_are_logged_on_stderr() {
         stderr
     };
     let warn = run("warn");
-    assert!(warn.contains("LIGHTCRAFT_GPU_BACKEND=bogus names no known backend"), "{warn}");
+    assert!(warn.contains("BROOKITEPHOTO_GPU_BACKEND=bogus names no known backend"), "{warn}");
     let off = run("off");
     assert!(!off.contains("names no known backend"), "{off}");
 }
@@ -1254,7 +1256,7 @@ fn snapshot_rejects_invalid_dimensions_before_creating_an_image() {
 fn snapshot_preserves_fractional_scale_rounding() {
     let image = tmp("fractional-scale-rounding.png");
     let output = Command::new(binary())
-        .env("LIGHTCRAFT_GPU", "0")
+        .env("BROOKITEPHOTO_GPU", "0")
         .args(["snapshot", "--size", "345x200", "--scale", "0.9", "-o"])
         .arg(&image)
         .output()
@@ -1274,7 +1276,7 @@ fn snapshot_leaves_desktop_gpu_preferences_untouched() {
     session.open_library(&library, true).unwrap();
     drop(session);
     let config = dir.join("config");
-    let app_config = config.join("lightcraft");
+    let app_config = config.join("brookitephoto");
     std::fs::create_dir_all(&app_config).unwrap();
     let ui_path = app_config.join("ui.json");
     let mut ui = lightcraft_ui_egui::UiState::default();
@@ -1290,9 +1292,9 @@ fn snapshot_leaves_desktop_gpu_preferences_untouched() {
     for gpu_environment in [None, Some("1")] {
         let image = dir.join(format!("{}.png", gpu_environment.unwrap_or("default")));
         let mut cmd = Command::new(binary());
-        cmd.env("XDG_CONFIG_HOME", &config).env_remove("LIGHTCRAFT_GPU").env_remove("LIGHTCRAFT_GPU_BACKEND").env_remove("WGPU_BACKEND");
+        cmd.env("XDG_CONFIG_HOME", &config).env_remove("BROOKITEPHOTO_GPU").env_remove("BROOKITEPHOTO_GPU_BACKEND").env_remove("WGPU_BACKEND");
         if let Some(value) = gpu_environment {
-            cmd.env("LIGHTCRAFT_GPU", value);
+            cmd.env("BROOKITEPHOTO_GPU", value);
         }
         let output = cmd
             .args(["snapshot", "--library"])
@@ -1360,7 +1362,7 @@ fn denoise_serve_runs_tiles_for_another_computer() {
     let token = "cli-test-token-0123456789";
     let mut child = Command::new(binary())
         .args(["denoise-serve", "--models", models.to_str().unwrap(), "--listen", &addr, "--run-on", "cpu"])
-        .env("LIGHTCRAFT_DENOISE_TOKEN", token)
+        .env("BROOKITEPHOTO_DENOISE_TOKEN", token)
         .stderr(Stdio::piped())
         .spawn()
         .unwrap();

@@ -90,7 +90,7 @@ pub(super) struct Network {
     pub(super) fallbacks: AtomicUsize,
     /// Tiles at once of the photo started last (0: none yet), to say where the work runs.
     pub(super) last_threads: AtomicUsize,
-    /// Another computer's graphics card (`LIGHTCRAFT_DENOISE_URL` + `LIGHTCRAFT_DENOISE_TOKEN`; see
+    /// Another computer's graphics card (`BROOKITEPHOTO_DENOISE_URL` + `BROOKITEPHOTO_DENOISE_TOKEN`; see
     /// `docs/denoise.md` → Another computer's graphics card), greeted on first use: it takes tiles while it has a free
     /// slot, on top of this computer's runner.
     pub(super) remote: Option<RemoteSide>,
@@ -113,8 +113,8 @@ impl RemoteSide {
     /// From the environment, for the model whose file has `sha256` and tiles of `tile` cells.
     fn from_env(sha256: &str, tile: usize) -> Option<RemoteSide> {
         let var = |k: &str| std::env::var(k).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty());
-        let address = var("LIGHTCRAFT_DENOISE_URL")?;
-        let token = var("LIGHTCRAFT_DENOISE_TOKEN").unwrap_or_default();
+        let address = var("BROOKITEPHOTO_DENOISE_URL")?;
+        let token = var("BROOKITEPHOTO_DENOISE_TOKEN").unwrap_or_default();
         Some(RemoteSide::new(lightcraft_denoise::remote::Remote::new(&address, &token, sha256, tile)))
     }
 
@@ -362,7 +362,7 @@ pub(crate) fn default_loader() -> Loader {
             // the server must run this very file: identified by the manifest's hash, else the file's
             let sha256 = match &manifest.sha256 {
                 Some(h) => Some(h.clone()),
-                None if std::env::var_os("LIGHTCRAFT_DENOISE_URL").is_some() => lightcraft_denoise::hash::sha256_file(path).ok(),
+                None if std::env::var_os("BROOKITEPHOTO_DENOISE_URL").is_some() => lightcraft_denoise::hash::sha256_file(path).ok(),
                 None => None,
             };
             let remote = sha256.and_then(|h| RemoteSide::from_env(&h, manifest.tile as usize));
@@ -391,7 +391,7 @@ pub(super) fn network(path: &Path, manifest: &DenoiserManifest, remote: Option<R
     })
 }
 
-/// A model ready to be served to other computers (`lightcraft-cli denoise-serve`).
+/// A model ready to be served to other computers (`brookitephoto-cli denoise-serve`).
 #[cfg(feature = "denoise")]
 pub struct Serving {
     pub model: lightcraft_denoise::remote::ModelId,
@@ -407,7 +407,7 @@ pub struct Serving {
 pub fn serving(dir: Option<&Path>, id: Option<&str>, run_on: RunOn) -> Result<Serving, String> {
     let dir = match dir {
         Some(d) => d.to_path_buf(),
-        None => crate::config::default_denoise_models_dir().ok_or("no denoise models folder (set LIGHTCRAFT_DENOISE_MODELS)")?,
+        None => crate::config::default_denoise_models_dir().ok_or("no denoise models folder (set BROOKITEPHOTO_DENOISE_MODELS)")?,
     };
     let want = match id {
         Some(i) => i.to_string(),

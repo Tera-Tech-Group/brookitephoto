@@ -1,5 +1,5 @@
 /// Keywords from a file keep their hierarchy: the paths of `lr:hierarchicalSubject`, not the
-/// flat names of `dc:subject` that LightCraft's exports (and Lightroom Classic) write besides
+/// flat names of `dc:subject` that BrookitePhoto's exports (and Lightroom Classic) write besides
 /// them; an exported `travel|Italy|Rome` comes back as itself.
 #[test]
 fn a_lens_without_a_name_is_shown_by_its_range() {

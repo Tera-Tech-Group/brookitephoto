@@ -31,7 +31,7 @@ fn auto_import_copy(ui: &mut egui::Ui, value: bool) -> Option<bool> {
     shown.events.committed().copied().filter(|next| ui.is_enabled() && *next != value)
 }
 
-/// The choices of a camera's default, the same for every camera: the raw default (`raw_default`), LightCraft's
+/// The choices of a camera's default, the same for every camera: the raw default (`raw_default`), BrookitePhoto's
 /// (`None`), then the presets under their group headings. Kept until the presets or the language change, since a
 /// library can hold thousands of presets.
 fn camera_entries(app: &LightcraftApp, ui: &egui::Ui, raw_default: &str) -> std::sync::Arc<Vec<craft::ui::contract::Entry<Option<String>>>> {
@@ -47,7 +47,7 @@ fn camera_entries(app: &LightcraftApp, ui: &egui::Ui, raw_default: &str) -> std:
     }
     let mut entries = vec![
         Entry::new(Some(raw_default.to_owned()), crate::i18n::tr("Same as raw default").to_owned()),
-        Entry::new(None, crate::i18n::tr("LightCraft Default").to_owned()),
+        Entry::new(None, crate::i18n::tr("BrookitePhoto Default").to_owned()),
     ];
     let mut group = None;
     for preset in app.session.presets.iter() {
@@ -67,7 +67,8 @@ pub(super) fn import_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
     heading(ui, t, "Raw defaults");
     hint(ui, t, crate::i18n::tr("Settings new raw photos start from. Changing them doesn't touch photos already in the library."));
     row(ui, t, crate::i18n::tr("Raw photos"), |ui| {
-        if let Some(v) = preset_combo(app, ui, "settingsRawPreset", crate::i18n::tr("Raw default"), d.raw_preset.as_deref(), "LightCraft Default") {
+        if let Some(v) = preset_combo(app, ui, "settingsRawPreset", crate::i18n::tr("Raw default"), d.raw_preset.as_deref(), "BrookitePhoto Default")
+        {
             let _ = app.run("library.preferences", json!({"import": {"rawPreset": v}}));
         }
     });
@@ -86,13 +87,13 @@ pub(super) fn import_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
             for (i, cam) in cams.iter().enumerate() {
                 let entry = d.cameras.iter().find(|c| c.camera.eq_ignore_ascii_case(cam));
                 row(ui, t, cam, |ui| {
-                    // "Raw default" = no entry; otherwise the entry's preset (None = LightCraft Default)
+                    // "Raw default" = no entry; otherwise the entry's preset (None = BrookitePhoto Default)
                     const RAW_DEFAULT: &str = "\u{1}raw";
                     let current = match entry {
                         None => Some(RAW_DEFAULT),
                         Some(e) => e.preset.as_deref(),
                     };
-                    // The camera's own default is the raw default (no entry), LightCraft's, or a preset; a preset that
+                    // The camera's own default is the raw default (no entry), BrookitePhoto's, or a preset; a preset that
                     // has gone keeps its id as the caption until another is chosen.
                     let missing = current.filter(|pid| *pid != RAW_DEFAULT && !app.session.presets.iter().any(|p| p.id == *pid));
                     let entries = camera_entries(app, ui, RAW_DEFAULT);
@@ -271,7 +272,7 @@ pub(super) fn import_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
         }
     }
     if app.session.library.is_none() {
-        hint(ui, t, crate::i18n::tr("In-memory session: these settings last until LightCraft quits."));
+        hint(ui, t, crate::i18n::tr("In-memory session: these settings last until BrookitePhoto quits."));
     }
 }
 

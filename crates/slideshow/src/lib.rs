@@ -1,4 +1,4 @@
-//! Slideshow slides for LightCraft: the settings of Lightroom Classic's Slideshow Layout, Options
+//! Slideshow slides for BrookitePhoto: the settings of Lightroom Classic's Slideshow Layout, Options
 //! and Backdrop panels ([`SlideSettings`]) and the CPU composer that draws one slide from a
 //! rendered photo ([`compose`]), and the pan and zoom path a slide's photo follows during
 //! playback ([`Motion`]).

@@ -1,6 +1,6 @@
 //! A backbone accelerator that fails leaves the work to candle, with the real checkpoint.
 //!
-//! Needs the model: `$LIGHTCRAFT_SAM3_DIR`, else the desktop app's folder (`~/.config/lightcraft/models/sam3` on
+//! Needs the model: `$BROOKITEPHOTO_SAM3_DIR`, else the desktop app's folder (`~/.config/brookitephoto/models/sam3` on
 //! Linux). Skipped when it is missing. Runs the candle backbone once on the CPU (about half a minute in release).
 
 use std::path::PathBuf;
@@ -8,8 +8,8 @@ use std::path::PathBuf;
 use lightcraft_segment::{BackboneAccel, Device, Sam3, WeightReader};
 
 fn model_dir() -> Option<PathBuf> {
-    // only `$LIGHTCRAFT_SAM3_DIR`, as the GPU tests: never whatever is in the user's model folder
-    let dir = std::env::var_os("LIGHTCRAFT_SAM3_DIR").filter(|v| !v.is_empty()).map(PathBuf::from)?;
+    // only `$BROOKITEPHOTO_SAM3_DIR`, as the GPU tests: never whatever is in the user's model folder
+    let dir = std::env::var_os("BROOKITEPHOTO_SAM3_DIR").filter(|v| !v.is_empty()).map(PathBuf::from)?;
     lightcraft_segment::is_model_dir(&dir).then_some(dir)
 }
 
@@ -28,7 +28,7 @@ impl BackboneAccel for Lost {
 #[test]
 fn an_accelerator_failing_on_a_photo_falls_back_to_candle() {
     let Some(dir) = model_dir() else {
-        lightcraft_testkit::skip!(Model, "SAM 3 not installed (set LIGHTCRAFT_SAM3_DIR)");
+        lightcraft_testkit::skip!(Model, "SAM 3 not installed (set BROOKITEPHOTO_SAM3_DIR)");
         return;
     };
     let m = Sam3::load_accelerated(&dir, Device::Cpu, |_: &WeightReader| Ok(Box::new(Lost) as Box<dyn BackboneAccel>)).unwrap();
@@ -48,7 +48,7 @@ fn an_accelerator_failing_on_a_photo_falls_back_to_candle() {
 #[test]
 fn an_accelerator_that_cannot_be_built_loads_candles_backbone() {
     let Some(dir) = model_dir() else {
-        lightcraft_testkit::skip!(Model, "SAM 3 not installed (set LIGHTCRAFT_SAM3_DIR)");
+        lightcraft_testkit::skip!(Model, "SAM 3 not installed (set BROOKITEPHOTO_SAM3_DIR)");
         return;
     };
     let m = Sam3::load_accelerated(&dir, Device::Cpu, |_| Err("no GPU adapter".into())).unwrap();

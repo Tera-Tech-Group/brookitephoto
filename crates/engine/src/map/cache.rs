@@ -2,7 +2,7 @@
 //!
 //! Layout: `<root>/<source>/<z>/<x>/<y>.tile` (`<source>`: [`super::TileSource::cache_id`]), one file per tile holding a small header (magic,
 //! JSON [`TileMeta`]: when it was fetched, when it expires, its ETag and Last-Modified) and the
-//! image bytes as the server sent them. `<root>` is LightCraft's cache folder's `map-tiles` (the
+//! image bytes as the server sent them. `<root>` is BrookitePhoto's cache folder's `map-tiles` (the
 //! engine picks it); every source has its own folder, so switching sources never mixes tiles.
 //!
 //! - **Freshness** follows the server: `Cache-Control: max-age`, else `Expires`, else 7 days
@@ -318,12 +318,12 @@ struct Entry {
     used: i64,
 }
 
-/// A name LightCraft gives a tile: `<y>.tile` (digits only before it).
+/// A name BrookitePhoto gives a tile: `<y>.tile` (digits only before it).
 fn owned_tile(name: &str) -> bool {
     name.strip_suffix(".tile").is_some_and(digits)
 }
 
-/// A name LightCraft gives a tile being written ([`write_entry`]): `<y>.tile.<pid>-<seq>.part`.
+/// A name BrookitePhoto gives a tile being written ([`write_entry`]): `<y>.tile.<pid>-<seq>.part`.
 fn owned_part(name: &str) -> bool {
     name.strip_suffix(".part")
         .and_then(|n| n.split_once(".tile."))
@@ -335,8 +335,8 @@ fn digits(s: &str) -> bool {
 }
 
 /// Every tile under `root` at `<source>/<z>/<x>/<y>.tile` (sources with valid ids only; no
-/// symlinks followed; names LightCraft doesn't give left alone, so a cache folder pointed at a
-/// folder that holds other files loses none of them). Stale `.part` files of LightCraft's met on
+/// symlinks followed; names BrookitePhoto doesn't give left alone, so a cache folder pointed at a
+/// folder that holds other files loses none of them). Stale `.part` files of BrookitePhoto's met on
 /// the way are deleted when `sweep`.
 fn walk(root: &Path, sweep: bool) -> Vec<Entry> {
     let now = crate::map::now_secs();
@@ -635,7 +635,7 @@ mod tests {
         fs::write(root.join("notes.txt"), b"not ours").unwrap();
         fs::create_dir_all(root.join("Not An Id/1/1")).unwrap();
         fs::write(root.join("Not An Id/1/1/1.tile"), b"not ours either").unwrap();
-        // inside a source's folders, but names LightCraft never gives
+        // inside a source's folders, but names BrookitePhoto never gives
         fs::write(root.join("osm/2/1/notes.tile"), b"not ours").unwrap();
         fs::write(root.join("osm/2/1/backup.part"), b"not ours").unwrap();
         fs::create_dir_all(root.join("osm/downloads/pending")).unwrap();

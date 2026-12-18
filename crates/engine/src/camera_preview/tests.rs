@@ -1245,7 +1245,7 @@ fn configured_lens_geometry_reaches_pool_add_after_raw_decode() {
       <lens><maker>Synthetic</maker><model>Synthetic 18mm</model><mount>T</mount><cropfactor>1.5</cropfactor>
         <calibration><distortion model="poly5" focal="18" k1="-0.24" k2="0.08" /></calibration>
       </lens></lensdatabase>"#;
-    const CHILD: &str = "LIGHTCRAFT_TEST_POOL_DECODE_GEOMETRY_CHILD";
+    const CHILD: &str = "BROOKITEPHOTO_TEST_POOL_DECODE_GEOMETRY_CHILD";
     if std::env::var_os(CHILD).is_none() {
         let dir = std::env::temp_dir().join(format!("lightcraft-pool-decode-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
@@ -1254,8 +1254,8 @@ fn configured_lens_geometry_reaches_pool_add_after_raw_decode() {
             .args(["--exact", "camera_preview::tests::configured_lens_geometry_reaches_pool_add_after_raw_decode", "--nocapture"])
             .env(CHILD, "1")
             .env(crate::lens_profiles::ENV, &dir)
-            .env("LIGHTCRAFT_CONFIG_DIR", &dir)
-            .env("LIGHTCRAFT_CAMERA_PROFILES", &dir)
+            .env("BROOKITEPHOTO_CONFIG_DIR", &dir)
+            .env("BROOKITEPHOTO_CAMERA_PROFILES", &dir)
             .output()
             .unwrap();
         std::fs::remove_dir_all(&dir).unwrap();
@@ -1403,7 +1403,7 @@ fn external_profile_geometry_reaches_file_and_pooled_pairs_in_the_default_crop()
       <lens><maker>Synthetic</maker><model>Synthetic 18mm</model><model>18mm f/3.5</model><mount>compact</mount><cropfactor>1.5</cropfactor>
         <calibration><distortion model="poly5" focal="18" k1="-0.24" k2="0.08" /></calibration>
       </lens></lensdatabase>"#;
-    const CHILD: &str = "LIGHTCRAFT_TEST_COLOUR_TAG_LOOKUP_CHILD";
+    const CHILD: &str = "BROOKITEPHOTO_TEST_COLOUR_TAG_LOOKUP_CHILD";
     if std::env::var_os(CHILD).is_none() {
         // Set the database only for a fresh process: no mutation of the test runner's environment
         // or races with other tests initializing the process-wide lens database.
@@ -1414,8 +1414,8 @@ fn external_profile_geometry_reaches_file_and_pooled_pairs_in_the_default_crop()
             .args(["--exact", "camera_preview::tests::external_profile_geometry_reaches_file_and_pooled_pairs_in_the_default_crop", "--nocapture"])
             .env(CHILD, "1")
             .env(crate::lens_profiles::ENV, &dir)
-            .env("LIGHTCRAFT_CONFIG_DIR", &dir)
-            .env("LIGHTCRAFT_CAMERA_PROFILES", &dir)
+            .env("BROOKITEPHOTO_CONFIG_DIR", &dir)
+            .env("BROOKITEPHOTO_CAMERA_PROFILES", &dir)
             .output()
             .unwrap();
         std::fs::remove_dir_all(&dir).unwrap();
@@ -1988,11 +1988,11 @@ fn cr3_diagnostics_isolate_reruns_and_bound_png_names() {
 /// Opt-in diagnostic only: never opens the app or changes a catalogue. It exports the actual
 /// selected correspondences, and reports rejection as rejection rather than decoder success.
 #[test]
-#[ignore = "explicit local corpus diagnostic; requires LIGHTCRAFT_CR3_DIAGNOSTICS and LIGHTCRAFT_CORPUS"]
+#[ignore = "explicit local corpus diagnostic; requires BROOKITEPHOTO_CR3_DIAGNOSTICS and LIGHTCRAFT_CORPUS"]
 fn corpus_cr3_profile_geometry_diagnostics() {
     use std::io::Write;
 
-    let output = std::env::var_os("LIGHTCRAFT_CR3_DIAGNOSTICS").expect("explicit diagnostics require an output directory");
+    let output = std::env::var_os("BROOKITEPHOTO_CR3_DIAGNOSTICS").expect("explicit diagnostics require an output directory");
     let corpus = std::path::PathBuf::from(std::env::var_os("LIGHTCRAFT_CORPUS").expect("diagnostics require a corpus"));
     let output = diagnostic_run_dir(std::path::Path::new(&output)).unwrap();
     eprintln!("CR3 diagnostic output: {}", output.display());

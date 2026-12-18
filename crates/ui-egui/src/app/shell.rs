@@ -1,4 +1,4 @@
-//! Framework-owned window geometry over LightCraft's live regions.
+//! Framework-owned window geometry over BrookitePhoto's live regions.
 //!
 //! The shell owns the title/search bar, tool rail and remaining workspace rectangle. The
 //! existing docking workspace is still the only saved panel arrangement; its callbacks own
@@ -36,11 +36,11 @@ fn shell_sizes(ctx: &egui::Context) -> Arc<craft::theme::AppSizes> {
     })
 }
 
-/// Supply presentation values before the runtime's pass hooks. LightCraft retains its own
+/// Supply presentation values before the runtime's pass hooks. BrookitePhoto retains its own
 /// shortcut dispatcher and panel visibility commands; the framework must not add a Tab toggle.
 pub(super) fn prepare(app: &LightcraftApp, ctx: &egui::Context) {
     let kind = crate::theme::current(ctx).unwrap_or_else(|| app.ui.settings.theme(app.system_theme(ctx)));
-    // The framework's controls, docks and dialogs in LightCraft's own colours (`theme::framework_theme`).
+    // The framework's controls, docks and dialogs in BrookitePhoto's own colours (`theme::framework_theme`).
     let mut root = match crate::theme::framework_theme(kind) {
         Some(theme) => RootEnv::new().library_theme(theme),
         None => RootEnv::new(),
@@ -50,7 +50,7 @@ pub(super) fn prepare(app: &LightcraftApp, ctx: &egui::Context) {
     root.scale = Scale::new(ctx.zoom_factor());
     root.tab_toggles_chrome = false;
     let mut input = FrameInput::new(root).commands(crate::shortcuts::framework_commands(&app.ui.settings.keymap));
-    // The framework's own words (menus, tooltips, dialog titles, table headers) in LightCraft's language, for the
+    // The framework's own words (menus, tooltips, dialog titles, table headers) in BrookitePhoto's language, for the
     // whole window; English keeps the framework's own, with a host that names the app.
     let host = crate::i18n::framework_host(app.ui.language).unwrap_or_else(crate::i18n::english_host);
     input = input.host(host);
@@ -63,7 +63,7 @@ pub(super) fn show(app: &mut LightcraftApp, ui: &mut egui::Ui) {
     if craft::ui::runtime::measure::active(ui.ctx()) {
         return;
     }
-    // Fullscreen preview and its reveal rules remain LightCraft's existing presentation path.
+    // Fullscreen preview and its reveal rules remain BrookitePhoto's existing presentation path.
     // A given Standard mode prevents a separate framework-owned screen-mode preference.
     // The migrated shell owns placement, not the spacing of still-unported controls.
     // Reservations use intrinsic frame/content metrics. Running legacy panels to measure would

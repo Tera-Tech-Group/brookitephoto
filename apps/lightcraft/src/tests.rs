@@ -294,7 +294,7 @@ fn launch_arguments_never_walk_a_drive_or_the_home_folder() {
     let _ = std::fs::remove_dir_all(&home);
 }
 
-/// `--library` and `LIGHTCRAFT_LIBRARY` win over a library given as an argument, which is
+/// `--library` and `BROOKITEPHOTO_LIBRARY` win over a library given as an argument, which is
 /// then not remembered either.
 #[test]
 fn the_library_flag_and_variable_win_over_a_library_argument() {
@@ -665,13 +665,16 @@ fn a_gpu_lost_while_running_turns_the_gpu_off_next_time() {
     assert!(gpu_lost_check_at(Some(&m), false).is_some());
     assert!(!m.exists());
     assert_eq!(gpu_lost_check_at(Some(&m), false), None, "said once");
-    // the message box: LightCraft stopped (not "could not open its window"), and why
+    // the message box: BrookitePhoto stopped (not "could not open its window"), and why
     let text = stopped_text("its window stopped drawing (the renderer panicked)", Some("device lost (Unknown): Device is lost"));
     assert!(text.contains("reset the GPU (device lost (Unknown)") && text.contains("renders on the CPU from its next start"), "{text}");
     assert_eq!(stopped_text("its window stopped drawing", None), "its window stopped drawing");
-    let (title, body) = lightcraft_ui_egui::i18n::stopped_message(&text, Some("/logs/lightcraft.log"));
-    assert_eq!(title, "LightCraft stopped");
-    assert!(body.starts_with("LightCraft stopped unexpectedly: its window stopped drawing") && body.ends_with("/logs/lightcraft.log"), "{body}");
+    let (title, body) = lightcraft_ui_egui::i18n::stopped_message(&text, Some("/logs/brookitephoto.log"));
+    assert_eq!(title, "BrookitePhoto stopped");
+    assert!(
+        body.starts_with("BrookitePhoto stopped unexpectedly: its window stopped drawing") && body.ends_with("/logs/brookitephoto.log"),
+        "{body}"
+    );
     let _ = std::fs::remove_dir_all(&d);
 }
 
@@ -774,8 +777,8 @@ fn the_first_start_on_an_older_amd_card_turns_the_gpu_off_once() {
     assert!(started.notice.as_deref().is_some_and(|n| n.contains("AMD Radeon Pro 560") && n.contains("Use the GPU for rendering")), "{started:?}");
     assert_eq!(older_amd_start(false, false, false, false, card).map(|s| s.notice), Some(None), "off already: no notice");
     assert_eq!(older_amd_start(false, false, true, true, card), None, "the user's checkbox rules after that");
-    assert_eq!(older_amd_start(true, false, false, true, card), None, "LIGHTCRAFT_GPU=0");
-    assert_eq!(older_amd_start(false, true, false, true, card), None, "LIGHTCRAFT_GPU=1");
+    assert_eq!(older_amd_start(true, false, false, true, card), None, "BROOKITEPHOTO_GPU=0");
+    assert_eq!(older_amd_start(false, true, false, true, card), None, "BROOKITEPHOTO_GPU=1");
     assert_eq!(older_amd_start(false, false, false, true, || None), None, "another card");
     // the card is not even looked up when the answer does not depend on it
     let looked_up = std::cell::Cell::new(false);
@@ -809,7 +812,7 @@ fn an_incomplete_gpu_image_is_recorded_for_the_next_launch() {
 fn window_backends_follow_the_platform_default() {
     let eframe::egui_wgpu::WgpuSetup::CreateNew(n) = window_wgpu_options().wgpu_setup else { panic!("expected CreateNew") };
     let b = n.instance_descriptor.backends;
-    if std::env::var_os("LIGHTCRAFT_GPU_BACKEND").is_none() && std::env::var_os("WGPU_BACKEND").is_none() {
+    if std::env::var_os("BROOKITEPHOTO_GPU_BACKEND").is_none() && std::env::var_os("WGPU_BACKEND").is_none() {
         if cfg!(windows) {
             assert_eq!(b, eframe::wgpu::Backends::DX12);
         } else if cfg!(target_os = "macos") {
@@ -997,15 +1000,15 @@ fn file_uris_escape_reserved_bytes_for_native_paths() {
 }
 
 /// Review on #4653: a relative path resolves against the working directory before encoding,
-/// so Help ▸ Open Log Folder with `LIGHTCRAFT_CONFIG_DIR=settings` never mints
+/// so Help ▸ Open Log Folder with `BROOKITEPHOTO_CONFIG_DIR=settings` never mints
 /// `file://settings/...` (`settings` as the URI authority). A missing file still resolves (no
 /// `canonicalize`, no existence check).
 #[test]
 fn relative_paths_resolve_against_the_working_directory() {
-    let uri = file_uri("settings/logs/lightcraft.log");
+    let uri = file_uri("settings/logs/brookitephoto.log");
     assert!(!uri.starts_with("file://settings"), "relative path must not mint a URI authority, got {uri}");
-    assert!(uri.len() > "file://settings/logs/lightcraft.log".len(), "the working directory must be prepended, got {uri}");
-    assert!(uri.ends_with("lightcraft.log"), "suffix must survive, got {uri}");
+    assert!(uri.len() > "file://settings/logs/brookitephoto.log".len(), "the working directory must be prepended, got {uri}");
+    assert!(uri.ends_with("brookitephoto.log"), "suffix must survive, got {uri}");
     // a deleted file still resolves: nothing may require it to exist
     let missing = file_uri("nowhere-lightcraft-relative/a b.jpg");
     assert!(!missing.starts_with("file://nowhere"), "missing file must still resolve, got {missing}");
@@ -1013,7 +1016,7 @@ fn relative_paths_resolve_against_the_working_directory() {
     assert!(missing.ends_with("a%20b.jpg"), "got {missing}");
     #[cfg(unix)]
     {
-        assert!(uri.starts_with("file:///") && uri.ends_with("/settings/logs/lightcraft.log"), "got {uri}");
+        assert!(uri.starts_with("file:///") && uri.ends_with("/settings/logs/brookitephoto.log"), "got {uri}");
         assert_eq!(file_uri("/a/b.jpg"), "file:///a/b.jpg");
     }
 }
@@ -1220,7 +1223,7 @@ fn a_control_port_that_is_not_a_number_is_ignored() {
     assert_eq!(control_port_from("--control", Some("nope".into())), None);
     assert_eq!(control_port_from("--control", Some(String::new())), None);
     assert_eq!(control_port_from("--control", Some("70000".into())), None);
-    assert_eq!(control_port_from("LIGHTCRAFT_CONTROL_PORT", None), None);
+    assert_eq!(control_port_from("BROOKITEPHOTO_CONTROL_PORT", None), None);
 }
 
 #[test]
@@ -1338,7 +1341,7 @@ fn the_writer_follows_the_window_from_frame_to_frame() {
 /// The check runs in a child (this test binary again), since on macOS it ends the process.
 #[test]
 fn on_exit_ends_the_process_on_macos() {
-    if std::env::var_os("LIGHTCRAFT_TEST_ON_EXIT").is_some() {
+    if std::env::var_os("BROOKITEPHOTO_TEST_ON_EXIT").is_some() {
         let app = LightcraftApp::new(lightcraft_engine::Session::new(), Services::default());
         let mut app = App(
             app,
@@ -1355,8 +1358,8 @@ fn on_exit_ends_the_process_on_macos() {
     }
     let out = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "tests::on_exit_ends_the_process_on_macos", "--nocapture"])
-        .env("LIGHTCRAFT_TEST_ON_EXIT", "1")
-        .env("LIGHTCRAFT_NO_PREFS", "1")
+        .env("BROOKITEPHOTO_TEST_ON_EXIT", "1")
+        .env("BROOKITEPHOTO_NO_PREFS", "1")
         .output()
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
@@ -1371,7 +1374,7 @@ fn on_exit_ends_the_process_on_macos() {
 /// systems drop the app after `on_exit`, which removes the note anyway.
 #[test]
 fn on_exit_removes_the_lock_owner_note() {
-    if let Some(dir) = std::env::var_os("LIGHTCRAFT_TEST_LOCK_DIR") {
+    if let Some(dir) = std::env::var_os("BROOKITEPHOTO_TEST_LOCK_DIR") {
         let mut session = lightcraft_engine::Session::new();
         session.open_library(&dir, false).unwrap();
         let mut app = App(
@@ -1390,8 +1393,8 @@ fn on_exit_removes_the_lock_owner_note() {
     std::fs::create_dir_all(&dir).unwrap();
     let out = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "tests::on_exit_removes_the_lock_owner_note", "--nocapture"])
-        .env("LIGHTCRAFT_TEST_LOCK_DIR", &dir)
-        .env("LIGHTCRAFT_NO_PREFS", "1")
+        .env("BROOKITEPHOTO_TEST_LOCK_DIR", &dir)
+        .env("BROOKITEPHOTO_NO_PREFS", "1")
         .output()
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
@@ -1408,7 +1411,7 @@ fn on_exit_removes_the_lock_owner_note() {
 /// process-wide. (`shutdown`, not `on_exit`: this runs on macOS too, where `on_exit` ends the process.)
 #[test]
 fn quitting_waits_for_a_warm_up_past_the_exit_wait() {
-    if std::env::var_os("LIGHTCRAFT_TEST_QUIT_WARM_UP").is_some() {
+    if std::env::var_os("BROOKITEPHOTO_TEST_QUIT_WARM_UP").is_some() {
         let hold = lightcraft_engine::gpu::hold_warm_up_for_test().expect("the warm-up gate is open");
         let (tx, rx) = std::sync::mpsc::channel::<&'static str>();
         let quitting = std::thread::spawn(move || {
@@ -1433,8 +1436,8 @@ fn quitting_waits_for_a_warm_up_past_the_exit_wait() {
     }
     let out = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "tests::quitting_waits_for_a_warm_up_past_the_exit_wait", "--nocapture"])
-        .env("LIGHTCRAFT_TEST_QUIT_WARM_UP", "1")
-        .env("LIGHTCRAFT_NO_PREFS", "1")
+        .env("BROOKITEPHOTO_TEST_QUIT_WARM_UP", "1")
+        .env("BROOKITEPHOTO_NO_PREFS", "1")
         .output()
         .unwrap();
     let stdout = String::from_utf8_lossy(&out.stdout);
@@ -1451,7 +1454,7 @@ fn quit_warns_when_an_ordinary_render_outlasts_the_deadline() {
     use std::time::Duration;
 
     const TEST: &str = "tests::quit_warns_when_an_ordinary_render_outlasts_the_deadline";
-    const CHILD: &str = "LIGHTCRAFT_TEST_QUIT_RENDER_TIMEOUT";
+    const CHILD: &str = "BROOKITEPHOTO_TEST_QUIT_RENDER_TIMEOUT";
     if std::env::var_os(CHILD).is_some() {
         // The app shutdown gate and logger are process-global. No driver is used: a real
         // render-pool worker waits in its source loader and is released before this child returns.
@@ -1490,9 +1493,9 @@ fn quit_warns_when_an_ordinary_render_outlasts_the_deadline() {
     let out = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", TEST, "--nocapture"])
         .env(CHILD, "1")
-        .env("LIGHTCRAFT_GPU", "0")
-        .env("LIGHTCRAFT_NO_PREFS", "1")
-        .env("LIGHTCRAFT_LOG", "warn")
+        .env("BROOKITEPHOTO_GPU", "0")
+        .env("BROOKITEPHOTO_NO_PREFS", "1")
+        .env("BROOKITEPHOTO_LOG", "warn")
         .output()
         .unwrap();
     let stderr = String::from_utf8_lossy(&out.stderr);

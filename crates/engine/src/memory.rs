@@ -4,7 +4,7 @@
 //! The numbers are the caches' own bookkeeping (pixels held), not the process's resident size: the
 //! allocator keeps freed pages for reuse and the GPU driver maps device buffers, so `ps`/`time -l`
 //! report more. A binary built with a heap profiler installs [`set_heap_stats`] (e.g.
-//! `lightcraft-cli` with `--features dhat-heap`) to add live/peak heap bytes.
+//! `brookitephoto-cli` with `--features dhat-heap`) to add live/peak heap bytes.
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex, OnceLock};
@@ -22,9 +22,9 @@ use serde::Serialize;
 /// batch may, in addition, hold up to twice the budget in photos rendering side by side
 /// ([`export_gate`]): transient memory, given back when the batch ends. Default:
 /// a quarter of the machine's RAM ([`total_ram`]: a container's or cgroup's memory limit when
-/// smaller), at most 1.5 GiB (`LIGHTCRAFT_MEMORY_MB` overrides it).
+/// smaller), at most 1.5 GiB (`BROOKITEPHOTO_MEMORY_MB` overrides it).
 pub fn default_budget() -> usize {
-    if let Some(mb) = std::env::var("LIGHTCRAFT_MEMORY_MB").ok().and_then(|v| v.trim().parse::<usize>().ok()).filter(|m| *m >= 64) {
+    if let Some(mb) = std::env::var("BROOKITEPHOTO_MEMORY_MB").ok().and_then(|v| v.trim().parse::<usize>().ok()).filter(|m| *m >= 64) {
         return mb << 20;
     }
     budget_for(total_ram())

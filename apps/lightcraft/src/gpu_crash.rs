@@ -1,8 +1,8 @@
 use super::prefs::config_dir;
 use super::window_gpu;
 
-/// The window's renderer (egui-wgpu): eframe's defaults, with LightCraft's backend choice — DX12
-/// alone on Windows unless `LIGHTCRAFT_GPU_BACKEND` / `WGPU_BACKEND` say otherwise (issue #136:
+/// The window's renderer (egui-wgpu): eframe's defaults, with BrookitePhoto's backend choice — DX12
+/// alone on Windows unless `BROOKITEPHOTO_GPU_BACKEND` / `WGPU_BACKEND` say otherwise (issue #136:
 /// with Vulkan in the set, wgpu loads the Vulkan driver even when it then picks DX12) — and DX12
 /// shaders compiled with FXC, never a stray `dxcompiler.dll` (issue #471).
 /// The fallback chain on top of it (DX12 → Vulkan → GL → glow) is in `window_gpu`.
@@ -12,15 +12,15 @@ pub(crate) fn window_wgpu_options() -> eframe::egui_wgpu::WgpuConfiguration {
 }
 
 /// Where the window's renderer files live (`window_gpu::Files`): nothing for `--memory` sessions
-/// and `LIGHTCRAFT_NO_PREFS`.
+/// and `BROOKITEPHOTO_NO_PREFS`.
 pub(crate) fn window_files(in_memory: bool) -> window_gpu::Files {
-    window_gpu::Files::new(config_dir().filter(|_| !in_memory && std::env::var_os("LIGHTCRAFT_NO_PREFS").is_none()))
+    window_gpu::Files::new(config_dir().filter(|_| !in_memory && std::env::var_os("BROOKITEPHOTO_NO_PREFS").is_none()))
 }
 
 /// Written while the GPU compute device is created, removed once that returned
-/// (`lightcraft_gpu::backend::set_init_marker`). Not with `LIGHTCRAFT_NO_PREFS` (tests, scripts).
+/// (`lightcraft_gpu::backend::set_init_marker`). Not with `BROOKITEPHOTO_NO_PREFS` (tests, scripts).
 fn gpu_marker_path() -> Option<std::path::PathBuf> {
-    if std::env::var_os("LIGHTCRAFT_NO_PREFS").is_some() {
+    if std::env::var_os("BROOKITEPHOTO_NO_PREFS").is_some() {
         return None;
     }
     config_dir().map(|d| d.join("gpu-init.marker"))
@@ -50,9 +50,9 @@ pub(crate) fn gpu_crash_check_at(marker: Option<std::path::PathBuf>, in_memory: 
 
 pub(crate) fn gpu_crash_notice(what: &str) -> String {
     format!(
-        "LightCraft closed unexpectedly while using the GPU last time ({what}), so GPU rendering is now off and photos render on the CPU. \
-         To try the GPU again, turn on Settings → Performance → Use the GPU for rendering; to try another graphics backend, start LightCraft with \
-         LIGHTCRAFT_GPU_BACKEND=dx12, vulkan or off (see docs/gpu-pipeline.md → Troubleshooting)."
+        "BrookitePhoto closed unexpectedly while using the GPU last time ({what}), so GPU rendering is now off and photos render on the CPU. \
+         To try the GPU again, turn on Settings → Performance → Use the GPU for rendering; to try another graphics backend, start BrookitePhoto with \
+         BROOKITEPHOTO_GPU_BACKEND=dx12, vulkan or off (see docs/gpu-pipeline.md → Troubleshooting)."
     )
 }
 
@@ -69,7 +69,7 @@ pub(crate) fn gpu_lost_reason() -> Option<String> {
     lightcraft_engine::gpu::unavailable_reason().and_then(|r| r.strip_prefix("stopped after a GPU failure: ").map(str::to_string))
 }
 
-/// Record that LightCraft stopped after the GPU was lost, for the next launch.
+/// Record that BrookitePhoto stopped after the GPU was lost, for the next launch.
 /// `false`: nothing was written (no marker path, or the write failed).
 pub(crate) fn record_gpu_lost(marker: Option<&std::path::Path>, reason: &str) -> bool {
     let Some(m) = marker else { return false };
@@ -253,7 +253,7 @@ pub(crate) fn restart_args(args: impl IntoIterator<Item = std::ffi::OsString>, l
 /// What the restarted window says.
 fn gpu_lost_restart_notice() -> String {
     lightcraft_ui_egui::i18n::tr(
-        "LightCraft restarted because the graphics driver reset the GPU. Your library was reopened; check that your latest changes are \
+        "BrookitePhoto restarted because the graphics driver reset the GPU. Your library was reopened; check that your latest changes are \
          there. An import or export that was still running when it happened has to be started again.",
     )
     .to_string()
@@ -275,7 +275,7 @@ pub(crate) fn lost_again_too_soon(restarted_after_loss: bool, running_for: std::
     restarted_after_loss && running_for < RAPID_REPEAT
 }
 
-/// Start LightCraft again after the window stopped on a lost GPU device, through the same
+/// Start BrookitePhoto again after the window stopped on a lost GPU device, through the same
 /// bounded relaunch as a failed start ([`window_gpu::relaunch_after_gpu_lost`]). `false`: not
 /// restarted (too many restarts in a row, or the program could not be started). `cpu_only`: the
 /// loss could not be recorded for the next start, so the restart is told to keep the GPU off.

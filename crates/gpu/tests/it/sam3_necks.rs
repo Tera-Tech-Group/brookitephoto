@@ -2,8 +2,8 @@
 //! what the difference does to the masks downstream (click masks and a Describe mask). Both models get the same
 //! GPU backbone output, so only the necks differ.
 //!
-//! Needs the checkpoint: `LIGHTCRAFT_SAM3_DIR=<model dir> cargo test --release -p lightcraft-gpu --features sam
-//! --test it sam3_necks:: -- --nocapture`. `LIGHTCRAFT_SAM3_PROMPT` names the Describe prompt (default "sky"). Skipped
+//! Needs the checkpoint: `BROOKITEPHOTO_SAM3_DIR=<model dir> cargo test --release -p lightcraft-gpu --features sam
+//! --test it sam3_necks:: -- --nocapture`. `BROOKITEPHOTO_SAM3_PROMPT` names the Describe prompt (default "sky"). Skipped
 //! without a model or a GPU.
 
 use std::path::PathBuf;
@@ -77,8 +77,8 @@ impl BackboneAccel for Shared {
 
 #[test]
 fn the_gpu_necks_match_the_cpu_necks() {
-    let Some(dir) = std::env::var_os("LIGHTCRAFT_SAM3_DIR").map(PathBuf::from).filter(|d| lightcraft_segment::is_model_dir(d)) else {
-        lightcraft_testkit::skip!(Model, "set LIGHTCRAFT_SAM3_DIR to the SAM 3 model directory");
+    let Some(dir) = std::env::var_os("BROOKITEPHOTO_SAM3_DIR").map(PathBuf::from).filter(|d| lightcraft_segment::is_model_dir(d)) else {
+        lightcraft_testkit::skip!(Model, "set BROOKITEPHOTO_SAM3_DIR to the SAM 3 model directory");
         return;
     };
     let adapter = match sam3::adapter() {
@@ -138,7 +138,7 @@ fn the_gpu_necks_match_the_cpu_necks() {
         );
         assert!(i > 0.995, "click mask IoU {i}");
     }
-    let prompt = std::env::var("LIGHTCRAFT_SAM3_PROMPT").unwrap_or_else(|_| "sky".into());
+    let prompt = std::env::var("BROOKITEPHOTO_SAM3_PROMPT").unwrap_or_else(|_| "sky".into());
     let (d_cpu, d_gpu) = (cpu.segment_text(&mut want, &prompt, 0.5).unwrap(), on_gpu.segment_text(&mut got, &prompt, 0.5).unwrap());
     match (d_cpu, d_gpu) {
         (Some(c), Some(g)) => {

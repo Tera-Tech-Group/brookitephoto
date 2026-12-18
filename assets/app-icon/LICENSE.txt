@@ -1,13 +1,9 @@
-LightCraft app icon (lightcraft.svg and every file derived from it in this directory:
-lightcraft-small.svg, lightcraft-1024.png, lightcraft-macos-512.png, lightcraft.icns,
-lightcraft.ico, hicolor/).
+BrookitePhoto app icon (brookitephoto.svg and every file derived from it in this directory:
+brookitephoto-small.svg, brookitephoto-1024.png, brookitephoto-macos-512.png, brookitephoto.icns,
+brookitephoto.ico, the nightly derivatives, and hicolor/).
 
-Original artwork made for this project by the LightCraft project owner in ArtCraft (no
-third-party material). Licensed like the rest of LightCraft, under either of
+The BrookitePhoto icon is a Norite trademark. It is not open source and is not covered by the
+MIT OR Apache-2.0 license of the BrookitePhoto source. See docs/brand/LICENSE-brand.txt.
 
-  * Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
-  * MIT license (https://opensource.org/licenses/MIT)
-
-at your option.
-
-Regenerate the derived files with packaging/icons.sh.
+The icon is the approved Norite brand v3 Brookite badge: bone (#F2EEE6) aperture on brick
+(#953223). Nightly icons keep the glyph and use a darker badge (#5C1F16).

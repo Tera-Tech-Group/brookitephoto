@@ -279,7 +279,7 @@ pub(crate) fn cmd_ci(args: &[&str]) -> Result<(), String> {
         steps.push((
             "gpu-backends",
             Box::new(|| {
-                // the GPU tests once per backend with a hardware adapter (`LIGHTCRAFT_GPU_BACKEND`)
+                // the GPU tests once per backend with a hardware adapter (`BROOKITEPHOTO_GPU_BACKEND`)
                 probe();
                 let backends = ci_report::hardware_backends(&gpu.borrow());
                 if backends.is_empty() {
@@ -289,9 +289,9 @@ pub(crate) fn cmd_ci(args: &[&str]) -> Result<(), String> {
                 for (backend, adapter) in backends {
                     let step = format!("gpu-{backend}");
                     let (mut c, what) = tests(&with_test_targets(&["-p", "lightcraft-gpu", "--features", "denoise,sam"]));
-                    c.env("LIGHTCRAFT_GPU_BACKEND", &backend).env(ci_report::SKIP_LOG_ENV, ci_report::skip_log(&root, &step));
+                    c.env("BROOKITEPHOTO_GPU_BACKEND", &backend).env(ci_report::SKIP_LOG_ENV, ci_report::skip_log(&root, &step));
                     let t = std::time::Instant::now();
-                    let ok = run(c, &format!("LIGHTCRAFT_GPU_BACKEND={backend} {what}")).is_ok();
+                    let ok = run(c, &format!("BROOKITEPHOTO_GPU_BACKEND={backend} {what}")).is_ok();
                     hardware_runs.borrow_mut().push(serde_json::json!({
                         "backend": backend,
                         "adapter": adapter,

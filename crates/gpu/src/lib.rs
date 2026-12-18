@@ -1,4 +1,4 @@
-//! The LightCraft develop pipeline on the GPU (wgpu compute, WGSL kernels).
+//! The BrookitePhoto develop pipeline on the GPU (wgpu compute, WGSL kernels).
 //!
 //! The CPU pipeline (`lightcraft-pipeline`) is the reference: every kernel here is a port of a CPU
 //! stage, both read the same resolved parameters ([`lightcraft_pipeline::Plan`],
@@ -6,11 +6,11 @@
 //! same settings on both and bound the difference in 8-bit sRGB. Stages without a kernel run on the
 //! CPU inside the same render (per-stage hybrid); see `docs/gpu-pipeline.md`.
 //!
-//! Which backends wgpu may load (DX12 only on Windows; `LIGHTCRAFT_GPU_BACKEND`, `WGPU_BACKEND`) and
+//! Which backends wgpu may load (DX12 only on Windows; `BROOKITEPHOTO_GPU_BACKEND`, `WGPU_BACKEND`) and
 //! the crash sentinel around device creation: [`backend`] (issue #136).
 //!
-//! Use [`render`]: it returns `None` when the GPU is unavailable, disabled (`LIGHTCRAFT_GPU=0`,
-//! `LIGHTCRAFT_GPU_BACKEND=off` or [`set_enabled`]), the render does not fit the device, or the device reported an error, ran out
+//! Use [`render`]: it returns `None` when the GPU is unavailable, disabled (`BROOKITEPHOTO_GPU=0`,
+//! `BROOKITEPHOTO_GPU_BACKEND=off` or [`set_enabled`]), the render does not fit the device, or the device reported an error, ran out
 //! of memory or returned an incomplete image — callers then render on the CPU. [`try_render`] is
 //! the same call reporting why *this* render fell back ([`Fallback`]); [`unavailable_reason`] and
 //! [`last_fallback`] (the latest fallback in the process) feed the status displays (`ui.inspect` →
@@ -108,7 +108,7 @@ fn record_fallback(reason: String) {
 }
 
 /// Why renders do not use the GPU, or `None` when they do (or will, once the device is created).
-/// E.g. "disabled by LIGHTCRAFT_GPU=0", "software adapter (llvmpipe …) skipped", "device lost …".
+/// E.g. "disabled by BROOKITEPHOTO_GPU=0", "software adapter (llvmpipe …) skipped", "device lost …".
 /// Never blocks.
 pub fn unavailable_reason() -> Option<String> {
     if let Some(why) = env_off_reason() {
@@ -118,7 +118,7 @@ pub fn unavailable_reason() -> Option<String> {
         return Some("disabled by the GPU rendering preference (app.gpu)".into());
     }
     if shutting_down() {
-        return Some("LightCraft is closing".into());
+        return Some("BrookitePhoto is closing".into());
     }
     if BROKEN.load(Ordering::Relaxed) {
         let r = BROKEN_REASON.lock().unwrap_or_else(|e| e.into_inner()).clone().unwrap_or_else(|| "device error".into());
@@ -228,7 +228,7 @@ pub fn reset_failures() {
     let _ = BROKEN_HERE.try_with(|b| *b.borrow_mut() = None);
 }
 
-/// Allow or forbid GPU rendering at runtime (a preference). `LIGHTCRAFT_GPU=0` forbids it for the
+/// Allow or forbid GPU rendering at runtime (a preference). `BROOKITEPHOTO_GPU=0` forbids it for the
 /// whole process regardless.
 pub fn set_enabled(on: bool) {
     // (SeqCst, as `warm_up`'s thread reads it after releasing its start: a switch back on is
@@ -289,7 +289,7 @@ pub fn switched_off() -> Option<String> {
 }
 
 /// Why the environment (or an older AMD card on macOS, see [`allow_older_amd`]) switches the GPU off
-/// for the whole process (`LIGHTCRAFT_GPU=0`, `LIGHTCRAFT_GPU_BACKEND=off`), or `None`. Code with a
+/// for the whole process (`BROOKITEPHOTO_GPU=0`, `BROOKITEPHOTO_GPU_BACKEND=off`), or `None`. Code with a
 /// GPU path of its own (the SAM 3 model on Metal) follows it too.
 pub fn env_off_reason() -> Option<&'static str> {
     if !env_disabled() {
@@ -297,14 +297,14 @@ pub fn env_off_reason() -> Option<&'static str> {
     }
     #[cfg(not(target_arch = "wasm32"))]
     if backend::env_off() {
-        return Some("disabled by LIGHTCRAFT_GPU_BACKEND=off");
+        return Some("disabled by BROOKITEPHOTO_GPU_BACKEND=off");
     }
-    Some("disabled by LIGHTCRAFT_GPU=0")
+    Some("disabled by BROOKITEPHOTO_GPU=0")
 }
 
 /// What [`older_amd_block`] says when the GPU is kept off.
 #[cfg(not(target_arch = "wasm32"))]
-const OLDER_AMD_OFF: &str = "off for older AMD graphics on macOS, where GPU rendering can freeze the Mac (LIGHTCRAFT_GPU=1 turns it on)";
+const OLDER_AMD_OFF: &str = "off for older AMD graphics on macOS, where GPU rendering can freeze the Mac (BROOKITEPHOTO_GPU=1 turns it on)";
 
 /// The same in the desktop app, whose preference is off: ticking it is enough.
 #[cfg(not(target_arch = "wasm32"))]
@@ -316,22 +316,22 @@ static OLDER_AMD_ALLOWED: AtomicBool = AtomicBool::new(false);
 
 /// Let the GPU preference ([`set_enabled`]) decide on an older AMD card on macOS (`backend::is_older_amd`),
 /// where GPU rendering has frozen Macs (#5813, #5951). Without it (the CLI, MCP, tests) such a card
-/// keeps the GPU off, unless `LIGHTCRAFT_GPU=1`.
+/// keeps the GPU off, unless `BROOKITEPHOTO_GPU=1`.
 pub fn allow_older_amd(allowed: bool) {
     OLDER_AMD_ALLOWED.store(allowed, Ordering::SeqCst);
 }
 
-/// Whether an older AMD card keeps the GPU off: `card` is one, and neither `LIGHTCRAFT_GPU=1` nor
+/// Whether an older AMD card keeps the GPU off: `card` is one, and neither `BROOKITEPHOTO_GPU=1` nor
 /// the app's preference (`allowed`, with GPU rendering `enabled`) lets it.
 #[cfg(not(target_arch = "wasm32"))]
 fn older_amd_blocked(card: Option<&str>, env_on: bool, allowed: bool, enabled: bool) -> bool {
     card.is_some() && !(env_on || (allowed && enabled))
 }
 
-/// `LIGHTCRAFT_GPU=1` (1, on, true, yes): the user asks for the GPU whatever the card.
+/// `BROOKITEPHOTO_GPU=1` (1, on, true, yes): the user asks for the GPU whatever the card.
 pub fn env_forced_on() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var("LIGHTCRAFT_GPU").is_ok_and(|v| matches!(v.trim(), "1" | "on" | "true" | "yes")))
+    *ON.get_or_init(|| std::env::var("BROOKITEPHOTO_GPU").is_ok_and(|v| matches!(v.trim(), "1" | "on" | "true" | "yes")))
 }
 
 /// Why an older AMD card on macOS keeps the GPU off now, or `None`. Not cached: turning the
@@ -360,11 +360,11 @@ fn gated_off() -> bool {
     env_disabled() || older_amd_block().is_some()
 }
 
-/// `LIGHTCRAFT_GPU=0` (or `LIGHTCRAFT_GPU_BACKEND=off`): no GPU for the whole process.
+/// `BROOKITEPHOTO_GPU=0` (or `BROOKITEPHOTO_GPU_BACKEND=off`): no GPU for the whole process.
 fn env_disabled() -> bool {
     static OFF: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
     *OFF.get_or_init(|| {
-        let off = std::env::var("LIGHTCRAFT_GPU").is_ok_and(|v| matches!(v.trim(), "0" | "off" | "false" | "no"));
+        let off = std::env::var("BROOKITEPHOTO_GPU").is_ok_and(|v| matches!(v.trim(), "0" | "off" | "false" | "no"));
         #[cfg(not(target_arch = "wasm32"))]
         let off = off || backend::env_off();
         off
@@ -418,7 +418,7 @@ fn create_device() -> Option<&'static ctx::Gpu> {
     // creating the device is a long call into the driver: not once the process is ending
     let _work = exit::enter()?;
     GPU.get_or_init(|| {
-        let Some(backends) = backend::compute_backends() else { return Err("disabled by LIGHTCRAFT_GPU_BACKEND=off".into()) };
+        let Some(backends) = backend::compute_backends() else { return Err("disabled by BROOKITEPHOTO_GPU_BACKEND=off".into()) };
         let r = backend::with_init_marker(backends, || {
             std::panic::catch_unwind(|| ctx::Gpu::new(backends)).unwrap_or_else(|_| Err("device creation panicked".into()))
         });
@@ -795,14 +795,14 @@ pub fn adopt_window_device(device: wgpu::Device, queue: wgpu::Queue, info: wgpu:
     if gated_off() || !ENABLED.load(Ordering::Relaxed) {
         return Err("GPU rendering is off".into());
     }
-    let _work = exit::enter().ok_or("LightCraft is closing")?;
+    let _work = exit::enter().ok_or("BrookitePhoto is closing")?;
     let mut declined = None;
     let g = GPU.get_or_init(|| {
         let adopted = if info.device_type == wgpu::DeviceType::Cpu {
             Err(format!("software adapter ({}) skipped: the CPU pipeline is faster", info.name))
         } else if !backend::may_adopt_window_device(&info.name) {
-            // (the photos render on the card LIGHTCRAFT_GPU_ADAPTER names, on a device of its own)
-            Err(format!("LIGHTCRAFT_GPU_ADAPTER names another card than the window's ({})", info.name))
+            // (the photos render on the card BROOKITEPHOTO_GPU_ADAPTER names, on a device of its own)
+            Err(format!("BROOKITEPHOTO_GPU_ADAPTER names another card than the window's ({})", info.name))
         } else {
             // (building the kernels is a long call into the driver: the crash sentinel covers it)
             backend::with_init_marker(wgpu::Backends::from(info.backend), || {
@@ -813,7 +813,7 @@ pub fn adopt_window_device(device: wgpu::Device, queue: wgpu::Queue, info: wgpu:
         adopted.or_else(|e| {
             log::warn!("gpu: not rendering on the window's device ({e}); creating one");
             declined = Some(e);
-            let Some(backends) = backend::compute_backends() else { return Err("disabled by LIGHTCRAFT_GPU_BACKEND=off".into()) };
+            let Some(backends) = backend::compute_backends() else { return Err("disabled by BROOKITEPHOTO_GPU_BACKEND=off".into()) };
             backend::with_init_marker(backends, || {
                 std::panic::catch_unwind(|| ctx::Gpu::new(backends)).unwrap_or_else(|_| Err("device creation panicked".into()))
             })
@@ -991,7 +991,7 @@ mod tests {
         assert!(super::older_amd_blocked(card, false, false, true), "the CLI: blocked");
         assert!(super::older_amd_blocked(card, false, true, false), "the app with the preference off: blocked");
         assert!(!super::older_amd_blocked(card, false, true, true), "the app with the preference on");
-        assert!(!super::older_amd_blocked(card, true, false, false), "LIGHTCRAFT_GPU=1");
+        assert!(!super::older_amd_blocked(card, true, false, false), "BROOKITEPHOTO_GPU=1");
         assert!(!super::older_amd_blocked(None, false, false, true), "any other card");
     }
 }

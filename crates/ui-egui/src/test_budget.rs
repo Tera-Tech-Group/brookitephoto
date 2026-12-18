@@ -6,7 +6,7 @@
 //! [`BudgetGuard`] for as long as the change lasts. Tests that change the budget then run one at
 //! a time, so one can't change it under another's assertion. The budget goes back to exactly what
 //! it was before, also when the test fails: putting back the value found, not `default_budget()`,
-//! keeps a budget set from outside (`LIGHTCRAFT_MEMORY_MB`, a test harness) (issue #3065).
+//! keeps a budget set from outside (`BROOKITEPHOTO_MEMORY_MB`, a test harness) (issue #3065).
 //!
 //! Tests that only read the budget don't take the lock; keep the change short.
 //! The lock is per process, so per test binary, which is all the budget is shared by.

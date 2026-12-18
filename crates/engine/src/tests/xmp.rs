@@ -428,7 +428,7 @@ fn edit_capture_time_writes_the_sidecar_with_auto_write_on() {
 }
 
 /// Undoing Edit Capture Time on a photo that had no capture time takes the date out of the sidecar
-/// again (the capture time is LightCraft's once edited, as an edited position is), so Read
+/// again (the capture time is BrookitePhoto's once edited, as an edited position is), so Read
 /// Metadata from File doesn't bring the undone time back.
 #[test]
 fn undoing_edit_capture_time_takes_it_out_of_the_sidecar_with_auto_write_on() {
@@ -456,7 +456,7 @@ fn undoing_edit_capture_time_takes_it_out_of_the_sidecar_with_auto_write_on() {
 
 /// With automatic writing off, an Edit Capture Time saved to the sidecar and then undone still
 /// leaves the sidecar when it is saved after the library was closed and opened again: which photos'
-/// capture time is LightCraft's is kept with the library (`prefs.json` `capturedOwned`).
+/// capture time is BrookitePhoto's is kept with the library (`prefs.json` `capturedOwned`).
 #[test]
 fn an_undone_capture_time_leaves_the_sidecar_after_a_reopen() {
     let src = temp_dir("capture-time-reopen");
@@ -528,7 +528,7 @@ const KEYWORDED: &str = r#"<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
 <?xpacket end="w"?>"#;
 
 /// Saving a sidecar keeps keywords where other applications look for them: names in `dc:subject`
-/// and paths in `lr:hierarchicalSubject`, each property once. LightCraft 0.13 wrote the paths into
+/// and paths in `lr:hierarchicalSubject`, each property once. BrookitePhoto 0.13 wrote the paths into
 /// `dc:subject` (`Places|Italy|Rome`), so after any change, even a rating, a search for "Rome" in
 /// another DAM no longer found the photo. A sidecar written that way is put right on the next save,
 /// and keywords added here keep their hierarchy when the sidecar is read back.
@@ -569,7 +569,7 @@ fn saving_a_sidecar_writes_keyword_names_flat_and_paths_hierarchical() {
     s.execute("photo.readMetadataFromFile", &json!({"ids": [id.0]})).unwrap();
     assert_eq!(s.catalog.photo(id).unwrap().meta.keywords, ["Places|Italy|Rome", "sunset", "people|Ada"], "read back as written");
 
-    // a sidecar from LightCraft 0.13 (paths in dc:subject) reads as paths and is written properly
+    // a sidecar from BrookitePhoto 0.13 (paths in dc:subject) reads as paths and is written properly
     let old = KEYWORDED
         .replace("<rdf:li>Places</rdf:li><rdf:li>Italy</rdf:li><rdf:li>Rome</rdf:li>", "<rdf:li>Places|Italy|Rome</rdf:li>")
         .replace("<lr:hierarchicalSubject><rdf:Bag><rdf:li>Places|Italy|Rome</rdf:li><rdf:li>sunset</rdf:li></rdf:Bag></lr:hierarchicalSubject>", "");
@@ -818,7 +818,7 @@ fn assert_on_the_upright_face(s: &Session, id: PhotoId, when: &str) {
 }
 
 /// Issue #2674: face boxes an app drew on a photo as stored (its sideways size as `AppliedToDimensions`, no
-/// `mwg-rs:Rotation`) land on the faces of the photo as LightCraft shows it, upright: when imported, and when the
+/// `mwg-rs:Rotation`) land on the faces of the photo as BrookitePhoto shows it, upright: when imported, and when the
 /// file's metadata is read again (the packet itself doesn't say how the photo turns; the file's Exif does). The
 /// image's own size decides, not one the XMP states upright, and the Exif is found past the first MiB of the file.
 #[test]
@@ -1002,7 +1002,7 @@ fn an_empty_sidecar_beside_a_turned_photo_is_not_counted() {
 }
 
 /// Review of #2857: a photo whose Exif states no orientation, but whose XMP says `tiff:Orientation=6`, is shown as
-/// stored (LightCraft turns by the Exif alone), so boxes drawn on its stored frame are right as written: at import
+/// stored (BrookitePhoto turns by the Exif alone), so boxes drawn on its stored frame are right as written: at import
 /// and when the file's metadata is read again, which must agree.
 #[test]
 fn an_orientation_only_the_xmp_states_leaves_stored_frame_regions_as_written() {
@@ -1105,7 +1105,7 @@ fn a_raws_decoder_orientation_turns_stored_frame_regions_on_import_and_reread() 
     let _ = std::fs::remove_dir_all(&src);
 }
 
-/// A raw LightCraft can't decode: a TIFF whose first IFD holds Exif orientation 6, a 40 × 30 JPEG and `packet`.
+/// A raw BrookitePhoto can't decode: a TIFF whose first IFD holds Exif orientation 6, a 40 × 30 JPEG and `packet`.
 fn turned_preview_only_raw(packet: &str) -> Vec<u8> {
     let img = lightcraft_raster::Rgba8::from_fn(40, 30, |x, y| [(x * 6) as u8, (y * 8) as u8, 90, 255]);
     let jpeg = lightcraft_codecs::encode_jpeg(&lightcraft_codecs::EncodeImage::rgba8(&img), 90, Default::default(), &Default::default()).unwrap();
@@ -1458,12 +1458,12 @@ fn saved_warm_green_raw_gpu_follows_process_update_undo_and_redo() {
     use lightcraft_raster::{Rgb32f, Rgba8};
 
     // Ordinary CI may lack a physical device. A hardware verification run must not pass by skipping.
-    let require_gpu = match std::env::var("LIGHTCRAFT_PHYSICAL_GPU_REQUIRED").as_deref() {
+    let require_gpu = match std::env::var("BROOKITEPHOTO_PHYSICAL_GPU_REQUIRED").as_deref() {
         Ok("1") => true,
         Ok("") | Err(std::env::VarError::NotPresent) => false,
-        other => panic!("LIGHTCRAFT_PHYSICAL_GPU_REQUIRED must be unset, empty, or 1; got {other:?}"),
+        other => panic!("BROOKITEPHOTO_PHYSICAL_GPU_REQUIRED must be unset, empty, or 1; got {other:?}"),
     };
-    if std::env::var_os("LIGHTCRAFT_GPU_ALLOW_SOFTWARE").is_some() {
+    if std::env::var_os("BROOKITEPHOTO_GPU_ALLOW_SOFTWARE").is_some() {
         assert!(!require_gpu, "software adapters must not be enabled for the hardware test");
         lightcraft_testkit::skip!(Gpu, "physical adapter required; software adapters enabled");
         return;
@@ -1478,7 +1478,7 @@ fn saved_warm_green_raw_gpu_follows_process_update_undo_and_redo() {
     // The renderer rejects CPU adapters by default; its public device label does not expose
     // the device type. The strict run must select a separately verified physical adapter.
     if require_gpu {
-        let selected = std::env::var("LIGHTCRAFT_GPU_ADAPTER").expect("select the physical adapter for this run");
+        let selected = std::env::var("BROOKITEPHOTO_GPU_ADAPTER").expect("select the physical adapter for this run");
         let selected = selected.trim();
         assert!(!selected.is_empty() && adapter.to_ascii_lowercase().contains(&selected.to_ascii_lowercase()), "requested {selected}, got {adapter}");
     }
@@ -2685,7 +2685,7 @@ fn map_geotag_writes_gps_to_the_sidecar_and_removing_or_undoing_takes_it_out() {
 }
 
 /// A position cleared with automatic writing off still leaves the sidecar when it is saved after
-/// the library was closed and opened again: which photos' GPS is LightCraft's is kept with the
+/// the library was closed and opened again: which photos' GPS is BrookitePhoto's is kept with the
 /// library (`prefs.json` `gpsOwned`), not only for the session.
 #[test]
 fn a_cleared_position_leaves_the_sidecar_after_a_reopen() {
@@ -2725,7 +2725,7 @@ fn a_cleared_position_leaves_the_sidecar_after_a_reopen() {
     let _ = std::fs::remove_dir_all(&lib);
 }
 
-/// A photo whose position LightCraft never touched keeps another app's sidecar GPS when its
+/// A photo whose position BrookitePhoto never touched keeps another app's sidecar GPS when its
 /// sidecar is rewritten; and photo ids are per library, so a geotag in one library doesn't make
 /// the same id's photo in the next one claim its sidecar's GPS. Ported from PR #810.
 #[test]
@@ -3024,7 +3024,7 @@ const OTHER_APP_SIDECAR: &str = r#"<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTc
 </x:xmpmeta>
 <?xpacket end="w"?>"#;
 
-/// A foreign namespace may use a familiar prefix without becoming LightCraft-owned metadata.
+/// A foreign namespace may use a familiar prefix without becoming BrookitePhoto-owned metadata.
 #[test]
 fn saving_preserves_foreign_namespace_prefix_collisions() {
     let src = temp_dir("namespace-src");
@@ -3092,7 +3092,7 @@ fn saving_merges_into_another_apps_sidecar() {
     s.execute("develop.set", &json!({"control": "effects.clarity", "value": 0})).unwrap();
     s.execute("photo.readMetadataFromFile", &json!({})).unwrap();
     assert_eq!(s.catalog.photo(id).unwrap().develop, saved);
-    // saving again keeps one LightCraft description and the other app's data
+    // saving again keeps one BrookitePhoto description and the other app's data
     s.execute("photo.rate", &json!({"rating": 3})).unwrap();
     s.execute("photo.saveMetadataToFile", &json!({})).unwrap();
     let again = std::fs::read_to_string(src.join("shot.xmp")).unwrap();

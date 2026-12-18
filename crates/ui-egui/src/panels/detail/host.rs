@@ -239,7 +239,7 @@ pub(super) fn context_menu_with_badge(ui: &mut Ui, response: &Response, badge: O
     menu.show(ui, |ui, _| body(ui));
 }
 
-/// LightCraft's own vector icon as the glyph of a framework button (a leading or trailing icon, 16 points).
+/// BrookitePhoto's own vector icon as the glyph of a framework button (a leading or trailing icon, 16 points).
 #[derive(craft::ui::contract::MemoProps)]
 pub(crate) struct IconGlyph(pub crate::icons::Icon);
 

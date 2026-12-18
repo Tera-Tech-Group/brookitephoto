@@ -2,11 +2,11 @@
 //!
 //! A raw file without colour matrices (Sony ARW, Nikon NEF, Fujifilm RAF, Canon CRW) gets its look fitted to its own embedded camera
 //! JPEG (`camera_preview`), but one photo shows too little of some colours: a lime shirt covering a
-//! few dozen proxy pixels next to a hillside of foliage at the same hue. `lightcraft-cli calibrate`
+//! few dozen proxy pixels next to a hillside of foliage at the same hue. `brookitephoto-cli calibrate`
 //! pools the colour pairs of many photos per model and fits one matrix and hue/saturation/value
 //! table; photos of that model then only fit their tone and chroma curves.
 //!
-//! Profiles are JSON files (`<model>.json`) in [`dir`]: `LIGHTCRAFT_CAMERA_PROFILES`, else
+//! Profiles are JSON files (`<model>.json`) in [`dir`]: `BROOKITEPHOTO_CAMERA_PROFILES`, else
 //! `<config>/camera-profiles`; a local profile replaces the one built in ([`BUNDLED`], from
 //! `assets/camera-profiles/`). They are read once per process for the folder they are looked up
 //! in; a damaged or hostile file is ignored with a warning. They hold aggregate colour statistics
@@ -26,7 +26,7 @@ const VERSION: u32 = 1;
 /// Largest profile file read (a 5 × 72 × 5 table is ~60 KB of JSON).
 const MAX_FILE: u64 = 4 << 20;
 
-/// Profiles built into LightCraft (`assets/camera-profiles/`, see `assets/ATTRIBUTION.md`):
+/// Profiles built into BrookitePhoto (`assets/camera-profiles/`, see `assets/ATTRIBUTION.md`):
 /// `(model, JSON)`.
 pub const BUNDLED: &[(&str, &str)] = &[
     ("Canon EOS D60", include_str!("../../../assets/camera-profiles/Canon_EOS_D60.json")),
@@ -92,12 +92,12 @@ impl CameraProfile {
     }
 }
 
-/// LightCraft's configuration folder (settings, GPU marker, camera profiles); one helper for the app.
+/// BrookitePhoto's configuration folder (settings, GPU marker, camera profiles); one helper for the app.
 pub use crate::config::config_dir;
 
 /// Where camera profiles are read from and written to.
 pub fn dir() -> Option<PathBuf> {
-    std::env::var_os("LIGHTCRAFT_CAMERA_PROFILES").map(PathBuf::from).or_else(|| config_dir().map(|d| d.join("camera-profiles")))
+    std::env::var_os("BROOKITEPHOTO_CAMERA_PROFILES").map(PathBuf::from).or_else(|| config_dir().map(|d| d.join("camera-profiles")))
 }
 
 /// File name of `model`'s profile: letters, digits, `-` and `_` kept, anything else `_`.
@@ -167,7 +167,7 @@ fn bundled(model: &str) -> Option<CameraProfile> {
     let needle =
         ALIASES.iter().find(|(spelling, _)| normalized_model(spelling) == needle).map_or(needle, |(_, canonical)| normalized_model(canonical));
     let (_, json) = BUNDLED.iter().find(|(m, _)| normalized_model(m) == needle)?;
-    parse(json.as_bytes(), &format!("built-in profile {model}")).inspect_err(|e| eprintln!("lightcraft: ignoring camera profile {e}")).ok()
+    parse(json.as_bytes(), &format!("built-in profile {model}")).inspect_err(|e| eprintln!("brookitephoto: ignoring camera profile {e}")).ok()
 }
 
 /// Write `profile` to `dir` (created if needed) as `<model>.json`; returns the path.
@@ -215,7 +215,7 @@ pub fn get(model: &str) -> Option<Arc<CameraProfile>> {
 /// that folder.
 ///
 /// `directory` is the profile folder to search for a local profile; [`dir`] resolves it from
-/// [`LIGHTCRAFT_CAMERA_PROFILES`] or the config folder. Separating it lets tests point the lookup
+/// [`BROOKITEPHOTO_CAMERA_PROFILES`] or the config folder. Separating it lets tests point the lookup
 /// at a temporary directory without changing process environment variables.
 fn get_from(model: &str, directory: Option<&Path>) -> Option<Arc<CameraProfile>> {
     let model = model.trim();
@@ -466,7 +466,7 @@ mod tests {
 
     #[test]
     fn public_cache_key_includes_the_configured_lens_database() {
-        const CHILD: &str = "LIGHTCRAFT_TEST_CAMERA_CACHE_KEY_CHILD";
+        const CHILD: &str = "BROOKITEPHOTO_TEST_CAMERA_CACHE_KEY_CHILD";
         if std::env::var_os(CHILD).is_none() {
             let dir = std::env::temp_dir().join(format!("lc-camera-key-wiring-{}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
@@ -481,8 +481,8 @@ mod tests {
                 .args(["--exact", "camera_profiles::tests::public_cache_key_includes_the_configured_lens_database", "--nocapture"])
                 .env(CHILD, "1")
                 .env(crate::lens_profiles::ENV, &dir)
-                .env("LIGHTCRAFT_CONFIG_DIR", &dir)
-                .env("LIGHTCRAFT_CAMERA_PROFILES", &dir)
+                .env("BROOKITEPHOTO_CONFIG_DIR", &dir)
+                .env("BROOKITEPHOTO_CAMERA_PROFILES", &dir)
                 .output()
                 .unwrap();
             std::fs::remove_dir_all(&dir).unwrap();

@@ -6,7 +6,7 @@
         one neutral chart, Whites at +-25/50/100 and each parametric region at +-25/50/75/100 (default splits).
     (render every DNG through Camera Raw to a 16-bit Adobe RGB (1998) TIFF with the same file name)
     python3 tools/lr_tone_charts.py fit RENDER_DIR OUT_RS [CHART_DIR]
-        Reads the renders (and the charts' `curve__manifest.json` from CHART_DIR, by default RENDER_DIR), fits LightCraft's model of each setting to them and writes the model's constants
+        Reads the renders (and the charts' `curve__manifest.json` from CHART_DIR, by default RENDER_DIR), fits BrookitePhoto's model of each setting to them and writes the model's constants
         (`lightcraft_pipeline::curve_stage_model`). The measurements themselves are not written out.
     python3 tools/lr_tone_charts.py base RENDER_DIR OUT_RS [CHART_DIR]
         Reads the neutral render (and the manifest, as `fit` does), fits the default base curve's knots to its grey steps and writes them
@@ -187,7 +187,7 @@ def delta_table(neutral, edited):
 
 # ---- fit ----------------------------------------------------------------------------------------------------
 #
-# LightCraft's own model of each setting, fitted to the measured grey steps. Nothing measured is written out: only
+# BrookitePhoto's own model of each setting, fitted to the measured grey steps. Nothing measured is written out: only
 # the model's constants. Per slider direction (negative, positive) the response (output minus input) is the sum of
 # two bumps, each with a gain over the amount and a shape whose position and width change with the amount:
 #
@@ -259,7 +259,7 @@ def fit(render_dir, out_rs, chart_dir=None):
     num = lambda v: f"{v:.6e}"
     resp = lambda name, sign: "[" + ", ".join("[" + ", ".join(num(v) for v in b) + "]" for b in np.reshape(fitted[name, sign], (2, 7))) + "]"
     pair = lambda name: f"[{resp(name, -1)}, {resp(name, 1)}]"
-    s = ["// Written by `tools/lr_tone_charts.py fit`: LightCraft's model of Whites and the parametric regions, fitted to the",
+    s = ["// Written by `tools/lr_tone_charts.py fit`: BrookitePhoto's model of Whites and the parametric regions, fitted to the",
          "// tool's grey-step charts (provenance in docs/curve-stage.md). Constants of the model only.",
          "",
          "/// One bump of a response: `[a1, a2, a3, p0, p1, q0, q1]`, gain `a1 t + a2 t² + a3 t³` (t = |amount| / 100), shape",
@@ -334,7 +334,7 @@ def base(render_dir, out_rs, chart_dir=None):
     e = (srgb_encode(monotone(kx, ky)(stops)) - srgb_encode(lin)) * 255
     print(f"base curve: rms {np.sqrt((e ** 2).mean()):.2f}  max {np.abs(e).max():.2f} (8-bit levels)")
     row = lambda vs: "[" + ", ".join(f"{v:.6e}" for v in vs) + "]"
-    s = ["// Written by `tools/lr_tone_charts.py base`: LightCraft's default base curve, fitted to the tool's neutral",
+    s = ["// Written by `tools/lr_tone_charts.py base`: BrookitePhoto's default base curve, fitted to the tool's neutral",
          "// grey-step chart (provenance in docs/default-tone.md). Knots of the curve only.",
          "",
          "/// The knots' range in stops of the chart's linear value: from the darkest grey step to white.",

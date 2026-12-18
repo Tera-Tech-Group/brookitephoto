@@ -7,29 +7,29 @@ USAGE: lightcraft [OPTIONS] [FILES/FOLDERS…]   (files and folders are imported
                                                folder opens that library)
 
 OPTIONS:
-  --library DIR    open (or create) this library (env LIGHTCRAFT_LIBRARY; default: the last library opened, or
+  --library DIR    open (or create) this library (env BROOKITEPHOTO_LIBRARY; default: the last library opened, or
                    a list of the recent ones with Settings > General > At launch: Ask me or Alt/Option held,
-                   else ~/Pictures/LightCraft Library)
+                   else ~/Pictures/BrookitePhoto Library)
   --no-demo        don't seed a new library with the procedural demo photos
   --memory         throwaway in-memory session (alias --demo); nothing is saved
-  --control PORT   serve the JSON-lines control channel on 127.0.0.1:PORT (env LIGHTCRAFT_CONTROL_PORT;
+  --control PORT   serve the JSON-lines control channel on 127.0.0.1:PORT (env BROOKITEPHOTO_CONTROL_PORT;
                    see docs/control-protocol.md)
   --no-update-check
                    skip the Stable release check at startup for this run; manual checks still work
   --version, --help
 
 ENVIRONMENT:
-  LIGHTCRAFT_CONFIG_DIR=DIR   use this settings folder instead of the platform default (empty = no settings folder).
-                   Without it, a portable.txt file next to the program puts the folder beside it (LightCraftData)
-  LIGHTCRAFT_GPU_BACKEND=dx12|vulkan|metal|auto|off   graphics backend (default: DX12 on Windows, Metal on macOS,
-                   Vulkan on Linux; off = render on the CPU); else WGPU_BACKEND. LIGHTCRAFT_GPU=0: CPU rendering;
-                   LIGHTCRAFT_GPU=1: GPU rendering even on older AMD cards on macOS, which start on the CPU.
-  LIGHTCRAFT_SAM3_DIR=DIR   the SAM 3 model for Object / Describe masks (default: <settings folder>/models/sam3;
-                   optional: LightCraft offers to download it when first needed)
-  LIGHTCRAFT_SAM3_MIRRORS=URL,…   where to download the SAM 3 model from (base URLs, tried in order)
-  LIGHTCRAFT_LOG=info|debug   more log detail from LightCraft itself (default: info from LightCraft, warnings
+  BROOKITEPHOTO_CONFIG_DIR=DIR   use this settings folder instead of the platform default (empty = no settings folder).
+                   Without it, a portable.txt file next to the program puts the folder beside it (BrookitePhotoData)
+  BROOKITEPHOTO_GPU_BACKEND=dx12|vulkan|metal|auto|off   graphics backend (default: DX12 on Windows, Metal on macOS,
+                   Vulkan on Linux; off = render on the CPU); else WGPU_BACKEND. BROOKITEPHOTO_GPU=0: CPU rendering;
+                   BROOKITEPHOTO_GPU=1: GPU rendering even on older AMD cards on macOS, which start on the CPU.
+  BROOKITEPHOTO_SAM3_DIR=DIR   the SAM 3 model for Object / Describe masks (default: <settings folder>/models/sam3;
+                   optional: BrookitePhoto offers to download it when first needed)
+  BROOKITEPHOTO_SAM3_MIRRORS=URL,…   where to download the SAM 3 model from (base URLs, tried in order)
+  BROOKITEPHOTO_LOG=info|debug   more log detail from BrookitePhoto itself (default: info from BrookitePhoto, warnings
                    from other crates); else RUST_LOG=<env_logger directives>. Records go to stderr and to
-                   <settings folder>/logs/lightcraft.log (previous runs: lightcraft.1.log, lightcraft.2.log)
+                   <settings folder>/logs/brookitephoto.log (previous runs: lightcraft.1.log, lightcraft.2.log)
 ";
 
 /// The launch arguments' files and folders to import (absolute), and a notice for each one that
@@ -40,7 +40,7 @@ pub(crate) fn launch_imports(args: &[String]) -> LaunchArgs {
     launch_imports_in(args, cwd.as_deref(), home.as_deref())
 }
 
-/// The library a launch argument names, after `--library` (`flag`) and `LIGHTCRAFT_LIBRARY` (`env`):
+/// The library a launch argument names, after `--library` (`flag`) and `BROOKITEPHOTO_LIBRARY` (`env`):
 /// the library to pass on as the flag, and whether the argument chose it (it is then remembered).
 pub(crate) fn launch_library_choice(
     flag: Option<std::path::PathBuf>,
@@ -77,7 +77,7 @@ pub(crate) fn launch_imports_in(args: &[String], cwd: Option<&std::path::Path>, 
                 log::warn!("one library at a time: not opening {dir} given at launch");
                 notices.push(Notice::new(
                     heading::LIBRARY_NOT_OPENED,
-                    format!("{dir} was not opened: LightCraft opens one library at a time. Open it with File → Open Library…"),
+                    format!("{dir} was not opened: BrookitePhoto opens one library at a time. Open it with File → Open Library…"),
                 ));
             }
             Some(LaunchPath::Import(p)) => files.push(p),
@@ -95,9 +95,9 @@ pub(crate) fn launch_imports_in(args: &[String], cwd: Option<&std::path::Path>, 
 }
 
 /// Where the log files live: `logs` in the settings folder, next to `ui.json` (see `logging`).
-/// None with `LIGHTCRAFT_NO_PREFS` (tests, scripts), so those runs don't rotate away the user's logs.
+/// None with `BROOKITEPHOTO_NO_PREFS` (tests, scripts), so those runs don't rotate away the user's logs.
 pub(crate) fn log_dir() -> Option<std::path::PathBuf> {
-    if std::env::var_os("LIGHTCRAFT_NO_PREFS").is_some() {
+    if std::env::var_os("BROOKITEPHOTO_NO_PREFS").is_some() {
         return None;
     }
     config_dir().map(|d| d.join("logs"))
@@ -114,14 +114,14 @@ pub(crate) fn control_port_from(what: &str, value: Option<String>) -> Option<u16
     port
 }
 
-/// The emergency crash log: `lightcraft-panics.log` in the settings folder, next to `ui.json` (an
-/// isolated profile's with `LIGHTCRAFT_CONFIG_DIR`). Never the system temp folder: on Linux and
+/// The emergency crash log: `brookitephoto-panics.log` in the settings folder, next to `ui.json` (an
+/// isolated profile's with `BROOKITEPHOTO_CONFIG_DIR`). Never the system temp folder: on Linux and
 /// FreeBSD every user shares it, so another could create the file first or put a link there (issue
 /// #2572). None (panics then go to standard error, and to the log file when there is one) for a
-/// `--memory` session, which writes nothing (issue #164), with `LIGHTCRAFT_NO_PREFS` or with no
+/// `--memory` session, which writes nothing (issue #164), with `BROOKITEPHOTO_NO_PREFS` or with no
 /// settings folder.
 fn panic_log_path(in_memory: bool) -> Option<std::path::PathBuf> {
-    panic_log_path_with(in_memory, std::env::var_os("LIGHTCRAFT_NO_PREFS").is_some(), config_dir)
+    panic_log_path_with(in_memory, std::env::var_os("BROOKITEPHOTO_NO_PREFS").is_some(), config_dir)
 }
 
 /// `config` (the settings folder) is looked up only when the crash log is kept.
@@ -129,7 +129,7 @@ fn panic_log_path_with(in_memory: bool, no_prefs: bool, config: impl FnOnce() ->
     if in_memory || no_prefs {
         return None;
     }
-    config().map(|d| d.join("lightcraft-panics.log"))
+    config().map(|d| d.join("brookitephoto-panics.log"))
 }
 
 /// Prepare only the selected settings directory before installing the emergency hook. A new profile
@@ -157,23 +157,23 @@ pub(crate) fn install_panic_hooks(logger: Option<&'static super::logging::AppLog
     }
 }
 
-/// What to tell the user when LightCraft stopped while running (`error`), and why when the GPU
+/// What to tell the user when BrookitePhoto stopped while running (`error`), and why when the GPU
 /// was lost (`lost`): GPU rendering is off from the next start.
 pub(crate) fn stopped_text(error: &str, lost: Option<&str>) -> String {
     match lost {
         Some(reason) => format!(
-            "{error}. The graphics driver reset the GPU ({reason}). LightCraft renders on the CPU from its next start; \
+            "{error}. The graphics driver reset the GPU ({reason}). BrookitePhoto renders on the CPU from its next start; \
              Settings → Performance → Use the GPU for rendering turns the GPU back on"
         ),
         None => error.to_string(),
     }
 }
 
-/// LightCraft stopped while its window was up: say so in the log and in a native message box
+/// BrookitePhoto stopped while its window was up: say so in the log and in a native message box
 /// naming the log file (as [`startup_failed`] does for a start that failed).
 pub(crate) fn stopped_while_running(text: &str, log_file: Option<&std::path::Path>) {
-    log::error!("LightCraft stopped: {text}");
-    if std::env::var_os("LIGHTCRAFT_NO_PREFS").is_some() {
+    log::error!("BrookitePhoto stopped: {text}");
+    if std::env::var_os("BROOKITEPHOTO_NO_PREFS").is_some() {
         return; // tests and scripts: no dialog to click away
     }
     let (title, text) = lightcraft_ui_egui::i18n::stopped_message(text, log_file.map(|p| p.display().to_string()).as_deref());
@@ -189,8 +189,8 @@ pub(crate) fn stopped_while_running(text: &str, log_file: Option<&std::path::Pat
 /// message box naming the log file, instead of exiting without a trace — the release builds have
 /// no console on Windows, and an app started from Finder shows no standard error (issue #260).
 pub(crate) fn startup_failed(error: &str, log_file: Option<&std::path::Path>) {
-    log::error!("LightCraft could not open its window: {error}");
-    if std::env::var_os("LIGHTCRAFT_NO_PREFS").is_some() {
+    log::error!("BrookitePhoto could not open its window: {error}");
+    if std::env::var_os("BROOKITEPHOTO_NO_PREFS").is_some() {
         return; // tests and scripts: no dialog to click away
     }
     let (title, text) = lightcraft_ui_egui::i18n::startup_failed_message(error, log_file.map(|p| p.display().to_string()).as_deref());
@@ -207,13 +207,13 @@ mod config_path_tests {
     use super::*;
 
     /// #2572: the crash log is in the settings folder (an isolated profile's too: `config_dir` honours
-    /// `LIGHTCRAFT_CONFIG_DIR`); without one (an empty override, no home folder), with
-    /// `LIGHTCRAFT_NO_PREFS` or in a `--memory` session there is none, and the last two never look the
+    /// `BROOKITEPHOTO_CONFIG_DIR`); without one (an empty override, no home folder), with
+    /// `BROOKITEPHOTO_NO_PREFS` or in a `--memory` session there is none, and the last two never look the
     /// folder up.
     #[test]
     fn panic_log_lives_in_the_settings_folder() {
         let settings = || Some(std::path::PathBuf::from("settings"));
-        assert_eq!(panic_log_path_with(false, false, settings), Some(std::path::Path::new("settings").join("lightcraft-panics.log")));
+        assert_eq!(panic_log_path_with(false, false, settings), Some(std::path::Path::new("settings").join("brookitephoto-panics.log")));
         assert_eq!(panic_log_path_with(false, false, || None), None);
         let unasked = || -> Option<std::path::PathBuf> { panic!("the settings folder was looked up") };
         assert_eq!(panic_log_path_with(false, true, unasked), None);
@@ -225,8 +225,8 @@ mod config_path_tests {
     /// and active profile; both possible settings paths and the temp directory are synthetic.
     #[test]
     fn a_panic_is_kept_in_the_settings_folder_not_the_temp_folder() {
-        if let Ok(mode) = std::env::var("LIGHTCRAFT_TEST_PANIC_LOG") {
-            let root = std::path::PathBuf::from(std::env::var_os("LIGHTCRAFT_TEST_PANIC_ROOT").unwrap());
+        if let Ok(mode) = std::env::var("BROOKITEPHOTO_TEST_PANIC_LOG") {
+            let root = std::path::PathBuf::from(std::env::var_os("BROOKITEPHOTO_TEST_PANIC_ROOT").unwrap());
             let settings = if mode == "nightly" {
                 let profile = root.join("nightly");
                 let settings = profile.join("Settings");
@@ -271,12 +271,12 @@ mod config_path_tests {
                 assert!(!settings.exists(), "{mode}: settings directory was created by startup");
             }
             assert!(std::thread::spawn(|| panic!("lc-2572 probe")).join().is_err());
-            let kept = std::fs::read_to_string(settings.join("lightcraft-panics.log")).unwrap_or_default();
+            let kept = std::fs::read_to_string(settings.join("brookitephoto-panics.log")).unwrap_or_default();
             assert_eq!(kept.contains("lc-2572 probe"), persists, "{mode}: {kept:?}");
             if !persists {
                 assert!(!settings.exists(), "{mode}: the hook created a settings directory");
             }
-            assert!(!root.join("temp/lightcraft-panics.log").exists(), "{mode}: crash log fell back to temp");
+            assert!(!root.join("temp/brookitephoto-panics.log").exists(), "{mode}: crash log fell back to temp");
             if mode == "nightly" {
                 assert!(!root.join("settings").exists(), "Nightly did not initialize the other profile");
             }
@@ -292,15 +292,15 @@ mod config_path_tests {
             let mut child = std::process::Command::new(std::env::current_exe().unwrap());
             child
                 .args(["--exact", "launch::config_path_tests::a_panic_is_kept_in_the_settings_folder_not_the_temp_folder", "--nocapture"])
-                .env("LIGHTCRAFT_TEST_PANIC_LOG", mode)
-                .env("LIGHTCRAFT_TEST_PANIC_ROOT", &root)
-                .env("LIGHTCRAFT_CONFIG_DIR", root.join("settings"))
-                .env_remove("LIGHTCRAFT_NO_PREFS")
+                .env("BROOKITEPHOTO_TEST_PANIC_LOG", mode)
+                .env("BROOKITEPHOTO_TEST_PANIC_ROOT", &root)
+                .env("BROOKITEPHOTO_CONFIG_DIR", root.join("settings"))
+                .env_remove("BROOKITEPHOTO_NO_PREFS")
                 .env("TMPDIR", &temp)
                 .env("TMP", &temp)
                 .env("TEMP", &temp);
             if mode == "no-prefs" {
-                child.env("LIGHTCRAFT_NO_PREFS", "1");
+                child.env("BROOKITEPHOTO_NO_PREFS", "1");
             }
             let out = child.output().unwrap();
             assert!(out.status.success(), "{mode}: {}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));

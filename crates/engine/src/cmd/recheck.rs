@@ -9,7 +9,7 @@
 //!
 //! The work is split so the app can probe on a worker thread: [`stale`] lists what to probe (no
 //! file-system calls), [`probe`] reads the files without the session, and [`apply`] applies the
-//! results as LightCraft's own bookkeeping (journaled, not an undo step). Agents and tests use
+//! results as BrookitePhoto's own bookkeeping (journaled, not an undo step). Agents and tests use
 //! `library.recheckPreviewOnly`, which does all three at once.
 
 use lightcraft_catalog::{Op, PhotoId};

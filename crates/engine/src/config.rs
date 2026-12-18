@@ -1,14 +1,14 @@
-//! Where LightCraft keeps per-user data on this machine: the config folder (app settings, camera
+//! Where BrookitePhoto keeps per-user data on this machine: the config folder (app settings, camera
 //! profiles, face and denoise models) and the cache folder (map tiles, [`cache_dir`]).
 //!
 //! [`config_dir`] picks it, in order:
-//! 1. `$LIGHTCRAFT_CONFIG_DIR`, when set (tests, agents, custom setups).
+//! 1. `$BROOKITEPHOTO_CONFIG_DIR`, when set (tests, agents, custom setups).
 //! 2. **Portable mode** (issue #1200, as in PhotoCraft): a marker file ([`PORTABLE_MARKERS`]) beside the
-//!    executable puts everything in `<exe dir>/LightCraftData`, so a copy on a USB stick leaves nothing in
+//!    executable puts everything in `<exe dir>/BrookitePhotoData`, so a copy on a USB stick leaves nothing in
 //!    `%APPDATA%`. If that folder can't be written (read-only medium, Program Files), a warning is logged
 //!    and the platform folder is used.
-//! 3. The platform convention: macOS `~/Library/Application Support/LightCraft`, Windows
-//!    `%APPDATA%\LightCraft`, Linux `$XDG_CONFIG_HOME/lightcraft` or `~/.config/lightcraft`. An empty or
+//! 3. The platform convention: macOS `~/Library/Application Support/BrookitePhoto`, Windows
+//!    `%APPDATA%\BrookitePhoto`, Linux `$XDG_CONFIG_HOME/brookitephoto` or `~/.config/brookitephoto`. An empty or
 //!    relative `HOME`, `APPDATA` or `XDG_CONFIG_HOME` is ignored, so the folder is never under the launch
 //!    directory; with no usable one there is no settings folder.
 //!
@@ -24,9 +24,9 @@ use std::sync::OnceLock;
 use crate::Session;
 
 /// Files beside the executable that switch on portable mode (either one; contents are ignored).
-pub const PORTABLE_MARKERS: [&str; 2] = ["portable.txt", "LightCraft.portable"];
+pub const PORTABLE_MARKERS: [&str; 2] = ["portable.txt", "BrookitePhoto.portable"];
 /// The data folder created beside the executable in portable mode.
-pub const PORTABLE_DATA_DIR: &str = "LightCraftData";
+pub const PORTABLE_DATA_DIR: &str = "BrookitePhotoData";
 
 #[derive(Clone, Copy)]
 enum Platform {
@@ -35,7 +35,7 @@ enum Platform {
     Other,
 }
 
-/// LightCraft's settings folder. A nonempty `$LIGHTCRAFT_CONFIG_DIR` overrides portable mode and the
+/// BrookitePhoto's settings folder. A nonempty `$BROOKITEPHOTO_CONFIG_DIR` overrides portable mode and the
 /// platform default. The override is the complete directory; no application-name suffix is appended. An
 /// explicitly empty value disables the settings directory instead of falling back to a personal profile.
 pub fn config_dir() -> Option<PathBuf> {
@@ -83,9 +83,9 @@ fn config_dir_from(
 /// `portable` is asked only without an override, so an isolated run never probes beside the executable.
 /// An empty or relative `HOME`, `APPDATA` or `XDG_CONFIG_HOME` is ignored (an unusable `XDG_CONFIG_HOME`
 /// gives way to `HOME`): it would put the settings folder, and the logs and crash log in it, under
-/// whatever directory LightCraft was started in (issue #2572).
+/// whatever directory BrookitePhoto was started in (issue #2572).
 fn config_dir_with(platform: Platform, env: impl Fn(&str) -> Option<OsString>, portable: impl FnOnce() -> Option<PathBuf>) -> Option<PathBuf> {
-    if let Some(dir) = env("LIGHTCRAFT_CONFIG_DIR") {
+    if let Some(dir) = env("BROOKITEPHOTO_CONFIG_DIR") {
         return (!dir.is_empty()).then(|| PathBuf::from(dir));
     }
     if let Some(dir) = portable() {
@@ -95,9 +95,9 @@ fn config_dir_with(platform: Platform, env: impl Fn(&str) -> Option<OsString>, p
     // and on Windows `\foo` or `C:foo` would follow the current drive or its folder (#2572).
     let folder = |name: &str| env(name).filter(|dir| fully_qualified(platform, dir)).map(PathBuf::from);
     match platform {
-        Platform::Mac => folder("HOME").map(|h| h.join("Library/Application Support/LightCraft")),
-        Platform::Windows => folder("APPDATA").map(|a| a.join("LightCraft")),
-        Platform::Other => folder("XDG_CONFIG_HOME").or_else(|| folder("HOME").map(|h| h.join(".config"))).map(|c| c.join("lightcraft")),
+        Platform::Mac => folder("HOME").map(|h| h.join("Library/Application Support/BrookitePhoto")),
+        Platform::Windows => folder("APPDATA").map(|a| a.join("BrookitePhoto")),
+        Platform::Other => folder("XDG_CONFIG_HOME").or_else(|| folder("HOME").map(|h| h.join(".config"))).map(|c| c.join("brookitephoto")),
     }
 }
 
@@ -118,10 +118,10 @@ fn fully_qualified(platform: Platform, dir: &OsStr) -> bool {
     }
 }
 
-/// LightCraft's per-user cache folder, for data that can be fetched or rebuilt again (map tiles):
-/// `~/Library/Caches/LightCraft` on macOS, `%LOCALAPPDATA%\LightCraft\Cache` on Windows,
-/// `$XDG_CACHE_HOME/lightcraft` (else `~/.cache/lightcraft`) elsewhere. In portable mode it is
-/// `<exe dir>/LightCraftData/Cache`, so tiles stay on the portable medium too.
+/// BrookitePhoto's per-user cache folder, for data that can be fetched or rebuilt again (map tiles):
+/// `~/Library/Caches/BrookitePhoto` on macOS, `%LOCALAPPDATA%\BrookitePhoto\Cache` on Windows,
+/// `$XDG_CACHE_HOME/brookitephoto` (else `~/.cache/brookitephoto`) elsewhere. In portable mode it is
+/// `<exe dir>/BrookitePhotoData/Cache`, so tiles stay on the portable medium too.
 pub fn cache_dir() -> Option<PathBuf> {
     let platform = if cfg!(target_os = "macos") {
         Platform::Mac
@@ -139,18 +139,18 @@ fn cache_dir_with(platform: Platform, env: impl Fn(&str) -> Option<OsString>, po
     }
     let set = |name: &str| env(name).filter(|v| !v.is_empty());
     match platform {
-        Platform::Mac => set("HOME").map(|h| PathBuf::from(h).join("Library/Caches/LightCraft")),
-        Platform::Windows => set("LOCALAPPDATA").map(|a| PathBuf::from(a).join("LightCraft").join("Cache")),
+        Platform::Mac => set("HOME").map(|h| PathBuf::from(h).join("Library/Caches/BrookitePhoto")),
+        Platform::Windows => set("LOCALAPPDATA").map(|a| PathBuf::from(a).join("BrookitePhoto").join("Cache")),
         Platform::Other => {
-            set("XDG_CACHE_HOME").map(PathBuf::from).or_else(|| set("HOME").map(|h| PathBuf::from(h).join(".cache"))).map(|c| c.join("lightcraft"))
+            set("XDG_CACHE_HOME").map(PathBuf::from).or_else(|| set("HOME").map(|h| PathBuf::from(h).join(".cache"))).map(|c| c.join("brookitephoto"))
         }
     }
 }
 
-/// Where map tiles are cached: a nonempty `$LIGHTCRAFT_MAP_CACHE` if set, else `<cache>/maptiles`
+/// Where map tiles are cached: a nonempty `$BROOKITEPHOTO_MAP_CACHE` if set, else `<cache>/maptiles`
 /// (one folder per tile source inside; see docs/map.md).
 pub fn default_map_cache_dir() -> Option<PathBuf> {
-    std::env::var_os("LIGHTCRAFT_MAP_CACHE").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| cache_dir().map(|d| d.join("maptiles")))
+    std::env::var_os("BROOKITEPHOTO_MAP_CACHE").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| cache_dir().map(|d| d.join("maptiles")))
 }
 
 /// This process's portable data folder, if a marker sits beside its executable and the folder can be
@@ -170,7 +170,7 @@ fn portable_dir() -> Option<PathBuf> {
     .clone()
 }
 
-/// `<exe_dir>/LightCraftData` when `exe_dir` holds a portable marker; `Err` says why a marked folder
+/// `<exe_dir>/BrookitePhotoData` when `exe_dir` holds a portable marker; `Err` says why a marked folder
 /// can't be used (the caller falls back to the platform folder).
 fn portable_dir_in(exe_dir: &Path) -> Result<Option<PathBuf>, String> {
     let Some(marker) = PORTABLE_MARKERS.iter().map(|m| exe_dir.join(m)).find(|p| p.is_file()) else {
@@ -198,22 +198,22 @@ pub fn ensure_writable(dir: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-/// Where face models are kept: `$LIGHTCRAFT_FACE_MODELS` if set, else `<config>/models`.
+/// Where face models are kept: `$BROOKITEPHOTO_FACE_MODELS` if set, else `<config>/models`.
 pub fn default_face_models_dir() -> Option<PathBuf> {
-    std::env::var_os("LIGHTCRAFT_FACE_MODELS").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| config_dir().map(|d| d.join("models")))
+    std::env::var_os("BROOKITEPHOTO_FACE_MODELS").filter(|v| !v.is_empty()).map(PathBuf::from).or_else(|| config_dir().map(|d| d.join("models")))
 }
 
-/// Where opt-in denoise models are kept: `$LIGHTCRAFT_DENOISE_MODELS` if set, else `<config>/denoise-models`.
+/// Where opt-in denoise models are kept: `$BROOKITEPHOTO_DENOISE_MODELS` if set, else `<config>/denoise-models`.
 pub fn default_denoise_models_dir() -> Option<PathBuf> {
-    std::env::var_os("LIGHTCRAFT_DENOISE_MODELS")
+    std::env::var_os("BROOKITEPHOTO_DENOISE_MODELS")
         .filter(|v| !v.is_empty())
         .map(PathBuf::from)
         .or_else(|| config_dir().map(|d| d.join("denoise-models")))
 }
 
-/// Where the SAM 3 model is kept: `$LIGHTCRAFT_SAM3_DIR` if set, else `<config>/models/sam3`.
+/// Where the SAM 3 model is kept: `$BROOKITEPHOTO_SAM3_DIR` if set, else `<config>/models/sam3`.
 pub fn default_sam3_dir() -> Option<PathBuf> {
-    sam3_dir(std::env::var_os("LIGHTCRAFT_SAM3_DIR"), config_dir())
+    sam3_dir(std::env::var_os("BROOKITEPHOTO_SAM3_DIR"), config_dir())
 }
 
 /// [`default_sam3_dir`] for a given override and config folder: a non-empty override wins.
@@ -240,7 +240,7 @@ impl Session {
     }
 
     /// Read lens profiles from the app's own copy of the lens database ([`crate::lensfun_download::default_dir`],
-    /// unless `LIGHTCRAFT_LENSFUN_DIR` names another) when it is there. Every host with a file system selects it
+    /// unless `BROOKITEPHOTO_LENSFUN_DIR` names another) when it is there. Every host with a file system selects it
     /// (desktop, CLI, headless MCP), so the same raw gets the same profile everywhere; it never fetches anything
     /// ([`Self::with_lens_auto_download`] is that permission).
     pub fn with_default_lens_database(self) -> Self {
@@ -344,16 +344,16 @@ mod config_tests {
             "XDG_CACHE_HOME" => Some(OsString::from("")),
             _ => None,
         };
-        assert_eq!(cache_dir_with(Platform::Mac, env, || None), Some(PathBuf::from("/home/u/Library/Caches/LightCraft")));
-        assert_eq!(cache_dir_with(Platform::Windows, env, || None), Some(PathBuf::from("/local").join("LightCraft").join("Cache")));
+        assert_eq!(cache_dir_with(Platform::Mac, env, || None), Some(PathBuf::from("/home/u/Library/Caches/BrookitePhoto")));
+        assert_eq!(cache_dir_with(Platform::Windows, env, || None), Some(PathBuf::from("/local").join("BrookitePhoto").join("Cache")));
         assert_eq!(
             cache_dir_with(Platform::Other, env, || None),
-            Some(PathBuf::from("/home/u/.cache").join("lightcraft")),
+            Some(PathBuf::from("/home/u/.cache").join("brookitephoto")),
             "an empty XDG_CACHE_HOME is unset"
         );
         assert_eq!(
-            cache_dir_with(Platform::Other, env, || Some(PathBuf::from("/usb/LightCraftData"))),
-            Some(PathBuf::from("/usb/LightCraftData/Cache"))
+            cache_dir_with(Platform::Other, env, || Some(PathBuf::from("/usb/BrookitePhotoData"))),
+            Some(PathBuf::from("/usb/BrookitePhotoData/Cache"))
         );
         assert_eq!(cache_dir_with(Platform::Windows, |_| None, || None), None);
     }
@@ -364,7 +364,7 @@ mod config_tests {
             let actual = config_dir_with(
                 platform,
                 |name| {
-                    assert_eq!(name, "LIGHTCRAFT_CONFIG_DIR");
+                    assert_eq!(name, "BROOKITEPHOTO_CONFIG_DIR");
                     Some(OsString::from("isolated/settings"))
                 },
                 no_portable_probe,
@@ -380,7 +380,7 @@ mod config_tests {
                 config_dir_with(
                     platform,
                     |name| {
-                        assert_eq!(name, "LIGHTCRAFT_CONFIG_DIR");
+                        assert_eq!(name, "BROOKITEPHOTO_CONFIG_DIR");
                         Some(OsString::new())
                     },
                     no_portable_probe
@@ -402,17 +402,17 @@ mod config_tests {
         }
         assert_eq!(
             config_dir_from(None, Platform::Windows, |name| (name == "APPDATA").then(|| OsString::from(r"C:\Roaming")), || None),
-            Some(PathBuf::from(r"C:\Roaming").join("LightCraft"))
+            Some(PathBuf::from(r"C:\Roaming").join("BrookitePhoto"))
         );
     }
 
     #[test]
     fn config_unset_override_keeps_platform_defaults() {
         let vars = [("HOME", "/user"), ("APPDATA", r"C:\Users\me\AppData\Roaming"), ("XDG_CONFIG_HOME", "/xdg")];
-        assert_eq!(resolve(Platform::Mac, &vars), Some(PathBuf::from("/user/Library/Application Support/LightCraft")));
-        assert_eq!(resolve(Platform::Windows, &vars), Some(PathBuf::from(r"C:\Users\me\AppData\Roaming").join("LightCraft")));
-        assert_eq!(resolve(Platform::Other, &vars), Some(PathBuf::from("/xdg/lightcraft")));
-        assert_eq!(resolve(Platform::Other, &[("HOME", "/user")]), Some(PathBuf::from("/user/.config/lightcraft")));
+        assert_eq!(resolve(Platform::Mac, &vars), Some(PathBuf::from("/user/Library/Application Support/BrookitePhoto")));
+        assert_eq!(resolve(Platform::Windows, &vars), Some(PathBuf::from(r"C:\Users\me\AppData\Roaming").join("BrookitePhoto")));
+        assert_eq!(resolve(Platform::Other, &vars), Some(PathBuf::from("/xdg/brookitephoto")));
+        assert_eq!(resolve(Platform::Other, &[("HOME", "/user")]), Some(PathBuf::from("/user/.config/brookitephoto")));
         for platform in [Platform::Mac, Platform::Windows, Platform::Other] {
             assert_eq!(resolve(platform, &[]), None);
         }
@@ -432,12 +432,12 @@ mod config_tests {
             assert_eq!(resolve(Platform::Other, &[("XDG_CONFIG_HOME", bad), ("HOME", bad)]), None, "both {bad:?}");
             assert_eq!(
                 resolve(Platform::Other, &[("XDG_CONFIG_HOME", bad), ("HOME", "/user")]),
-                Some(PathBuf::from("/user/.config/lightcraft")),
+                Some(PathBuf::from("/user/.config/brookitephoto")),
                 "XDG_CONFIG_HOME={bad:?} falls back to HOME"
             );
             assert_eq!(
                 resolve(Platform::Other, &[("XDG_CONFIG_HOME", "/xdg"), ("HOME", bad)]),
-                Some(PathBuf::from("/xdg/lightcraft")),
+                Some(PathBuf::from("/xdg/brookitephoto")),
                 "a usable XDG_CONFIG_HOME doesn't need HOME"
             );
         }
@@ -448,18 +448,34 @@ mod config_tests {
     #[test]
     fn windows_appdata_must_be_fully_qualified() {
         for good in [r"C:\Users\me\AppData\Roaming", "D:/Data", r"\\server\share\Roaming", r"\\?\C:\Users\me\AppData\Roaming"] {
-            assert_eq!(resolve(Platform::Windows, &[("APPDATA", good)]), Some(PathBuf::from(good).join("LightCraft")), "APPDATA={good:?}");
+            assert_eq!(resolve(Platform::Windows, &[("APPDATA", good)]), Some(PathBuf::from(good).join("BrookitePhoto")), "APPDATA={good:?}");
         }
         for bad in [r"\foo", "/roaming", "C:foo", "C:", "c", r"\\"] {
             assert_eq!(resolve(Platform::Windows, &[("APPDATA", bad)]), None, "APPDATA={bad:?}");
         }
     }
 
-    /// The explicit profile keeps its own policy: a relative `LIGHTCRAFT_CONFIG_DIR` is the user's choice.
+    /// BrookitePhoto is a different product from LightCraft. A LightCraft settings variable or
+    /// folder is never read, written, or used as a fallback.
+    #[test]
+    fn lightcraft_config_dir_and_folders_are_ignored() {
+        let win = resolve(Platform::Windows, &[("LIGHTCRAFT_CONFIG_DIR", r"C:\LightCraftSentinel"), ("APPDATA", r"C:\Users\me\AppData\Roaming")]);
+        assert_eq!(win, Some(PathBuf::from(r"C:\Users\me\AppData\Roaming").join("BrookitePhoto")));
+        let mac = resolve(Platform::Mac, &[("LIGHTCRAFT_CONFIG_DIR", "/tmp/lightcraft-sentinel"), ("HOME", "/Users/brookite")]);
+        assert_eq!(mac, Some(PathBuf::from("/Users/brookite/Library/Application Support/BrookitePhoto")));
+        let linux = resolve(Platform::Other, &[("LIGHTCRAFT_CONFIG_DIR", "/tmp/lightcraft-sentinel"), ("HOME", "/home/brookite")]);
+        assert_eq!(linux, Some(PathBuf::from("/home/brookite/.config/brookitephoto")));
+        for found in [win, mac, linux] {
+            let text = found.unwrap().to_string_lossy().to_string();
+            assert!(!text.contains("LightCraft") && !text.contains("lightcraft"), "{text}");
+        }
+    }
+
+    /// The explicit profile keeps its own policy: a relative `BROOKITEPHOTO_CONFIG_DIR` is the user's choice.
     #[test]
     fn config_override_may_still_be_relative() {
         for platform in [Platform::Mac, Platform::Windows, Platform::Other] {
-            assert_eq!(resolve(platform, &[("LIGHTCRAFT_CONFIG_DIR", "isolated"), ("HOME", "")]), Some(PathBuf::from("isolated")));
+            assert_eq!(resolve(platform, &[("BROOKITEPHOTO_CONFIG_DIR", "isolated"), ("HOME", "")]), Some(PathBuf::from("isolated")));
         }
     }
 
@@ -476,7 +492,7 @@ mod config_tests {
 mod tests {
     use super::*;
 
-    /// A non-empty `LIGHTCRAFT_SAM3_DIR` wins; unset or empty falls back to `<config>/models/sam3` (issue #619).
+    /// A non-empty `BROOKITEPHOTO_SAM3_DIR` wins; unset or empty falls back to `<config>/models/sam3` (issue #619).
     #[test]
     fn sam3_dir_prefers_the_override() {
         let config = PathBuf::from("cfg");

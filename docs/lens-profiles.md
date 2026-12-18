@@ -8,7 +8,7 @@ run time, never bundled and never committed. Adobe LCP profiles are never used.
 ## Setup: one click
 
 1. Nothing is downloaded without the user's click. On the first launch the desktop app asks once: "Download lens
-   profiles? LightCraft can correct distortion and vignetting for many lenses using the open lens database
+   profiles? BrookitePhoto can correct distortion and vignetting for many lenses using the open lens database
    (lensfun, about N MB)", with **Download** and **Not Now** (N is the pinned files' sizes added up). Not Now (or
    Esc) downloads nothing and the app doesn't ask again; Settings ▸ General ▸ Lens profiles has **Download Lens
    Database** and a switch that turns the offer back on. The answer is kept with the app's settings (`ui.json`,
@@ -25,9 +25,9 @@ run time, never bundled and never committed. Adobe LCP profiles are never used.
    only when it has `SOURCE.txt`, and a folder whose pinned files are missing or cut short is downloaded again.
    The CLI (`render`, `merge`, `snapshot`) and the headless MCP server read this folder too, but never ask and never
    fetch on their own; `lens.downloadDatabase` fetches it on request from any of them.
-2. By default the files come from lensfun's GitHub repository at the pinned commit. `LIGHTCRAFT_LENSFUN_URL` lists
-   other places serving the same files (base URLs, tried first), e.g. a copy on LightCraft's own server.
-3. `LIGHTCRAFT_LENSFUN_DIR` points at a database of your own instead (lensfun's `data/db`, or a Linux
+2. By default the files come from lensfun's GitHub repository at the pinned commit. `BROOKITEPHOTO_LENSFUN_URL` lists
+   other places serving the same files (base URLs, tried first), e.g. a copy on BrookitePhoto's own server.
+3. `BROOKITEPHOTO_LENSFUN_DIR` points at a database of your own instead (lensfun's `data/db`, or a Linux
    distribution's `/usr/share/lensfun/version_1/`); then the app doesn't offer the download, and that folder is read
    even after `lens.downloadDatabase` fetches the app's own copy.
 
@@ -41,13 +41,13 @@ it (issue #3855). Ticking **Enable Lens Corrections** on a photo without a profi
 too. A raw whose file was read against a database and gave no profile (a lens the database knows by name may still
 have no profile for that file: a Nikon DSLR names only its lens's range, which needs a profile named exactly by it)
 is remembered with that database's content hash, and isn't read again when a library opens until the database
-changes or the way LightCraft finds lenses does (issue #3767). Those raws are also read again when the database
+changes or the way BrookitePhoto finds lenses does (issue #3767). Those raws are also read again when the database
 changes, when **Enable Lens Corrections** is ticked on one, or when its file changed or was replaced (Reload from
 Disk, relinking, Find Missing Photos, Locate Folder, Convert to DNG).
 
-When a library opens, LightCraft also checks automatic profiles that have only a warp or only shading if the
+When a library opens, BrookitePhoto also checks automatic profiles that have only a warp or only shading if the
 database has calibration data for both. It keeps the existing correction unless the file yields both. An offline
-original is tried again when available. If a full read cannot complete the profile, LightCraft remembers that
+original is tried again when available. If a full read cannot complete the profile, BrookitePhoto remembers that
 result until the database or lookup rules change. This check leaves file corrections and hand-picked profiles alone.
 Strong shading that these library-wide checks find is not saved while the library's format upgrade is deferred; it is
 tried again after the upgrade.
@@ -66,7 +66,7 @@ Sync carry Enable Lens Corrections and its amounts, and each photo keeps the pro
 (`crates/engine/src/tests/lens_refresh.rs`).
 
 Files are read once per folder and again after a download. Invalid files are skipped with a warning in the log.
-Each read logs the folder, whether it is the download or `LIGHTCRAFT_LENSFUN_DIR`, and how many lenses and cameras
+Each read logs the folder, whether it is the download or `BROOKITEPHOTO_LENSFUN_DIR`, and how many lenses and cameras
 it holds; a folder that is missing or holds no lenses is logged as a warning (#2511). The app's own folder before a
 download has finished is not read, and says so at info level, since that is the state before the first download.
 
@@ -104,7 +104,7 @@ calibration still requires the independent geometry gates described in
 | Lateral CA (TCA) | `linear`, `poly3` | focal length |
 | Vignetting | `pa` | focal length, aperture (in stops), focus distance (nearest calibrated, by 1/d; infinity when unknown) |
 
-Fisheye and other non-rectilinear lenses get no distortion correction. For rectilinear lenses, LightCraft fits the
+Fisheye and other non-rectilinear lenses get no distortion correction. For rectilinear lenses, BrookitePhoto fits the
 distortion and lateral CA as a DNG `WarpRectilinear` polynomial. A fit that misses the error limit gets a second
 fit weighted toward its largest displacements. The accepted warp must stay within 0.001 of the half diagonal and
 preserve radial order.

@@ -2,7 +2,7 @@
 //! xtask/src/main.rs; downloaded into the gitignored corpus/raw by `cargo xtask corpus --download`).
 //!
 //! No external decoder was run on these: the FNV-1a hashes over the decoded u16 samples (row-major,
-//! little-endian, masked borders included) pin LightCraft's own decode, and the check against the camera is
+//! little-endian, masked borders included) pin BrookitePhoto's own decode, and the check against the camera is
 //! black-box: the green sites of the active area, on a 24 × 16 grid, must follow the camera's own embedded
 //! JPEG (gamma-encoded Pearson r; 0.77–1.00 on these files, a misread layout or stream gives r near 0).
 //! Missing files are reported as skipped.

@@ -37,7 +37,7 @@ fn click_in_prompt(target: &str, answer: Result<(), String>) -> (Headless, Arc<M
     h.app.updates_rt.offer(craft_update::Release {
         tag: "v99.0.0".into(),
         version: craft_update::parse_version("99.0.0"),
-        name: "LightCraft 99.0.0".into(),
+        name: "BrookitePhoto 99.0.0".into(),
         html_url: RELEASE.into(),
         ..Default::default()
     });

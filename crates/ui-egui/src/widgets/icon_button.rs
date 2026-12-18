@@ -1,4 +1,4 @@
-//! LightCraft's compact vector buttons on the supported SDK component lifecycle.
+//! BrookitePhoto's compact vector buttons on the supported SDK component lifecycle.
 //!
 //! The stock square IconButton cannot express a 32 pt selected plate inside a 40 pt strip
 //! target, or the existing rectangular 20×20 through 40×32 targets. Only that face is local;
@@ -57,7 +57,7 @@ struct AppGlyph(Icon);
 
 impl Glyph for AppGlyph {
     fn paint(&self, painter: &Painter, _: &UiTokens, rect: Rect, color: Color32, _: bool) {
-        // These are LightCraft's original vector drawings, not a substituted SDK icon set.
+        // These are BrookitePhoto's original vector drawings, not a substituted SDK icon set.
         crate::icons::paint(painter, rect, self.0, color);
     }
 }

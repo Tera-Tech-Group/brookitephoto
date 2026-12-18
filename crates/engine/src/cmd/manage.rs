@@ -125,7 +125,7 @@ fn auto_tag_tracklog(s: &mut crate::Session, p: &Value) -> Result<Value> {
     }
     let tagged = photos.len();
     if !bool_or(p, "dryRun", false) && !ops.is_empty() {
-        // the positions are LightCraft's (as photo.setGps's): marked once the commit landed (a
+        // the positions are BrookitePhoto's (as photo.setGps's): marked once the commit landed (a
         // refused one marks nothing), before the sidecars are written after the command, so they
         // and an undo follow them
         let ids: Vec<_> = ops
@@ -260,7 +260,7 @@ pub fn specs() -> Vec<CommandSpec> {
                             ops.iter().filter_map(|op| if let Op::SetCaptured { id, .. } = op { Some(*id) } else { None }).collect();
                         s.commit("Edit Capture Time", Op::Batch { ops })?;
                         // once it landed: the sidecars, written after the command, and an undo follow
-                        // LightCraft's capture time (Session::captured_edited)
+                        // BrookitePhoto's capture time (Session::captured_edited)
                         s.own_captured(changed);
                     }
                     Ok(json!({"changed": n, "captured": out, "unreadable": unreadable}))

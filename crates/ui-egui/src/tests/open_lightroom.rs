@@ -1,5 +1,5 @@
 //! Issue #891: File ▸ Open Library… given a Lightroom Classic catalog folder doesn't make a
-//! LightCraft library inside it. The library open now stays, and a dialog offers Import Lightroom
+//! BrookitePhoto library inside it. The library open now stays, and a dialog offers Import Lightroom
 //! Catalog… with the catalog found, which asks where that `.lrcat` goes (#2672), then imports it.
 
 use std::time::Duration;
@@ -34,7 +34,7 @@ struct Fx {
 fn setup() -> (Headless, Fx) {
     let dir = std::env::temp_dir().join(format!("lc-ui-openlrcat-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    let lib = dir.join("LightCraft Library");
+    let lib = dir.join("BrookitePhoto Library");
     let lr = dir.join("Lightroom");
     std::fs::create_dir_all(lr.join("Lightroom Catalog Previews.lrdata")).unwrap();
     std::fs::create_dir_all(lr.join("Lightroom Catalog.lrcat-data")).unwrap();
@@ -82,7 +82,7 @@ fn offer_and_cancel(h: &mut Headless, fx: &Fx) {
     assert_eq!(h.app.session.library.as_ref().map(|l| l.dir.clone()), Some(lib.clone()));
     assert_eq!(h.app.session.catalog.len(), photos);
     assert_eq!(names(&lr), before);
-    if let Some(p) = std::env::var_os("LIGHTCRAFT_TEST_SHOTS") {
+    if let Some(p) = std::env::var_os("BROOKITEPHOTO_TEST_SHOTS") {
         let r = h.request("ui.screenshot", json!({"path": std::path::Path::new(&p).join("prompt-891.png").to_string_lossy(), "headless": true}), T);
         assert_eq!(r["ok"], true, "{r}");
     }

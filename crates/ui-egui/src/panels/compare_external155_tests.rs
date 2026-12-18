@@ -1,4 +1,4 @@
-//! Behavioral tests for the actual SDK rows inside LightCraft's retained context popups.
+//! Behavioral tests for the actual SDK rows inside BrookitePhoto's retained context popups.
 use crate::headless::{Headless, HeadlessView};
 use crate::state::{ViewMode, Zoom};
 use crate::{LightcraftApp, Services};

@@ -34,7 +34,7 @@ pub(crate) fn open_url_command(url: &str) -> std::process::Command {
 
 /// Start `cmd` (a link opener: `open`, `xdg-open`, `rundll32`) and return without waiting for it.
 /// One that can't start is an error, as before; its exit is waited for on a thread of its own, so
-/// it is reaped, and a failure is logged. Waiting on the UI thread froze LightCraft for as long as
+/// it is reaped, and a failure is logged. Waiting on the UI thread froze BrookitePhoto for as long as
 /// an opener that stays attached to the browser ran (some `xdg-open` set-ups do; review of #3694).
 pub(crate) fn launch(mut cmd: std::process::Command) -> Result<(), String> {
     crate::window_gpu::strip_relaunch_env(&mut cmd);
@@ -46,7 +46,7 @@ pub(crate) fn launch(mut cmd: std::process::Command) -> Result<(), String> {
         Ok(_) => {}
     });
     if let Err(e) = waiter {
-        // the opener runs anyway; it is only not reaped until LightCraft exits
+        // the opener runs anyway; it is only not reaped until BrookitePhoto exits
         log::warn!("open: no thread to wait for the opener ({e})");
     }
     Ok(())
@@ -101,7 +101,7 @@ pub(crate) fn explorer_select_command(path: &str) -> std::process::Command {
 /// every byte outside the unreserved set, so spaces and non-ASCII names survive the D-Bus call.
 /// Absolute paths (`/photos/a b.jpg`) become `file:///photos/a%20b.jpg`; a relative path is
 /// resolved against the working directory first, so Help ▸ Open Log Folder with a relative
-/// `LIGHTCRAFT_CONFIG_DIR` (`settings/logs/lightcraft.log`) never mints `file://settings/...`
+/// `BROOKITEPHOTO_CONFIG_DIR` (`settings/logs/brookitephoto.log`) never mints `file://settings/...`
 /// with `settings` as the URI authority. A non-absolute path is never passed in by the reveal
 /// helpers: when the working directory can't be read they open a folder instead.
 pub(crate) fn file_uri(path: impl AsRef<std::path::Path>) -> String {

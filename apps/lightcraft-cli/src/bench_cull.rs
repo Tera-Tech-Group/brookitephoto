@@ -1,4 +1,4 @@
-//! `lightcraft-cli bench-cull FOLDER`: time what culling a shoot costs, headless, on real files.
+//! `brookitephoto-cli bench-cull FOLDER`: time what culling a shoot costs, headless, on real files.
 //!
 //! What a wedding photographer does most is open a folder of a few thousand raws, look at each
 //! one, rate it and move on. This times the engine side of each step on the files themselves (the
@@ -9,7 +9,7 @@
 //! - grid thumbnails: the camera JPEG at 512 px for the first screen, on as many threads as the
 //!   app renders with;
 //! - camera preview at loupe sizes (1280, 2560) and at full size (the 100 % view), one at a time;
-//! - LightCraft's render of the loupe (2560 px) from a cold source;
+//! - BrookitePhoto's render of the loupe (2560 px) from a cold source;
 //! - rating: `photo.rate` on many photos in a row, journal included;
 //! - import: adding N files in place to a fresh library, and copying M of them into it (`--n 0`:
 //!   no import).
@@ -32,7 +32,7 @@ use lightcraft_engine::Session;
 use lightcraft_engine::catalog::PhotoId;
 use serde_json::{Value, json};
 
-const USAGE: &str = "lightcraft-cli bench-cull FOLDER [--files K] [--n N] [--copy M] [--work DIR] [--json FILE]";
+const USAGE: &str = "brookitephoto-cli bench-cull FOLDER [--files K] [--n N] [--copy M] [--work DIR] [--json FILE]";
 
 /// Threads the app renders thumbnails with (`Renderer::default`: cores âˆ’ 1, at most 6).
 fn render_threads() -> usize {
@@ -303,7 +303,7 @@ pub fn run(args: &[String]) -> Result<(), String> {
         out[if edge == usize::MAX { "cameraFull".to_string() } else { format!("camera{edge}") }] = st;
     }
 
-    // --- LightCraft's loupe render (2560 px) from a cold source --------------------------------
+    // --- BrookitePhoto's loupe render (2560 px) from a cold source --------------------------------
     let ms: Vec<f64> = sample_after(&ids, 80, 5)
         .iter()
         .filter_map(|id| {

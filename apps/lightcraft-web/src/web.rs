@@ -258,7 +258,7 @@ fn services(
 ) -> Services {
     let (backup_backend, backup_files, backup_bridge) = (backend.clone(), files, bridge.clone());
     let restore_backend = backend.clone();
-    // what would be downloaded goes to the page framing LightCraft instead, when there is one
+    // what would be downloaded goes to the page framing BrookitePhoto instead, when there is one
     let write: WriteFn = match bridge {
         Some(bridge) => Box::new(move |path: &str, bytes: &[u8]| bridge.save(path, bytes)),
         None => Box::new(download),
@@ -387,7 +387,7 @@ async fn flush(files: Files, backend: Backend, dir: String, flushing: Rc<Cell<bo
         }
     }
     flushing.set(false);
-    // the page title drops its unsaved • now, and the page framing LightCraft hears `dirty: false`,
+    // the page title drops its unsaved • now, and the page framing BrookitePhoto hears `dirty: false`,
     // even when nothing else wakes the page
     request_repaint();
 }
@@ -400,7 +400,7 @@ struct Boot {
     index: ThumbIndex,
     /// The library folder in storage (`library`, or a restored backup's).
     lib_dir: String,
-    /// The page framing LightCraft (`?host=parent`), when there is one.
+    /// The page framing BrookitePhoto (`?host=parent`), when there is one.
     bridge: Option<crate::host::Bridge>,
     /// Library files that exist but couldn't be read (#1507): the library isn't opened and
     /// nothing is saved, so the stored copy stays as it was.
@@ -428,7 +428,7 @@ async fn boot(opts: Options, bridge: Option<crate::host::Bridge>) -> Boot {
         if opts.reset {
             // everything this site keeps in the browser, photos included: never without asking
             let ok = safety::confirm(
-                "?reset deletes the LightCraft library stored in this browser, including every imported photo. \
+                "?reset deletes the BrookitePhoto library stored in this browser, including every imported photo. \
                  This can't be undone. Delete it?",
             );
             if ok {
@@ -479,7 +479,7 @@ async fn boot(opts: Options, bridge: Option<crate::host::Bridge>) -> Boot {
         crate::backend::request_persistence(|granted| {
             if !granted {
                 notice(
-                    "This browser may delete LightCraft's library when it runs short of space (persistent storage wasn't granted). \
+                    "This browser may delete BrookitePhoto's library when it runs short of space (persistent storage wasn't granted). \
                      Keep your original photos elsewhere and use File → Back Up Library… now and then.",
                 );
             }
@@ -618,7 +618,7 @@ impl WebApp {
         }
         if backend.is_some() {
             notice(
-                "LightCraft in the browser is experimental. Your library is kept in this browser's storage: keep your original photos \
+                "BrookitePhoto in the browser is experimental. Your library is kept in this browser's storage: keep your original photos \
                  elsewhere and back up with File → Back Up Library….",
             );
         }
@@ -675,7 +675,7 @@ impl WebApp {
             // hear the page from now on, and tell it the app is listening
             b.listen(cc.egui_ctx.clone());
             if !b.post(&Outgoing::Ready) {
-                log::warn!("lightcraft: the page framing LightCraft could not be told the app is ready");
+                log::warn!("lightcraft: the page framing BrookitePhoto could not be told the app is ready");
             }
         }
         let origin = lightcraft_ui_egui::monotonic_ms();
@@ -698,7 +698,7 @@ impl WebApp {
         })
     }
 
-    /// What the page framing LightCraft sent since the last frame: photos to add (as if dropped
+    /// What the page framing BrookitePhoto sent since the last frame: photos to add (as if dropped
     /// on the window) and commands to run, each answered with `lightcraft:response`.
     fn run_host(&mut self, ctx: &egui::Context) {
         let Some(bridge) = self.bridge.clone() else { return };
@@ -731,7 +731,7 @@ impl WebApp {
     }
 
     /// Whether closing the page now would lose something: a write to browser storage still
-    /// queued or running, or changes storage refused (quota). The page framing LightCraft hears
+    /// queued or running, or changes storage refused (quota). The page framing BrookitePhoto hears
     /// when this changes (`lightcraft:dirty`), so it can ask before closing a window with edits.
     fn dirty_for_host(&self) -> bool {
         self.files.is_dirty() || self.flushing.get() || self.app.session.unsaved().is_some()
@@ -974,7 +974,7 @@ impl eframe::App for WebApp {
 }
 
 /// "Auto" follows the browser's languages (issue #2085): the first of `navigator.languages` (else
-/// `navigator.language`) that LightCraft ships becomes the UI's default. Every step is fallible
+/// `navigator.language`) that BrookitePhoto ships becomes the UI's default. Every step is fallible
 /// (as in [`crate::safety::acquire_tab_lock`]): without a usable navigator Auto stays English,
 /// as before.
 fn install_browser_language() {
@@ -1018,9 +1018,9 @@ pub fn start(chinese_font: Vec<u8>) {
         log::warn!("lightcraft: no Simplified Chinese font supplied; Chinese-only glyphs will show as boxes");
     }
     let opts = Options::from_url();
-    // `?host=parent`: a same-origin page framing LightCraft hands photos in, stores what would
+    // `?host=parent`: a same-origin page framing BrookitePhoto hands photos in, stores what would
     // be downloaded and hears about unsaved changes (see `host`). `data-host="page"` on the
-    // canvas opts a page in instead: it runs LightCraft in its own document and talks over DOM
+    // canvas opts a page in instead: it runs BrookitePhoto in its own document and talks over DOM
     // `CustomEvent`s on the canvas. `?host=parent` wins when a page asks for both.
     let canvas = window()
         .and_then(|w| w.document())
@@ -1037,11 +1037,11 @@ pub fn start(chinese_font: Vec<u8>) {
         // one tab per library: two would each keep their own copy and overwrite each other's saves
         if opts.store != "memory" && safety::acquire_tab_lock().await == Some(false) {
             safety::show_blocking(
-                "LightCraft is already open in another tab or window of this browser.\n\n\
+                "BrookitePhoto is already open in another tab or window of this browser.\n\n\
                  Switch to that tab, or close it and reload this page. (Two tabs would overwrite each other's changes.)",
             );
             if let Some(b) = &bridge {
-                b.post(&Outgoing::Failed("LightCraft is already open in another tab or window of this browser".into()));
+                b.post(&Outgoing::Failed("BrookitePhoto is already open in another tab or window of this browser".into()));
             }
             return;
         }
@@ -1064,8 +1064,8 @@ pub fn start(chinese_font: Vec<u8>) {
                 fix_text_field_box_sizing();
             }
             Err(e) => {
-                log::error!("LightCraft failed to start: {e:?}");
-                set_status(&format!("LightCraft failed to start: {e:?}"));
+                log::error!("BrookitePhoto failed to start: {e:?}");
+                set_status(&format!("BrookitePhoto failed to start: {e:?}"));
                 if let Some(b) = &bridge {
                     b.post(&Outgoing::Failed(format!("{e:?}")));
                 }

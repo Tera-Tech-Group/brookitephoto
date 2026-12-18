@@ -1,7 +1,7 @@
-# LightCraft 繁體中文（台灣）介面
+# BrookitePhoto 繁體中文（台灣）介面
 
 從「設定 → 一般 → 語言 → 繁體中文（台灣）」切換。
-macOS 的設定也可由「LightCraft → 設定…」或 `⌘,` 開啟。
+macOS 的設定也可由「BrookitePhoto → 設定…」或 `⌘,` 開啟。
 語言立即生效，並儲存在應用程式設定的 `ui.json`，下次啟動會沿用。
 英文、簡體中文、繁體中文與日文可隨時互相切換。
 
@@ -26,7 +26,7 @@ Web 建置在 WASM 中嵌入 BIZ UDPGothic Regular，並另外載入 Noto Sans C
 
 ## 自動化與維護
 
-`LIGHTCRAFT_LANGUAGE=zh-hant lightcraft-cli snapshot --demo -o zh-hant.png` 可繪製繁中畫面。
+`BROOKITEPHOTO_LANGUAGE=zh-hant brookitephoto-cli snapshot --demo -o zh-hant.png` 可繪製繁中畫面。
 接受 `zh-hant`、`zh-Hant`、`zh-TW`、`zh_TW.UTF-8` 與 `zh-HK`；儲存時統一使用 `zh-hant`。
 控制通道可切換語言：
 

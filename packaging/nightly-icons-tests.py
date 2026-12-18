@@ -25,8 +25,9 @@ class Downsample(unittest.TestCase):
     def test_transparent_padding_never_darkens_a_blocks_colour(self):
         # A 2x2 block of one amber pixel and three transparent ones: the visible colour stays the amber
         # it was (PNG RGB is straight, not premultiplied) and only the coverage drops to a quarter.
-        master = bytearray([154, 102, 16, 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
-        self.assertEqual(tuple(ICONS.downsample(2, 2, master, 1)), (154, 102, 16, 64))
+        bg = bytes(ICONS.NIGHTLY_BACKGROUND)
+        master = bytearray([bg[0], bg[1], bg[2], 255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+        self.assertEqual(tuple(ICONS.downsample(2, 2, master, 1)), (bg[0], bg[1], bg[2], 64))
 
     def test_a_fully_transparent_block_stays_transparent(self):
         self.assertEqual(tuple(ICONS.downsample(2, 2, bytearray(16), 1)), (0, 0, 0, 0))
@@ -55,10 +56,10 @@ class Recolour(unittest.TestCase):
         blend = tuple(round(0.5 * ICONS.BACKGROUND[i] + 0.5 * ICONS.PAPER[i]) for i in range(3))
         self.assertAlmostEqual(ICONS.background_weight(blend), 0.5, delta=0.02)
 
-    @unittest.skipUnless((ASSETS / "lightcraft-nightly.png").exists(), "the Nightly icons are not derived yet")
+    @unittest.skipUnless((ASSETS / "brookitephoto-nightly.png").exists(), "the Nightly icons are not derived yet")
     def test_the_committed_png_changes_only_the_field_and_keeps_alpha(self):
-        width, height, stable = pixels(ASSETS / "hicolor/256x256/apps/ai.storyteller.lightcraft.png")
-        derived_width, derived_height, nightly = pixels(ASSETS / "lightcraft-nightly.png")
+        width, height, stable = pixels(ASSETS / "hicolor/256x256/apps/studio.norite.brookitephoto.png")
+        derived_width, derived_height, nightly = pixels(ASSETS / "brookitephoto-nightly.png")
         self.assertEqual((width, height), (derived_width, derived_height))
         for i in range(0, len(stable), 4):
             self.assertEqual(stable[i + 3], nightly[i + 3], "alpha must be preserved exactly")
@@ -66,23 +67,23 @@ class Recolour(unittest.TestCase):
             expected = tuple(min(255, max(0, round(colour[j] + ICONS.background_weight(colour) * (ICONS.NIGHTLY_BACKGROUND[j] - ICONS.BACKGROUND[j])))) for j in range(3))
             self.assertEqual(tuple(nightly[i:i + 3]), expected)
 
-    @unittest.skipUnless((ASSETS / "lightcraft-nightly-1024.png").exists(), "the Nightly icons are not derived yet")
+    @unittest.skipUnless((ASSETS / "brookitephoto-nightly-1024.png").exists(), "the Nightly icons are not derived yet")
     def test_the_padded_master_keeps_its_margin_and_its_frame_sizes(self):
         # The macOS master is the padded drawing: its transparent margin must stay transparent, and
         # no frame is ever upscaled from a smaller render.
-        width, height, nightly = pixels(ASSETS / "lightcraft-nightly-1024.png")
+        width, height, nightly = pixels(ASSETS / "brookitephoto-nightly-1024.png")
         self.assertEqual((width, height), (1024, 1024))
         self.assertEqual(nightly[3], 0, "the padded Mac margin is transparent")
         self.assertEqual(nightly[-1], 0, "the padded Mac margin is transparent")
-        ico = ICONS.read_ico((ASSETS / "lightcraft-nightly.ico").read_bytes())
+        ico = ICONS.read_ico((ASSETS / "brookitephoto-nightly.ico").read_bytes())
         self.assertEqual(sorted(ico), list(ICONS.ICO_FRAMES))
-        slots = ICONS.read_icns((ASSETS / "lightcraft-nightly.icns").read_bytes())
+        slots = ICONS.read_icns((ASSETS / "brookitephoto-nightly.icns").read_bytes())
         for kind, size in ICONS.ICNS_EXISTING.items():
             self.assertEqual(ICONS.read_png(slots[kind])[0], size)
         for size, kind in ICONS.ICNS_FROM_MASTER.items():
             self.assertEqual(ICONS.read_png(slots[kind])[0], size)
 
-    @unittest.skipUnless((ASSETS / "lightcraft-nightly.icns").exists(), "the Nightly icons are not derived yet")
+    @unittest.skipUnless((ASSETS / "brookitephoto-nightly.icns").exists(), "the Nightly icons are not derived yet")
     def test_the_committed_icons_are_the_committed_derivation(self):
         result = subprocess.run([sys.executable, str(HERE / "nightly-icons.py"), "--check"], capture_output=True, text=True, timeout=900)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

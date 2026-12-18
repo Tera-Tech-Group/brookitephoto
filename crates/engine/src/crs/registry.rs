@@ -454,7 +454,7 @@ pub const REPORTED_CRS_FIELDS: &[&str] = &[
     "CameraProfile",
     // a look resolves only through an imported profile (presets keep it, #1001)
     "Look",
-    // features LightCraft does not implement, documented as not mapped
+    // features BrookitePhoto does not implement, documented as not mapped
     "RedEyeInfo",
     "LensBlur",
     // written beside something that already carries the value: quiet at its default (100 % or
@@ -465,7 +465,7 @@ pub const REPORTED_CRS_FIELDS: &[&str] = &[
     "PointColors",
     // a look's name resolves no further than the look itself
     "LookName",
-    // an ACR field LightCraft does not map
+    // an ACR field BrookitePhoto does not map
     "Highlight2012",
     // saved Lightroom geometry: the mode is recalculated, the matrices are reported
     "UprightTransform_0",
@@ -489,7 +489,7 @@ pub const REPORTED_CRS_FIELDS: &[&str] = &[
     "UprightDependentDigest",
     "UprightGuidedDependentDigest",
     "UprightPreview",
-    // a real setting or container LightCraft does not apply: the import reports it unmapped
+    // a real setting or container BrookitePhoto does not apply: the import reports it unmapped
     "ChromaticAberrationB",
     "ChromaticAberrationR",
     "Defringe",

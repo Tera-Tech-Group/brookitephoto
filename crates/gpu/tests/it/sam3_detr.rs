@@ -3,9 +3,9 @@
 //! Describe mask) for a few prompts. Both models get the same backbone output (one GPU backbone, shared), so only the
 //! encoder differs.
 //!
-//! Needs the checkpoint: `LIGHTCRAFT_SAM3_DIR=<model dir> cargo test --release -p lightcraft-gpu --features sam
+//! Needs the checkpoint: `BROOKITEPHOTO_SAM3_DIR=<model dir> cargo test --release -p lightcraft-gpu --features sam
 //! --test it sam3_detr:: -- --nocapture`. The photo is a procedural one, or the input of a reference file made by
-//! `tools/sam3_reference.py` (`LIGHTCRAFT_SAM3_REF=<ref.safetensors>`). `LIGHTCRAFT_SAM3_PROMPTS` lists the prompts,
+//! `tools/sam3_reference.py` (`BROOKITEPHOTO_SAM3_REF=<ref.safetensors>`). `BROOKITEPHOTO_SAM3_PROMPTS` lists the prompts,
 //! comma-separated (default "person,sky,the red car"). Skipped without a model or a GPU.
 
 use std::path::PathBuf;
@@ -65,7 +65,7 @@ fn merged(out: &DetectorOutput) -> (Vec<f32>, usize) {
 
 /// The photo as preprocessed pixels `[1, 3, 1008, 1008]`.
 fn photo() -> Tensor {
-    if let Some(path) = std::env::var_os("LIGHTCRAFT_SAM3_REF").map(PathBuf::from) {
+    if let Some(path) = std::env::var_os("BROOKITEPHOTO_SAM3_REF").map(PathBuf::from) {
         let mut r = candle_core::safetensors::load(&path, &Device::Cpu).unwrap();
         return r.remove("pixel_values").unwrap();
     }
@@ -102,8 +102,8 @@ impl BackboneAccel for Shared {
 
 #[test]
 fn the_gpu_detr_encoder_matches_the_candle_encoder() {
-    let Some(dir) = std::env::var_os("LIGHTCRAFT_SAM3_DIR").map(PathBuf::from).filter(|d| lightcraft_segment::is_model_dir(d)) else {
-        lightcraft_testkit::skip!(Model, "set LIGHTCRAFT_SAM3_DIR to the SAM 3 model directory");
+    let Some(dir) = std::env::var_os("BROOKITEPHOTO_SAM3_DIR").map(PathBuf::from).filter(|d| lightcraft_segment::is_model_dir(d)) else {
+        lightcraft_testkit::skip!(Model, "set BROOKITEPHOTO_SAM3_DIR to the SAM 3 model directory");
         return;
     };
     let adapter = match sam3::adapter() {
@@ -128,7 +128,7 @@ fn the_gpu_detr_encoder_matches_the_candle_encoder() {
     let mut enc_acc = acc.encode_pixels(&pixels).unwrap();
     assert_eq!(values(enc_cpu.backbone()), values(enc_acc.backbone()), "the same backbone output for both");
 
-    let prompts = std::env::var("LIGHTCRAFT_SAM3_PROMPTS").unwrap_or_else(|_| "person,sky,the red car".into());
+    let prompts = std::env::var("BROOKITEPHOTO_SAM3_PROMPTS").unwrap_or_else(|_| "person,sky,the red car".into());
     let prompts: Vec<&str> = prompts.split(',').map(str::trim).filter(|p| !p.is_empty()).collect();
     for (n, prompt) in prompts.iter().copied().enumerate() {
         let t = Instant::now();

@@ -72,7 +72,7 @@ background load from other jobs made single timings useless (compare in one proc
 - Flat dark areas are smoothed somewhat less than by root V2 (cat spread 6.5 vs 5.1 at 25).
 - The Color slider changes little above 25 (the blend is complete at 25; only the reach grows). To us 25 already
   removes the visible colour noise.
-- Prototype switches (`NRV2_*`, `LIGHTCRAFT_NR_V2`) instead of a process version; debug output; a test-only copy
+- Prototype switches (`NRV2_*`, `BROOKITEPHOTO_NR_V2`) instead of a process version; debug output; a test-only copy
   of an earlier version (`nrc_joint_reference.rs`) for bit-exactness checks.
 
 ## 3a. Speck brake

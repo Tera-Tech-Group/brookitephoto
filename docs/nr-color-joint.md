@@ -53,10 +53,10 @@ of the method, including the square-root and per-channel variants it replaced, i
 cargo test --release -p lightcraft-pipeline --lib nrc_joint
 cargo test --release -p lightcraft-pipeline --lib probe_nrc -- --ignored --nocapture
 cargo test --release -p lightcraft-gpu --test equivalence
-LIGHTCRAFT_GPU=0 cargo run --release -p lightcraft-cli -- render INPUT.ARW -o OUTPUT.png --set detail.nrColor=100
+BROOKITEPHOTO_GPU=0 cargo run --release -p lightcraft-cli -- render INPUT.ARW -o OUTPUT.png --set detail.nrColor=100
 ```
 
-`LIGHTCRAFT_PROFILE=1` prints the filter's steps and times and the fitted Y/R-Y/B-Y model.
+`BROOKITEPHOTO_PROFILE=1` prints the filter's steps and times and the fitted Y/R-Y/B-Y model.
 
 The regression tests cover signed dark means, luminance, chroma-noise reduction, leaf/black and
 isoluminant edges, a two-pixel isoluminant line, structured highlights, spatially correlated noise,

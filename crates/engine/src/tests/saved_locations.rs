@@ -478,7 +478,7 @@ fn exports_leave_out_the_location_while_private_locations_are_unknown() {
 }
 
 /// prefs.json unreadable at open is never written; a change that needs it (which photos' GPS is
-/// LightCraft's) is reported as unsaved rather than dropped silently, and closing still works
+/// BrookitePhoto's) is reported as unsaved rather than dropped silently, and closing still works
 /// (retrying can't help, so it doesn't hold the library open).
 #[test]
 fn a_change_for_an_unreadable_prefs_json_is_reported_not_silently_dropped() {

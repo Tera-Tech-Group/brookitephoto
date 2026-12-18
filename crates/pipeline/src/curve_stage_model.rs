@@ -1,4 +1,4 @@
-// Written by `tools/lr_tone_charts.py fit`: LightCraft's model of Whites and the parametric regions, fitted to the
+// Written by `tools/lr_tone_charts.py fit`: BrookitePhoto's model of Whites and the parametric regions, fitted to the
 // tool's grey-step charts (provenance in docs/curve-stage.md). Constants of the model only.
 
 /// One bump of a response: `[a1, a2, a3, p0, p1, q0, q1]`, gain `a1 t + a2 t² + a3 t³` (t = |amount| / 100), shape

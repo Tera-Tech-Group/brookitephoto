@@ -2,7 +2,7 @@
 //! features by a DETR encoder, 200 object queries refined by a DETR decoder (with box
 //! relative-position bias and a presence token), per-query masks from a pixel decoder.
 //!
-//! Modified work (Apache License 2.0, §4(b)): ported by the LightCraft contributors in 2026 from
+//! Modified work (Apache License 2.0, §4(b)): ported by the BrookitePhoto contributors in 2026 from
 //! the Python/PyTorch SAM 3 code of Hugging Face Transformers (`models/sam3/modeling_sam3.py`), Copyright The HuggingFace
 //! Team and Meta Platforms, Inc.; translated to Rust on candle and restructured. See NOTICE.
 
@@ -579,10 +579,10 @@ mod tests {
     use super::*;
     use crate::Sam3;
 
-    /// The real checkpoint in `$LIGHTCRAFT_SAM3_DIR` (as the GPU tests), or `None` (the test skips) without it or when it
+    /// The real checkpoint in `$BROOKITEPHOTO_SAM3_DIR` (as the GPU tests), or `None` (the test skips) without it or when it
     /// doesn't load.
     fn model() -> Option<Sam3> {
-        let dir = std::env::var_os("LIGHTCRAFT_SAM3_DIR").filter(|v| !v.is_empty()).map(PathBuf::from)?;
+        let dir = std::env::var_os("BROOKITEPHOTO_SAM3_DIR").filter(|v| !v.is_empty()).map(PathBuf::from)?;
         if !crate::is_model_dir(&dir) {
             return None;
         }
@@ -602,7 +602,7 @@ mod tests {
     #[test]
     fn the_box_bias_matches_the_tensor_ops_on_random_boxes() {
         let Some(mut m) = model() else {
-            lightcraft_testkit::skip!(Model, "SAM 3 not installed (set LIGHTCRAFT_SAM3_DIR)");
+            lightcraft_testkit::skip!(Model, "SAM 3 not installed (set BROOKITEPHOTO_SAM3_DIR)");
             return;
         };
         let (det, _, _) = m.detector_parts().unwrap();
@@ -633,7 +633,7 @@ mod tests {
     #[test]
     fn prompt_features_are_kept_for_the_latest_prompts() {
         let Some(mut m) = model() else {
-            lightcraft_testkit::skip!(Model, "SAM 3 not installed (set LIGHTCRAFT_SAM3_DIR)");
+            lightcraft_testkit::skip!(Model, "SAM 3 not installed (set BROOKITEPHOTO_SAM3_DIR)");
             return;
         };
         let (det, tok, _) = m.detector_parts().unwrap();

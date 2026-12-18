@@ -21,7 +21,7 @@
 //! their weights load on the first text prompt.
 //!
 //! The device is its own (like denoise's and faces'): it respects the same switches as GPU rendering
-//! (`LIGHTCRAFT_GPU`, `LIGHTCRAFT_GPU_BACKEND`, `LIGHTCRAFT_GPU_ADAPTER`, the GPU preference), the crash sentinel
+//! (`BROOKITEPHOTO_GPU`, `BROOKITEPHOTO_GPU_BACKEND`, `BROOKITEPHOTO_GPU_ADAPTER`, the GPU preference), the crash sentinel
 //! around device creation and the shutdown gate. A device error or loss stops its use for the process; every
 //! failure is an `Err` (the caller then runs the candle backbone), never a panic.
 
@@ -155,13 +155,13 @@ fn dev() -> Result<&'static Dev, String> {
     // creating the device is GPU work too: not once the process is ending (issue #620)
     let _work = match DEV.get() {
         Some(_) => None,
-        None => Some(crate::exit::enter().ok_or("LightCraft is closing")?),
+        None => Some(crate::exit::enter().ok_or("BrookitePhoto is closing")?),
     };
     DEV.get_or_init(create_device).as_ref().map_err(|e| e.clone())
 }
 
 fn create_device() -> Result<Dev, String> {
-    let Some(backends) = crate::backend::compute_backends() else { return Err("disabled by LIGHTCRAFT_GPU_BACKEND=off".into()) };
+    let Some(backends) = crate::backend::compute_backends() else { return Err("disabled by BROOKITEPHOTO_GPU_BACKEND=off".into()) };
     crate::backend::with_init_marker(backends, || {
         std::panic::catch_unwind(|| make_device(backends)).unwrap_or_else(|_| Err("device creation panicked".into()))
     })
@@ -205,7 +205,7 @@ fn make_device(backends: wgpu::Backends) -> Result<Dev, String> {
     desc.backend_options = crate::backend::backend_options();
     desc.flags = crate::backend::instance_flags_from_env(desc.flags);
     let instance = wgpu::Instance::new(desc);
-    let wanted = std::env::var("LIGHTCRAFT_GPU_ADAPTER").ok().map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty());
+    let wanted = std::env::var("BROOKITEPHOTO_GPU_ADAPTER").ok().map(|s| s.trim().to_lowercase()).filter(|s| !s.is_empty());
     let adapter = match &wanted {
         Some(w) => pollster::block_on(instance.enumerate_adapters(backends))
             .into_iter()
@@ -988,7 +988,7 @@ const NO_MEMORY: &str = "not enough GPU memory for the SAM 3 backbone";
 /// [`backbone`] with the linear layers' weights stored in `precision`.
 pub fn load(weights: &WeightReader, precision: Precision) -> Result<Sam3Gpu, String> {
     let dev = dev()?;
-    let Some(_work) = crate::exit::enter() else { return Err("LightCraft is closing".into()) };
+    let Some(_work) = crate::exit::enter() else { return Err("BrookitePhoto is closing".into()) };
     guarded("the SAM 3 backbone", || build(dev, weights, precision))
 }
 
@@ -1107,7 +1107,7 @@ impl Sam3Gpu {
         if pixels.len() != 3 * IMAGE * IMAGE {
             return Err(format!("{} pixel values, expected 3 × {IMAGE} × {IMAGE}", pixels.len()));
         }
-        let Some(_work) = crate::exit::enter() else { return Err("LightCraft is closing".into()) };
+        let Some(_work) = crate::exit::enter() else { return Err("BrookitePhoto is closing".into()) };
         let work = self.work.lock().unwrap_or_else(PoisonError::into_inner);
         self.dev.queue.write_buffer(&work.pixels, 0, bytemuck::cast_slice(pixels));
         let out = self.recorded.run("the SAM 3 backbone", self.dev, &work.out, &work.staging, TOKENS * HIDDEN)?;
@@ -1146,7 +1146,7 @@ impl BackboneAccel for Sam3Gpu {
         if let Some(why) = crate::switched_off() {
             return Err(why);
         }
-        let Some(_work) = crate::exit::enter() else { return Err("LightCraft is closing".into()) };
+        let Some(_work) = crate::exit::enter() else { return Err("BrookitePhoto is closing".into()) };
         guarded("the SAM 3 DETR encoder", || self.detr.run(self.dev, image, pos, text, valid))
     }
 
@@ -1165,7 +1165,7 @@ impl BackboneAccel for Sam3Gpu {
         if let Some(why) = crate::switched_off() {
             return Err(why);
         }
-        let Some(_work) = crate::exit::enter() else { return Err("LightCraft is closing".into()) };
+        let Some(_work) = crate::exit::enter() else { return Err("BrookitePhoto is closing".into()) };
         guarded("the SAM 3 mask decoder", || self.masks.run(self.dev, memory, text, valid, levels, rows, bias))
     }
 

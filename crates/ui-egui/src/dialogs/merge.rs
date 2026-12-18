@@ -412,7 +412,7 @@ pub fn result_body(ui: &mut egui::Ui, summary: &str, omitted: &[String]) {
     let t = crate::theme::Tokens::get(ui.ctx());
     let r = ui.add(egui::Label::new(egui::RichText::new(summary).strong().color(t.caution)).wrap());
     ui.ctx().accesskit_node_builder(r.id, |node| node.set_live(egui::accesskit::Live::Polite));
-    ui.label(crate::i18n::tr("LightCraft could not align these photos with the included set, so the panorama leaves them out."));
+    ui.label(crate::i18n::tr("BrookitePhoto could not align these photos with the included set, so the panorama leaves them out."));
     omitted_names(ui, omitted.iter().map(String::as_str));
 }
 
@@ -449,7 +449,7 @@ fn omitted_photos(ui: &mut egui::Ui, info: &Value) {
     let Some(omitted) = info["omitted"].as_array().filter(|v| !v.is_empty()) else { return };
     let t = crate::theme::Tokens::get(ui.ctx());
     ui.label(egui::RichText::new(inclusion_summary(info)).strong().color(t.caution));
-    ui.label(crate::i18n::tr("LightCraft could not align these photos with the included set. Review the preview before merging."));
+    ui.label(crate::i18n::tr("BrookitePhoto could not align these photos with the included set. Review the preview before merging."));
     omitted_names(ui, omitted.iter().filter_map(|photo| photo["path"].as_str()));
 }
 
@@ -820,7 +820,7 @@ fn num(ui: &mut egui::Ui, spec: &lightcraft_develop::ControlSpec, value: &mut f6
                 .id_salt(("merge-slider", spec.id))
                 .label(crate::i18n::tr(spec.label))
                 .step(spec.step)
-                // LightCraft's slider keys: Shift steps five times, as the develop sliders do (`widgets::slider`).
+                // BrookitePhoto's slider keys: Shift steps five times, as the develop sliders do (`widgets::slider`).
                 .key_policy(craft::ui::runtime::keys::ScalarKeyPolicy::new(spec.step).model_step(spec.step).shift_factor(5.0))
                 .show_at(ui, rect)
         });

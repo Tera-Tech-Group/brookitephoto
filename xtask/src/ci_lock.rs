@@ -41,7 +41,7 @@ fn lock_dir() -> Option<PathBuf> {
         .or_else(|| std::env::var_os("LOCALAPPDATA").map(PathBuf::from))
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
         .unwrap_or_else(std::env::temp_dir);
-    Some(cache.join("lightcraft"))
+    Some(cache.join("brookitephoto"))
 }
 
 fn slots() -> usize {

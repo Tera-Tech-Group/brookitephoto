@@ -1,11 +1,26 @@
+BrookitePhoto (Norite Suite)
+Copyright © Norite.
+
+Based on LightCraft by the ArtCraft team and the LightCraft contributors
+(Copyright (c) 2026 ArtCraft Team and the LightCraft contributors),
+licensed under the MIT License or the Apache License, Version 2.0
+(LICENSE-MIT, LICENSE-APACHE).
+
+The Norite and BrookitePhoto names, wordmarks, marks, and app icons in docs/brand/
+and assets/app-icon/ are trademarks of Norite. They are not open source and are
+not covered by the open-source licenses above; their terms are in
+docs/brand/LICENSE-brand.txt.
+
+The upstream NOTICE follows unchanged, except that this distribution does not include
+the ArtCraft marks. Those marks are not in docs/brand/.
+
 LightCraft
 Copyright (c) 2026 ArtCraft Team and the LightCraft contributors.
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
 
-The ArtCraft name, wordmark and logos in docs/brand/ are trademarks of the ArtCraft Team. They are
-not open source and are not covered by the license above; their terms are in
-docs/brand/LICENSE-brand.txt.
+The ArtCraft name, wordmark and logos were trademarks of the ArtCraft Team. They are
+not included in this BrookitePhoto distribution and are not covered by the license above.
 
 Third-party material
 

@@ -1,4 +1,4 @@
-# Healing in LightCraft and Lightroom: algorithms, differences and a proposal
+# Healing in BrookitePhoto and Lightroom: algorithms, differences and a proposal
 
 > **Changes:** [revision history](#revision-history)
 
@@ -8,12 +8,12 @@ implementation differs from the proposal.
 
 ## Abstract
 
-LightCraft's Heal belonged to a different mathematical class from Lightroom's. Adobe's published Healing Brush solves
-a boundary-value problem that pins the patch to the pixels around it. LightCraft instead added a Gaussian-weighted
+BrookitePhoto's Heal belonged to a different mathematical class from Lightroom's. Adobe's published Healing Brush solves
+a boundary-value problem that pins the patch to the pixels around it. BrookitePhoto instead added a Gaussian-weighted
 average of the tone difference, in scene-linear light.
 
 That difference explains most of what users notice, together with three more: detail added at its linear amplitude,
-bilinear reads of the source, and a source search driven by tone. LightCraft left faint discs on gradients and smudges
+bilinear reads of the source, and a source search driven by tone. BrookitePhoto left faint discs on gradients and smudges
 from nearby edges. Its heals looked blotchy in shadows, flat in highlights, and smoother than the grain around them.
 
 Section 5 proposes a pinned, log-space fill that matches the target's detail level and reads the source at whole
@@ -21,16 +21,16 @@ pixels, shipped behind a process version so existing edits keep their look.
 
 ## 1. Introduction and scope
 
-Users report that LightCraft's Heal "feels different" from Lightroom's. This paper explains why in terms of the maths
+Users report that BrookitePhoto's Heal "feels different" from Lightroom's. This paper explains why in terms of the maths
 and proposes changes.
 
-The work follows LightCraft's clean-room rules:
+The work follows BrookitePhoto's clean-room rules:
 
 - Lightroom's side comes only from Adobe's published paper, patents and help pages, community reports, and
   Lightroom's own XMP output.
 - No Adobe application files were read or disassembled, and no GPL code (GIMP, darktable, RawTherapee) was read.
 
-LightCraft's side comes from its source code: `crates/pipeline/src/spots.rs`, `crates/gpu/src/wgsl/spot.wgsl` and
+BrookitePhoto's side comes from its source code: `crates/pipeline/src/spots.rs`, `crates/gpu/src/wgsl/spot.wgsl` and
 `crates/engine/src/cmd/masks.rs`.
 
 ## 2. How Lightroom's Heal works
@@ -97,7 +97,7 @@ Lightroom stores each spot in the XMP sidecar under `crs:RetouchAreas`, with a `
 
 - A Camera Raw 14 sample shows a heal spot with `crs:Method="gaussian"` and `crs:HealVersion="2"`
   ([Adobe community](https://community.adobe.com/t5/camera-raw-discussions/photoshop-camera-raw-14-0-throws-away-masks/td-p/12503361)).
-- Sidecars observed when LightCraft's importer was written carry `crs:Method="poisson"` (#703).
+- Sidecars observed when BrookitePhoto's importer was written carry `crs:Method="poisson"` (#703).
 
 So Lightroom has at least two heal methods, one named after the Poisson equation. Adobe does not document what
 "gaussian" means.
@@ -120,15 +120,15 @@ So Lightroom has at least two heal methods, one named after the Poisson equation
 Unknown from public sources: Camera Raw's working domain (gamma, log or linear), its exact solver, and how it ranks
 source candidates.
 
-## 3. How LightCraft's Heal worked (process V1 to V13)
+## 3. How BrookitePhoto's Heal worked (process V1 to V13)
 
-LightCraft's Heal added a Gaussian-weighted average of the tone difference measured around the spot. Nothing pinned
+BrookitePhoto's Heal added a Gaussian-weighted average of the tone difference measured around the spot. Nothing pinned
 the result to the spot's edge, and the addition happened in scene-linear light. The code called this "a fast, stable
 approximation of gradient-domain healing".
 
 ### 3.1 The correction
 
-For each spot, LightCraft works in a box of the stroke plus two radii. Pixels where the spot's alpha is below 0.02
+For each spot, BrookitePhoto works in a box of the stroke plus two radii. Pixels where the spot's alpha is below 0.02
 count as outside (m = 1). The difference f − g outside is blurred with a Gaussian of σ = 0.6 r and divided by the
 blurred mask (normalized convolution):
 
@@ -167,16 +167,16 @@ textured one.
 
 ### 3.4 Naming
 
-LightCraft's default mode, Remove, is Heal with an automatic source. Lightroom's Remove (since Lightroom Classic 13.3)
-is content-aware and can use generative AI; LightCraft's closest mode is Content-Aware (Fill), which uses PatchMatch
+BrookitePhoto's default mode, Remove, is Heal with an automatic source. Lightroom's Remove (since Lightroom Classic 13.3)
+is content-aware and can use generative AI; BrookitePhoto's closest mode is Content-Aware (Fill), which uses PatchMatch
 completion.
 
-## 4. Why LightCraft's Heal feels different
+## 4. Why BrookitePhoto's Heal feels different
 
 Five mechanisms explain the difference. The first two matter most, because most photos have gradients and edges near a
 blemish.
 
-| What users see | Cause in LightCraft | Lightroom (published method) |
+| What users see | Cause in BrookitePhoto | Lightroom (published method) |
 | --- | --- | --- |
 | A faint disc or ring where the spot sits on a gradient | correction is a weighted average about one radius wide, not pinned to the edge | pinned to the edge value and slope |
 | A smudge pulled from something near the spot | the same band feeds every pixel of the patch | only boundary pixels matter, but a touching edge bleeds hard |
@@ -184,8 +184,8 @@ blemish.
 | The patch looks smoother than the grain around it | bilinear reads at fractional offsets average neighbouring pixels | not public |
 | Odd or bland automatic sources | 48 nearby candidates, scored on tone, on a 512 px copy; the score favours flat sources | searches the whole photo, prefers nearby |
 
-Two further differences affect expectations rather than pixels. LightCraft's "Remove" is a heal, while Lightroom's is
-content-aware. LightCraft's on-canvas feather circle is drawn at 0.5 r for the default feather, but the fall-off starts
+Two further differences affect expectations rather than pixels. BrookitePhoto's "Remove" is a heal, while Lightroom's is
+content-aware. BrookitePhoto's on-canvas feather circle is drawn at 0.5 r for the default feather, but the fall-off starts
 at 0.6 r.
 
 ## 5. Proposal
@@ -259,7 +259,7 @@ outlier boundary pixels, a soft form of Photoshop's selection rule, is worth tes
 | Slow solves on long brushed strokes (windows up to 8192 px) | coarse-to-fine solver; a size limit |
 | Detail gain amplifies noise | luminance-only gain clamped to 0.5–2× |
 | Colour shifts near black in log space | a floor on the log, plus tests on dark scenes |
-| Crash paths in a new solver | bounded loops, allocations sized by the box, NaN-free floor, per LightCraft's never-crash rules |
+| Crash paths in a new solver | bounded loops, allocations sized by the box, NaN-free floor, per BrookitePhoto's never-crash rules |
 
 ## What shipped in process V14
 

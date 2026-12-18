@@ -109,10 +109,10 @@ fn writer_camera_identity_tags_roundtrip() {
         (Some("Eastman Kodak"), Some("Eastman DCS Pro"), "Eastman Kodak Eastman DCS Pro"),
         (Some(""), Some("EOS R6"), "EOS R6"),
         (Some("Canon"), Some(""), "Canon"),
-        (Some(""), Some(""), "LightCraft"),
+        (Some(""), Some(""), "BrookitePhoto"),
         (None, Some("EOS R6"), "EOS R6"),
         (Some("Canon"), None, "Canon"),
-        (None, None, "LightCraft"),
+        (None, None, "BrookitePhoto"),
     ];
     for (make, model, unique) in cases {
         let mut raw = synthetic(16, 16, Some(Cfa::bayer("RGGB").unwrap()), 1);
@@ -1147,7 +1147,7 @@ fn two_samples_per_pixel_are_refused_not_a_panic() {
     assert_eq!(lightcraft_raw::demosaic(&n, Method::Ahd).data, vec![[0.1, 0.2, 0.2], [0.3, 0.4, 0.4]]);
 }
 
-/// DNGs LightCraft wrote before the writer anchored the pattern at the ActiveArea carry a bare "LightCraft" Software
+/// DNGs BrookitePhoto wrote before the writer anchored the pattern at the ActiveArea carry a bare "BrookitePhoto" Software
 /// tag and a sensor-origin pattern; they keep that reading, while the current writer marks its files differently.
 #[test]
 fn legacy_lightcraft_dng_keeps_the_sensor_anchored_pattern() {
@@ -1160,9 +1160,9 @@ fn legacy_lightcraft_dng_keeps_the_sensor_anchored_pattern() {
         raw.set(t::SOFTWARE, Value::Ascii(software.into()));
         decode(&dng(raw, ByteOrder::Little)).unwrap()
     };
-    assert_eq!(build("LightCraft").cfa.unwrap().name(), "GRBG");
+    assert_eq!(build("BrookitePhoto").cfa.unwrap().name(), "GRBG");
     assert_eq!(build("Adobe Photoshop Lightroom").cfa.unwrap().name(), "BGGR");
-    assert_ne!(lightcraft_raw::dngwrite::SOFTWARE, "LightCraft");
+    assert_ne!(lightcraft_raw::dngwrite::SOFTWARE, "BrookitePhoto");
 }
 
 /// The DJI compatibility fix in craft-raw #2042 must reach the application decoder,

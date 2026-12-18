@@ -10,7 +10,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: LightCraft version
+      label: BrookitePhoto version
       description: Copy the version from the About dialog, or give the commit hash for a source build.
     validations:
       required: true

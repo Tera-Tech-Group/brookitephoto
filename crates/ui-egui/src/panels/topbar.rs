@@ -159,7 +159,7 @@ fn filter_button(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, sr: Rec
     }
 }
 
-/// A top-bar icon on the framework's icon button: LightCraft's own vector artwork inside the SDK's face, so sensing,
+/// A top-bar icon on the framework's icon button: BrookitePhoto's own vector artwork inside the SDK's face, so sensing,
 /// keyboard activation, focus ring and accessibility come from the framework. `rest` and `hover` are the ink colours.
 /// Returns the response (`None` while only measuring) and whether the pass is a live one.
 #[allow(clippy::too_many_arguments)]
@@ -223,7 +223,6 @@ fn right_icons(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, full: Rec
         None => crate::i18n::tr("Import Photos…").to_string(),
     };
     for (id, icon, tip, cmd) in [
-        ("discord", Icon::Chat, "Join the ArtCraft community on Discord", "app.discord"),
         ("cloud", Icon::Cloud, cloud_tip, ""),
         ("help", Icon::Help, "Keyboard shortcuts", "app.shortcuts"),
         ("share", Icon::Share, "Export", "dialog.export"),
@@ -255,7 +254,7 @@ fn right_icons(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens, full: Rec
     x
 }
 
-/// LightCraft's original vector artwork at its own point size; the SDK owns the button and its focus ring.
+/// BrookitePhoto's original vector artwork at its own point size; the SDK owns the button and its focus ring.
 #[derive(craft::ui::contract::MemoProps)]
 struct BarGlyph {
     icon: Icon,
@@ -371,7 +370,7 @@ fn unsaved_tip(n: usize, e: &str) -> String {
     let s = crate::i18n::plural_s(n);
     let it = if n == 1 { "it" } else { "them" };
     crate::i18n::tr_format!(
-        "{n} change{} saved in memory but not written to disk: {e}\nLightCraft retries automatically; quitting now would lose {}.",
+        "{n} change{} saved in memory but not written to disk: {e}\nBrookitePhoto retries automatically; quitting now would lose {}.",
         s,
         it,
         e = e,

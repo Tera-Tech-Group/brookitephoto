@@ -330,13 +330,12 @@ const LAYOUT: &[(&str, &[&str])] = &[
     (
         "Help",
         &[
-            "app.discord",
             "app.feedback",
             "app.reportBug",
             "---",
             "app.website",
             "app.github",
-            "app.artcraft",
+            "app.norite",
             "---",
             "app.help",
             "app.whatsNew",
@@ -472,7 +471,7 @@ pub(crate) fn in_normal_album(app: &LightcraftApp) -> bool {
 }
 
 /// The Map view's commands, under Window ▸ Map's panel toggles (Lightroom Classic has a Map module
-/// with its own menus; LightCraft has one menu bar for every view, so they gather there, greyed
+/// with its own menus; BrookitePhoto has one menu bar for every view, so they gather there, greyed
 /// outside the Map view; View has no room left under the 40-row limit). Each item runs its
 /// command, as its key does (the keys shown are the Map view's: ⌘K, H, O, `\`, `=` / `-`).
 /// (After PR #921's map menu, Jason Baldwin.)

@@ -1,4 +1,4 @@
-//! The bridge to a host page (issue #2270): a same-origin page embeds LightCraft in an `<iframe>`
+//! The bridge to a host page (issue #2270): a same-origin page embeds BrookitePhoto in an `<iframe>`
 //! (`?host=parent`) or in its own document (`data-host="page"` on the canvas). The protocol is
 //! the one PdfCraft, GridCraft and DeckCraft speak, with `lightcraft:` message types:
 //!
@@ -9,7 +9,7 @@
 //!   `Uint8Array`. The photo is added to the library, as one dropped on the window is; `name`
 //!   gives the format (its extension), `photo.jpg` when missing.
 //! - `lightcraft:save` (to the parent): `{ name, bytes }` (a transferred `ArrayBuffer`) for every
-//!   file LightCraft would otherwise download: exports and the library backup (the preset, keyword
+//!   file BrookitePhoto would otherwise download: exports and the library backup (the preset, keyword
 //!   and curve file dialogs have no web implementation yet). The parent stores it and reports
 //!   failures itself.
 //! - `lightcraft:dirty` (to the parent): `{ dirty }` whenever unsaved changes appear or go away.
@@ -26,12 +26,12 @@
 //! Only the parent window on the page's own origin is heard or answered. A page whose origin is
 //! opaque (`"null"`: a sandboxed iframe, a `data:` page) gets no bridge at all, since every other
 //! opaque-origin window would then pass as the parent. A parent on another origin gets no bridge
-//! either: its `location` cannot be read, and exports keep downloading. There is no `docClosed`: LightCraft has a
+//! either: its `location` cannot be read, and exports keep downloading. There is no `docClosed`: BrookitePhoto has a
 //! library, not documents that close.
 //!
 //! ## `data-host="page"` — the page's own document
 //!
-//! A page can also run LightCraft in its own document, no iframe: the canvas opts in with
+//! A page can also run BrookitePhoto in its own document, no iframe: the canvas opts in with
 //! `data-host="page"`, and the same messages travel as DOM `CustomEvent`s on the canvas instead
 //! of `postMessage` — outward with the message's fields as the event's `detail`, inward as
 //! `lightcraft:open` and `lightcraft:cmd` events the page dispatches on the canvas. Events don't
@@ -187,9 +187,9 @@ pub const PAGE_HOST: &str = "page";
 /// goes out ([`Bridge::post`] and `save`, wasm32) and how one comes in ([`Bridge::listen`]).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {
-    /// `?host=parent`: the page framed LightCraft in an `<iframe>`; `postMessage`.
+    /// `?host=parent`: the page framed BrookitePhoto in an `<iframe>`; `postMessage`.
     Parent,
-    /// `data-host="page"`: the page runs LightCraft in its own document; DOM `CustomEvent`s.
+    /// `data-host="page"`: the page runs BrookitePhoto in its own document; DOM `CustomEvent`s.
     Page,
 }
 
@@ -308,7 +308,7 @@ mod bridge {
             Some(Self { transport: Transport::Parent { parent, origin }, incoming: Rc::default(), dirty: Rc::default() })
         }
 
-        /// The page bridge for `data-host="page"`: the host page runs LightCraft in its own
+        /// The page bridge for `data-host="page"`: the host page runs BrookitePhoto in its own
         /// document and hears the app's DOM `CustomEvent`s on this canvas.
         pub fn for_page(canvas: &web_sys::HtmlCanvasElement) -> Self {
             Self { transport: Transport::Page { canvas: canvas.clone() }, incoming: Rc::default(), dirty: Rc::default() }

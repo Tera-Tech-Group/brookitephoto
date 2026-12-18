@@ -1,5 +1,5 @@
 //! Settings › AI Agents: the shared Agents page (`craft::automation::ui::agents`) over the agent
-//! settings that `lightcraft-cli mcp` reads too ([`crate::agents::Agents`]). Unlike the other pages
+//! settings that `brookitephoto-cli mcp` reads too ([`crate::agents::Agents`]). Unlike the other pages
 //! no command reaches these settings, and control input (an agent's `ui.click`, `ui.type`,
 //! `ui.key`) can't change them either: an agent in the window must not change its own folders or
 //! port. A change applies at once, as on every Settings page.
@@ -16,12 +16,12 @@ pub(super) fn agents_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
     use craft::ui::patterns::preferences::SettingsDraft;
     use serde_json::{Value, json};
     if !app.agents.mcp_flag() {
-        // LightCraft had no agent consent of its own before the launcher's switch, so without the
+        // BrookitePhoto had no agent consent of its own before the launcher's switch, so without the
         // flag there is nothing to set here.
         hint(
             ui,
             t,
-            "AI apps reach the open LightCraft window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with LightCraft without a window.",
+            "AI apps reach the open BrookitePhoto window once ArtCraft Launcher › Settings › AI agents is available on this computer. Until then they work with BrookitePhoto without a window.",
         );
         return;
     }
@@ -51,7 +51,7 @@ pub(super) fn agents_tab(app: &mut LightcraftApp, ui: &mut egui::Ui, t: &Tokens)
     }
 }
 
-/// The page changed `settings`: saved for the app and `lightcraft-cli mcp`, unless control input
+/// The page changed `settings`: saved for the app and `brookitephoto-cli mcp`, unless control input
 /// reached the page while Settings is open (an agent or a script, not the person).
 #[cfg(not(target_arch = "wasm32"))]
 fn save(app: &mut LightcraftApp, settings: lightcraft_engine::agent_settings::AgentSettings) -> Result<(), String> {
@@ -76,14 +76,14 @@ mod tests {
     use craft::automation::agents::{AgentLink, AgentSwitch};
 
     /// A change control input made on the page is not saved; the person's own change is, for
-    /// `lightcraft-cli mcp` too.
+    /// `brookitephoto-cli mcp` too.
     #[test]
     fn control_input_does_not_change_the_agent_settings() {
         let dir = std::env::temp_dir().join(format!("lightcraft-agents-page-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let mut app = LightcraftApp::new(lightcraft_engine::Session::new(), crate::Services::default());
         app.agents =
-            crate::agents::Agents::new(AgentLink::new(Some(dir.clone()), "LightCraft test"), AgentSwitch::fixed(true, false), Some(dir.clone()));
+            crate::agents::Agents::new(AgentLink::new(Some(dir.clone()), "BrookitePhoto test"), AgentSwitch::fixed(true, false), Some(dir.clone()));
         let mut wider = app.agents.settings().clone();
         wider.read_root = "/everything".into();
 

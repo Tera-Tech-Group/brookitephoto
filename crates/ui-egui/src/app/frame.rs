@@ -206,7 +206,7 @@ impl LightcraftApp {
                 self.toast_for(
                     ctx,
                     crate::i18n::tr_format!(
-                        "The XMP sidecars of {n} photos couldn't be written (is their folder offline?). LightCraft keeps trying.",
+                        "The XMP sidecars of {n} photos couldn't be written (is their folder offline?). BrookitePhoto keeps trying.",
                         n = waiting
                     ),
                     8.0,
@@ -372,12 +372,12 @@ impl LightcraftApp {
         ctx.send_viewport_cmd(egui::ViewportCommand::Title(self.window_title()));
     }
 
-    /// "LightCraft — <library name>" (just the channel's name for a library that isn't saved).
+    /// "BrookitePhoto — <library name>" (just the channel's name for a library that isn't saved).
     pub fn window_title(&self) -> String {
         crate::channel::window_title(panels::settings::open_library_name(self).as_deref())
     }
 
-    /// The browser page's title: "<file name>[ •] — LightCraft" for the active photo (• while
+    /// The browser page's title: "<file name>[ •] — BrookitePhoto" for the active photo (• while
     /// `unsaved`: changes not yet written to storage), else the window title. The web build has no
     /// window for `ViewportCommand::Title`; a host embedding it reads this title to tell which
     /// document a drop opened and whether it is saved (issue #2397).

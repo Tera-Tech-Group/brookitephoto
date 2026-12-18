@@ -1,9 +1,9 @@
-# LightCraft in Indonesian
+# BrookitePhoto in Indonesian
 
 Choose **Settings → General → Language → Bahasa Indonesia**. The choice applies
 at once and is saved for the next launch (`language: "id"` in `ui.json`); the control command is
-`app.language.indonesian`. `LIGHTCRAFT_LANGUAGE` selects it for headless runs and accepts `id`, `id-ID`
-and `id_ID.UTF-8`; the saved value is always `id`. LightCraft does not follow the system language, for
+`app.language.indonesian`. `BROOKITEPHOTO_LANGUAGE` selects it for headless runs and accepts `id`, `id-ID`
+and `id_ID.UTF-8`; the saved value is always `id`. BrookitePhoto does not follow the system language, for
 Indonesian as for every other language.
 
 The Indonesian catalogs cover every plain and formats message the other catalogs have (2,258 + 297),

@@ -975,7 +975,7 @@ fn stage_cache_invalidates_wb_on_process_switch_and_undo() {
 }
 
 /// Every stored process number renders with a process this build knows: settings saved before
-/// process versions existed exactly as V1, and a number from a newer LightCraft exactly as the
+/// process versions existed exactly as V1, and a number from a newer BrookitePhoto exactly as the
 /// latest process here (`docs/process-versions.md`). Raw (base tone curve), camera-tone and
 /// rendered sources, plain and edited, 8-bit and 16-bit.
 #[test]

@@ -1,11 +1,11 @@
-//! LightCraft desktop app.
+//! BrookitePhoto desktop app.
 //!
 //! Usage: `lightcraft [--library DIR | --memory] [--no-demo] [--no-update-check] [--control <port>] [files or folders…]`
 //!
 //! The library (catalog, presets, thumbnail cache) lives in `--library DIR`, else
-//! `$LIGHTCRAFT_LIBRARY`, else — with Settings ▸ General ▸ At launch set to *Ask me*, or Alt/Option
+//! `$BROOKITEPHOTO_LIBRARY`, else — with Settings ▸ General ▸ At launch set to *Ask me*, or Alt/Option
 //! held as the window appears — the one chosen in a list of the recent libraries, else the library
-//! last opened, else `~/Pictures/LightCraft Library`
+//! last opened, else `~/Pictures/BrookitePhoto Library`
 //! ([`lightcraft_ui_egui::panels::library_problem::launch_plan`]); a new library starts with the
 //! procedural demo photos unless `--no-demo` or files are given. Files and folders on the command
 //! line are imported (duplicates are skipped). `--memory` runs an in-memory session that writes
@@ -13,13 +13,13 @@
 //! that can't be opened is never replaced silently: the window says why and asks what to do
 //! (`lightcraft_ui_egui::panels::library_problem`).
 //!
-//! `--control <port>` (or `LIGHTCRAFT_CONTROL_PORT`) starts a localhost JSON-lines control server:
+//! `--control <port>` (or `BROOKITEPHOTO_CONTROL_PORT`) starts a localhost JSON-lines control server:
 //! `{"id":1,"method":"ui.inspect","params":{}}` → `{"id":1,"ok":true,"result":…}`.
 //! See `lightcraft_ui_egui::control` for the methods.
 //!
 //! On Windows, release builds are GUI-subsystem programs: launching the app opens no console
 //! window (issue #7). Their `--help` / `--version` output and diagnostics then have no console to
-//! go to; use `lightcraft-cli` (a console program) from a terminal, or a debug build.
+//! go to; use `brookitephoto-cli` (a console program) from a terminal, or a debug build.
 #![cfg_attr(all(target_os = "windows", not(debug_assertions)), windows_subsystem = "windows")]
 #![forbid(unsafe_code)]
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -92,13 +92,13 @@ use prefs::{load_prefs_at, write_atomic};
 use session::{open_session, services};
 
 /// Reverse-DNS app id of the selected channel: Wayland app id, `.desktop` file and icon name
-/// (see [`lightcraft_ui_egui::channel`]). Stable keeps `ai.storyteller.lightcraft` byte for byte.
+/// (see [`lightcraft_ui_egui::channel`]). Stable keeps `studio.norite.brookitephoto` byte for byte.
 fn app_id() -> &'static str {
     lightcraft_ui_egui::channel::app_id()
 }
 
 /// Agents in the open window: while the ArtCraft Launcher's switch (Settings › AI agents) names
-/// LightCraft, the agent link serves the control channel for `lightcraft-cli mcp` and publishes
+/// BrookitePhoto, the agent link serves the control channel for `brookitephoto-cli mcp` and publishes
 /// `agent-connection.json` in the settings folder (`lightcraft_ui_egui::agents`). `--control`
 /// manages its own server for the whole run instead. Nightly is not the app the launcher's switch
 /// names and has no control server, so it takes no agents this way.
@@ -114,7 +114,7 @@ fn agents(control_port: Option<u16>, ctx: &egui::Context) -> lightcraft_ui_egui:
     let switch = AgentSwitch::watch(LAUNCHER_APP_ID, move || wake.request_repaint());
     match control_port {
         Some(port) => Agents::managed_by_launch(port, switch, settings_dir),
-        None => Agents::new(AgentLink::new(settings_dir.clone(), format!("LightCraft {}", env!("CARGO_PKG_VERSION"))), switch, settings_dir),
+        None => Agents::new(AgentLink::new(settings_dir.clone(), format!("BrookitePhoto {}", env!("CARGO_PKG_VERSION"))), switch, settings_dir),
     }
 }
 
@@ -122,9 +122,9 @@ fn agents(control_port: Option<u16>, ctx: &egui::Context) -> lightcraft_ui_egui:
 /// gets the version with Apple's transparent margin so it sits right among the other Dock icons.
 fn app_icon() -> egui::IconData {
     #[cfg(target_os = "macos")]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/lightcraft-macos-512.png");
+    let png: &[u8] = include_bytes!("../../../assets/app-icon/brookitephoto-macos-512.png");
     #[cfg(not(target_os = "macos"))]
-    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/ai.storyteller.lightcraft.png");
+    let png: &[u8] = include_bytes!("../../../assets/app-icon/hicolor/256x256/apps/studio.norite.brookitephoto.png");
     eframe::icon_data::from_png_bytes(png).unwrap_or_default()
 }
 
@@ -384,13 +384,13 @@ fn refusal_dialog(flavor: build_flavor::BuildFlavor, desktop_session: bool, maco
 /// A launcher script has no terminal: say why it refused, in a native dialog on a Windows or
 /// X11/Wayland desktop session. macOS gets the console line only (`refusal_dialog`).
 fn report_launch_profile_error(error: &str) {
-    eprintln!("LightCraft launch profile: {error}");
+    eprintln!("BrookitePhoto launch profile: {error}");
     let desktop_session = cfg!(windows)
         || cfg!(target_os = "macos")
         || (cfg!(target_os = "linux") && ["DISPLAY", "WAYLAND_DISPLAY"].into_iter().any(|key| std::env::var_os(key).is_some_and(|v| !v.is_empty())));
     if refusal_dialog(build_flavor::COMPILED, desktop_session, cfg!(target_os = "macos")) {
         if let Err(error) = initialize_nightly_process_identity() {
-            eprintln!("LightCraft launch profile: {error}");
+            eprintln!("BrookitePhoto launch profile: {error}");
             return;
         }
         let _ = rfd::MessageDialog::new()
@@ -424,7 +424,7 @@ fn prepare_launch() -> Option<Vec<String>> {
     // A bare nightly version query needs no profile directory or home environment.
     if nightly_build && matches!(argv.as_slice(), [arg] if arg == "--version" || arg == "-V") {
         use std::io::Write as _;
-        let _ = writeln!(std::io::stdout(), "LightCraft {}", build_flavor::version(build_flavor::COMPILED, env!("LIGHTCRAFT_BUILT_VERSION")));
+        let _ = writeln!(std::io::stdout(), "BrookitePhoto {}", build_flavor::version(build_flavor::COMPILED, env!("LIGHTCRAFT_BUILT_VERSION")));
         return None;
     }
     let early = launch_profile::prepare(build_flavor::COMPILED, argv).unwrap_or_else(|error| {
@@ -434,7 +434,7 @@ fn prepare_launch() -> Option<Vec<String>> {
     if early.is_version_query() {
         use std::io::Write as _;
         if nightly_build {
-            let _ = writeln!(std::io::stdout(), "LightCraft {}", build_flavor::version(build_flavor::COMPILED, env!("LIGHTCRAFT_BUILT_VERSION")));
+            let _ = writeln!(std::io::stdout(), "BrookitePhoto {}", build_flavor::version(build_flavor::COMPILED, env!("LIGHTCRAFT_BUILT_VERSION")));
         } else {
             let _ = writeln!(std::io::stdout(), "lightcraft {}", env!("CARGO_PKG_VERSION"));
         }
@@ -539,7 +539,7 @@ fn main() -> eframe::Result {
     let mut control_port = if nightly {
         None
     } else {
-        control_port_from("LIGHTCRAFT_CONTROL_PORT", std::env::var("LIGHTCRAFT_CONTROL_PORT").ok().filter(|v| !v.is_empty()))
+        control_port_from("BROOKITEPHOTO_CONTROL_PORT", std::env::var("BROOKITEPHOTO_CONTROL_PORT").ok().filter(|v| !v.is_empty()))
     };
     // The selected profile's arguments (Stable's are the same ones the process was started with).
     let (files, control, library_dir, seed_demo, in_memory, skip_update_check) = match app_command(&args, nightly) {
@@ -555,7 +555,7 @@ fn main() -> eframe::Result {
             return Ok(());
         }
         Err(problem) => {
-            eprintln!("lightcraft: {problem}\n\n{HELP}");
+            eprintln!("brookitephoto: {problem}\n\n{HELP}");
             std::process::exit(2);
         }
     };
@@ -564,7 +564,7 @@ fn main() -> eframe::Result {
         control_port = control_port_from("--control", Some(value));
     }
     // Like the log file, after the arguments: `--version`, `--help` and a usage error create no
-    // portable `LightCraftData` folder for the crash log (a panic until here still reaches
+    // portable `BrookitePhotoData` folder for the crash log (a panic until here still reaches
     // standard error).
     install_panic_hooks(logger, in_memory);
     MEMORY_SESSION.store(in_memory, std::sync::atomic::Ordering::Relaxed);
@@ -576,7 +576,7 @@ fn main() -> eframe::Result {
         match log_dir().filter(|_| !in_memory) {
             Some(dir) => match logger.attach_dir(&dir) {
                 Ok(path) => {
-                    log::info!("LightCraft {}, log file {}", env!("CARGO_PKG_VERSION"), path.display());
+                    log::info!("BrookitePhoto {}, log file {}", env!("CARGO_PKG_VERSION"), path.display());
                     log_file = Some(path);
                 }
                 // The file sink has given up by now, so this goes to standard error only.
@@ -595,8 +595,8 @@ fn main() -> eframe::Result {
     // root, and a whole drive or home folder is not walked (issue #374)
     let LaunchArgs { files, library: launch_library, notices: launch_notices } = launch_imports(&files);
     // a library double-clicked (its catalog.snap or folder) is the one that opens, not the last one
-    // used; --library and LIGHTCRAFT_LIBRARY still win
-    let env_library: Option<std::path::PathBuf> = std::env::var_os("LIGHTCRAFT_LIBRARY").filter(|p| !p.is_empty()).map(Into::into);
+    // used; --library and BROOKITEPHOTO_LIBRARY still win
+    let env_library: Option<std::path::PathBuf> = std::env::var_os("BROOKITEPHOTO_LIBRARY").filter(|p| !p.is_empty()).map(Into::into);
     let (library_dir, opened_by_argument) = launch_library_choice(library_dir, env_library.as_ref(), launch_library);
     // the library a GPU-loss restart opens again (the environment's passes on by itself)
     let restart_library = library_dir.clone();
@@ -608,7 +608,7 @@ fn main() -> eframe::Result {
     if let Some(ui) = &prefs {
         lightcraft_ui_egui::i18n::set_language(ui.language);
     }
-    // --library, else LIGHTCRAFT_LIBRARY, else the list of recent libraries if Settings say Ask
+    // --library, else BROOKITEPHOTO_LIBRARY, else the list of recent libraries if Settings say Ask
     // me, else the library last opened from Settings, else the default location
     let launch = lightcraft_ui_egui::panels::library_problem::launch_plan(
         in_memory,
@@ -641,7 +641,7 @@ fn main() -> eframe::Result {
     let crash_notice_shown = gpu_crash.is_some();
     let gpu_on = gpu_preference && gpu_crash.is_none() && older_amd.is_none();
     // `cpu_only` for a renderer retry: the GPU is off for a crash or loss marker removed above, or
-    // because the relaunch that started this process set `LIGHTCRAFT_GPU=0` (children no longer
+    // because the relaunch that started this process set `BROOKITEPHOTO_GPU=0` (children no longer
     // inherit it, so the retry has to set it again)
     let gpu_off_unsaved = gpu_crash.is_some() || older_amd.is_some() || relaunch_env.relaunch_set_gpu_off;
     lightcraft_engine::gpu::set_enabled(gpu_on);
@@ -654,7 +654,7 @@ fn main() -> eframe::Result {
     let window_gpu::Chosen { renderer, wgpu_options, which: window_renderer, notice: window_notice } = window_gpu::choose(&win_files, compose_window);
     win_files.arm(window_renderer);
     let win_files_app = win_files.clone();
-    // the window came up: a failure after this is LightCraft stopping, not a start that failed
+    // the window came up: a failure after this is BrookitePhoto stopping, not a start that failed
     let came_up = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
     let came_up_app = came_up.clone();
     // Nightly session health: after the profile is validated and before the window loop, so an
@@ -687,7 +687,7 @@ fn main() -> eframe::Result {
             .with_titlebar_shown(false)
             .with_title_shown(false)
             .with_icon(app_icon())
-            // Wayland matches the window to packaging/linux/ai.storyteller.lightcraft.desktop by this id
+            // Wayland matches the window to packaging/linux/studio.norite.brookitephoto.desktop by this id
             .with_app_id(app_id()),
         wgpu_options,
         ..Default::default()
@@ -697,10 +697,10 @@ fn main() -> eframe::Result {
     #[cfg(all(unix, not(target_os = "macos")))]
     let mut options = options;
     // winit has no file drag-and-drop on Wayland (only on X11), so dropping files from the file
-    // manager showed a "no" cursor. Run through XWayland when it's there; LIGHTCRAFT_WAYLAND=1
+    // manager showed a "no" cursor. Run through XWayland when it's there; BROOKITEPHOTO_WAYLAND=1
     // keeps the native Wayland backend.
     #[cfg(all(unix, not(target_os = "macos")))]
-    if std::env::var_os("DISPLAY").is_some() && std::env::var_os("LIGHTCRAFT_WAYLAND").is_none() {
+    if std::env::var_os("DISPLAY").is_some() && std::env::var_os("BROOKITEPHOTO_WAYLAND").is_none() {
         options.event_loop_builder = Some(Box::new(|b| {
             use winit::platform::x11::EventLoopBuilderExtX11;
             b.with_x11();
@@ -715,9 +715,9 @@ fn main() -> eframe::Result {
                 win_files_app.started(window_renderer);
                 came_up_app.store(true, std::sync::atomic::Ordering::Relaxed);
                 let (mut session, mut problem) = open_session(in_memory, &launch, seed_demo && files.is_empty());
-                // AI masks: the SAM 3 checkpoint (facebook/sam3) in <config>/models/sam3, or LIGHTCRAFT_SAM3_DIR
+                // AI masks: the SAM 3 checkpoint (facebook/sam3) in <config>/models/sam3, or BROOKITEPHOTO_SAM3_DIR
                 // (never required: without it, AI masks offer to download it; see docs/ai-masks.md)
-                // and the user's own download locations, one base URL per line (LIGHTCRAFT_SAM3_MIRRORS too)
+                // and the user's own download locations, one base URL per line (BROOKITEPHOTO_SAM3_MIRRORS too)
                 session = session.with_default_sam3_model();
                 // HDR display: SDR unless the surface, platform and display all allow HDR
                 hdr_display::report(cc.wgpu_render_state.as_ref().map(|r| r.target_format));
@@ -725,7 +725,7 @@ fn main() -> eframe::Result {
                 #[cfg(target_os = "macos")]
                 {
                     // The SDK needs the same menu choice at install time as the desktop host uses below.
-                    app.native_menu = std::env::var_os("LIGHTCRAFT_NO_NATIVE_MENU").is_none();
+                    app.native_menu = std::env::var_os("BROOKITEPHOTO_NO_NATIVE_MENU").is_none();
                 }
                 app.try_install_framework(&cc.egui_ctx)?;
                 if let Some(ui) = prefs {
@@ -749,13 +749,13 @@ fn main() -> eframe::Result {
                 if session_broken {
                     app.notices.push(Notice::new(
                         notices::CRASH_REPORTING_UNAVAILABLE,
-                        "LightCraft Nightly could not record this session's exit, so an unexpected close will not be reported next time.",
+                        "BrookitePhoto Nightly could not record this session's exit, so an unexpected close will not be reported next time.",
                     ));
                 }
                 if previous_nightly_unclean {
                     app.notices.push(Notice::new(
                         notices::CLOSED_UNEXPECTEDLY,
-                        "LightCraft Nightly closed unexpectedly last time. The library kept its recovery records, so reopen it to see what was saved.",
+                        "BrookitePhoto Nightly closed unexpectedly last time. The library kept its recovery records, so reopen it to see what was saved.",
                     ));
                     notice_shown_in_callback.store(true, std::sync::atomic::Ordering::Relaxed);
                 }
@@ -823,13 +823,13 @@ fn main() -> eframe::Result {
                     start_launch_files(&mut app, files);
                 }
                 // native menu bar generated from the command registry (macOS; elsewhere the menus are
-                // drawn in the window's top bar). LIGHTCRAFT_NO_NATIVE_MENU=1 keeps the in-window menus.
+                // drawn in the window's top bar). BROOKITEPHOTO_NO_NATIVE_MENU=1 keeps the in-window menus.
                 #[cfg(target_os = "macos")]
                 let menu = app.native_menu.then(|| native_menu::NativeMenu::install(&mut app, &cc.egui_ctx));
                 // the GPU renderer on the window's device, when GPU rendering is on
-                // (LIGHTCRAFT_GPU_WINDOW=0: a device of its own, renders read back - for comparison or a driver
+                // (BROOKITEPHOTO_GPU_WINDOW=0: a device of its own, renders read back - for comparison or a driver
                 // that misbehaves with compute and drawing on one device)
-                let window_device = std::env::var_os("LIGHTCRAFT_GPU_WINDOW").is_none_or(|v| v != "0");
+                let window_device = std::env::var_os("BROOKITEPHOTO_GPU_WINDOW").is_none_or(|v| v != "0");
                 let window_textures =
                     cc.wgpu_render_state.as_ref().filter(|_| gpu_on && window_device).map(|rs| adopt_window_device(rs, &cc.egui_ctx));
                 Ok(Box::new(App(
@@ -844,7 +844,7 @@ fn main() -> eframe::Result {
         )
     }));
     if came_up.load(std::sync::atomic::Ordering::Relaxed) {
-        // the window was up: a panic that escaped it now is LightCraft stopping, typically the
+        // the window was up: a panic that escaped it now is BrookitePhoto stopping, typically the
         // window's renderer after the graphics driver reset the GPU (issue #1337: egui-wgpu panics
         // on the lost device). Not a failed start: no other renderer is tried, and the message
         // says what happened. The panic names a lost device when the window's own device was
@@ -874,7 +874,7 @@ fn main() -> eframe::Result {
             let finish = || nightly_session::finish_once(&session_state, notice_shown.load(std::sync::atomic::Ordering::Relaxed));
             // Not while launch files wait for the library chooser: the restart would drop them, and
             // choosing a library afterwards would import nothing. Without a marker on disk
-            // (`LIGHTCRAFT_NO_PREFS`, a failed write) the restart is told to use the CPU itself.
+            // (`BROOKITEPHOTO_NO_PREFS`, a failed write) the restart is told to use the CPU itself.
             let files_held = LAUNCH_FILES_HELD.load(std::sync::atomic::Ordering::Relaxed);
             let too_soon = lost_again_too_soon(relaunch_env.after_gpu_lost, started_at.elapsed());
             if window_lost.is_some() && too_soon {
@@ -904,7 +904,7 @@ fn main() -> eframe::Result {
         // session instead of joining this one's doomed record as a secondary.
         let finish = || nightly_session::finish_once(&session_state, notice_shown.load(std::sync::atomic::Ordering::Relaxed));
         if window_gpu::relaunch_after_failure(&win_files, gpu_off_unsaved, finish) {
-            log::error!("LightCraft could not open its window with {}: {e}; trying the next renderer", window_renderer.name());
+            log::error!("BrookitePhoto could not open its window with {}: {e}; trying the next renderer", window_renderer.name());
             return Ok(());
         }
         startup_failed(&e.to_string(), log_file.as_deref());
@@ -946,7 +946,7 @@ mod tests;
 #[cfg(all(test, not(target_os = "macos")))]
 #[test]
 fn native_exit_drains_the_final_owned_output_before_shutdown() {
-    if std::env::var_os("LIGHTCRAFT_TEST_COMPLETION_EXIT").is_some() {
+    if std::env::var_os("BROOKITEPHOTO_TEST_COMPLETION_EXIT").is_some() {
         let ctx = egui::Context::default();
         let inner = LightcraftApp::new(Session::new(), Services::default());
         inner.install_framework(&ctx);
@@ -966,8 +966,8 @@ fn native_exit_drains_the_final_owned_output_before_shutdown() {
     // Shutdown is process-global: isolate it just like the existing native on_exit tests.
     let output = std::process::Command::new(std::env::current_exe().unwrap())
         .args(["--exact", "native_exit_drains_the_final_owned_output_before_shutdown", "--nocapture"])
-        .env("LIGHTCRAFT_TEST_COMPLETION_EXIT", "1")
-        .env("LIGHTCRAFT_NO_PREFS", "1")
+        .env("BROOKITEPHOTO_TEST_COMPLETION_EXIT", "1")
+        .env("BROOKITEPHOTO_NO_PREFS", "1")
         .output()
         .unwrap();
     assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stdout));

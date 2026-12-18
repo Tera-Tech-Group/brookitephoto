@@ -7,7 +7,7 @@
 //! so no name or path can change what the script does and nothing needs escaping.
 //!
 //! This sends Apple Events to Photos' import command; it does not synthesize keystrokes or clicks.
-//! The first time, macOS asks the user whether LightCraft may control Photos (System Settings ›
+//! The first time, macOS asks the user whether BrookitePhoto may control Photos (System Settings ›
 //! Privacy & Security › Automation). A packaged app needs the `com.apple.security.automation.
 //! apple-events` entitlement and an `NSAppleEventsUsageDescription` for that (packaging/macos).
 //!
@@ -38,7 +38,7 @@ use crate::activity::{Activity, Cancel, TaskGuard};
 /// folders are never used. None there: a new top-level album is made. More than one: nothing is
 /// imported (error [`AMBIGUOUS_ALBUM`]).
 pub const SCRIPT: &str = r#"on run argv
-	if (count of argv) < 3 then error "LightCraft: no files to import" number -50
+	if (count of argv) < 3 then error "BrookitePhoto: no files to import" number -50
 	set albumName to item 2 of argv
 	set mediaFiles to {}
 	repeat with i from 3 to (count of argv)
@@ -63,7 +63,7 @@ pub const SCRIPT: &str = r#"on run argv
 					end considering
 					if sameName and candidateParent is missing value then set end of topLevel to contents of candidate
 				end repeat
-				if (count of topLevel) > 1 then error "LightCraft: several top-level albums have this name" number 23601
+				if (count of topLevel) > 1 then error "BrookitePhoto: several top-level albums have this name" number 23601
 				if (count of topLevel) is 1 then
 					set targetAlbum to item 1 of topLevel
 				else
@@ -123,7 +123,7 @@ pub fn check_album(album: &str) -> Result<(), String> {
 /// Why there is no Photos runner in this session.
 pub fn unavailable() -> &'static str {
     if cfg!(target_os = "macos") {
-        "Apple Photos isn't connected in this session (it is in the desktop app and lightcraft-cli)"
+        "Apple Photos isn't connected in this session (it is in the desktop app and brookitephoto-cli)"
     } else {
         "Apple Photos is only available on macOS"
     }
@@ -181,8 +181,8 @@ fn error_number(stderr: &str) -> Option<i64> {
 /// What to tell the user when osascript failed importing into `album`.
 pub fn explain(out: &Output, album: &str) -> String {
     match error_number(&out.stderr) {
-        Some(-1743 | -1744) => "LightCraft isn't allowed to control Photos. Allow it in System Settings › Privacy & Security › Automation \
-             (turn on Photos under LightCraft, or under your terminal app for lightcraft-cli), then try again."
+        Some(-1743 | -1744) => "BrookitePhoto isn't allowed to control Photos. Allow it in System Settings › Privacy & Security › Automation \
+             (turn on Photos under BrookitePhoto, or under your terminal app for brookitephoto-cli), then try again."
             .into(),
         Some(-600 | -10810 | -10814) => "Apple Photos couldn't be found or opened on this Mac.".into(),
         Some(-128) => "The import was cancelled in Photos.".into(),
@@ -491,7 +491,7 @@ impl Imports {
         self.wait_idle_within(WaitLimits::default())
     }
 
-    /// Wait until no import is reserved or running: a process about to end (lightcraft-cli, an
+    /// Wait until no import is reserved or running: a process about to end (brookitephoto-cli, an
     /// MCP server at EOF, a snapshot script) calls this so it never abandons osascript or an
     /// import's result. The deadline follows the job as it goes: while an export still writes
     /// the files it reserved the import for, `limits.writing` from the start of the wait; once
@@ -532,7 +532,7 @@ pub struct WaitLimits {
 }
 
 impl Default for WaitLimits {
-    /// An hour of writing (what `lightcraft-cli snapshot` gives a background export), then the
+    /// An hour of writing (what `brookitephoto-cli snapshot` gives a background export), then the
     /// import's osascript limit ([`timeout_for`], at most two hours) and half a minute; three hours
     /// and a minute in all.
     fn default() -> Self {
@@ -541,7 +541,7 @@ impl Default for WaitLimits {
 }
 
 impl crate::Session {
-    /// Before a front end without a window ends (lightcraft-cli, the MCP server, a headless
+    /// Before a front end without a window ends (brookitephoto-cli, the MCP server, a headless
     /// snapshot), on every exit path: wait for an Apple Photos import still reserved or running
     /// (`export.addToPhotos {wait: false}`, a background export still writing), bounded
     /// ([`Imports::wait_idle`], [`WaitLimits::default`]), so the process never abandons osascript

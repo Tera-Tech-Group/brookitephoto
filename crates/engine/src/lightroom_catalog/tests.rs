@@ -80,7 +80,7 @@ fn a_catalog_original_that_is_not_a_photo_file_is_not_imported() {
     assert_eq!(r["photos"], 2, "only the real master and its copy: {r}");
     assert!(s.catalog.photos().all(|p| !matches!(&p.source, Source::File { path } if path.ends_with(".exe"))), "the program was catalogued");
     let warnings = r["warnings"].to_string();
-    assert!(warnings.contains("payload.exe") && warnings.contains("file types LightCraft reads"), "{warnings}");
+    assert!(warnings.contains("payload.exe") && warnings.contains("file types BrookitePhoto reads"), "{warnings}");
     assert!(warnings.contains("image 4: not imported"), "the virtual copy of the refused original goes with it: {warnings}");
 }
 
@@ -1020,7 +1020,7 @@ fn warnings_naming(r: &Value, album: &str) -> Vec<String> {
 fn album_named<'a>(s: &'a crate::Session, name: &str) -> &'a lightcraft_catalog::Album {
     s.catalog.albums().find(|a| a.name == name).unwrap_or_else(|| panic!("no album {name}"))
 }
-/// A LightCraft album nests only in a folder. A collection Lightroom keeps inside a plain collection used to fail the
+/// A BrookitePhoto album nests only in a folder. A collection Lightroom keeps inside a plain collection used to fail the
 /// whole batch with "parent must be an existing folder", taking every album with it (#2165, #2532).
 #[test]
 fn a_collection_inside_a_plain_collection_joins_the_set_above_it() {
@@ -1346,7 +1346,7 @@ fn catalog_crops_without_has_crop_are_imported() {
     assert_eq!(crop["rect"]["y1"], 1.0);
     assert_eq!(crop["angle"], 0.0);
     assert!(!unknown.iter().any(|k| k.starts_with("CropLeft")), "{unknown:?}");
-    // an angle alone still means a crop (Lightroom's angle turns the other way to LightCraft's)
+    // an angle alone still means a crop (Lightroom's angle turns the other way to BrookitePhoto's)
     let (partial, unknown) =
         mapped_settings("s = { CropAngle = -1.5 }", crate::crs::Target::RawAbsolute, 1.5, Orientation::Normal, 1.5, Orientation::Normal).unwrap();
     assert_eq!(partial["crop"]["geometry"]["angle"], 1.5);
@@ -1560,7 +1560,7 @@ fn inverted_radial_with_flipped_false_is_inverted_once_on_import() {
     assert_eq!((c["invert"].as_bool(), c["shape"]["invert"].as_bool()), (Some(true), Some(false)), "{c}");
 }
 
-/// The `crs` corners and angle Lightroom would store for LightCraft crop `g` on a stored image
+/// The `crs` corners and angle Lightroom would store for BrookitePhoto crop `g` on a stored image
 /// of aspect `w` (height 1) shown with orientation `o`.
 fn lightroom_crop(g: CropGeometry, o: Orientation, w: f64) -> String {
     let (ow, oh) = if o.swaps_axes() { (1.0, w) } else { (w, 1.0) };
@@ -1862,7 +1862,7 @@ fn catalog_xmp_masks_follow_the_photo_orientation() {
 }
 
 /// A photo already in the library keeps its Rotate Left / Right on update, so the catalog's masks
-/// go through it too: an upright (`AB`) photo turned right in LightCraft gets its gradient turned.
+/// go through it too: an upright (`AB`) photo turned right in BrookitePhoto gets its gradient turned.
 #[test]
 fn updated_masks_follow_the_rotation_kept_from_the_library() {
     let mut data = sample();

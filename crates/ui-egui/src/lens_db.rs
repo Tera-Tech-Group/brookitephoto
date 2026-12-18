@@ -67,7 +67,7 @@ pub(crate) fn download(app: &mut LightcraftApp, dir: &std::path::Path, mirrors: 
 
 /// Settings' Download Lens Database: into the app's own folder, from the usual mirrors.
 pub fn download_default(app: &mut LightcraftApp) -> Result<(), String> {
-    let dir = lensfun_download::default_dir().ok_or("this computer has no folder for LightCraft's data")?;
+    let dir = lensfun_download::default_dir().ok_or("this computer has no folder for BrookitePhoto's data")?;
     download(app, &dir, lensfun_download::mirrors())
 }
 
@@ -78,7 +78,7 @@ pub fn offer(ui: &mut egui::Ui) {
     ui.add_space(4.0);
     ui.add(
         egui::Label::new(crate::i18n::tr_format!(
-            "LightCraft can correct distortion and vignetting for many lenses using the open lens database (lensfun, about {size} MB).",
+            "BrookitePhoto can correct distortion and vignetting for many lenses using the open lens database (lensfun, about {size} MB).",
             size = lensfun_download::download_megabytes()
         ))
         .wrap(),
@@ -201,12 +201,12 @@ pub fn readout(app: &LightcraftApp, p: &lightcraft_catalog::Photo) -> String {
                     crate::i18n::tr("Lens profiles apply to raw files only. Any correction the camera made is already in this image.").to_string()
                 }
                 Some(NoProfile::PreviewOnly) => {
-                    crate::i18n::tr("Lens profiles apply to raws LightCraft develops. This one is shown from its embedded preview.").to_string()
+                    crate::i18n::tr("Lens profiles apply to raws BrookitePhoto develops. This one is shown from its embedded preview.").to_string()
                 }
                 Some(NoProfile::Video) => crate::i18n::tr("Lens profiles apply to photos only.").to_string(),
                 _ if app.session.lensfun.running() => crate::i18n::tr("Downloading the lens database…").to_string(),
                 _ if matches!(app.session.lensfun.state(), lensfun_download::State::Failed(_)) && lens_profiles::database().is_none() => {
-                    crate::i18n::tr("The lens database could not be downloaded. LightCraft tries again the next time it starts.").to_string()
+                    crate::i18n::tr("The lens database could not be downloaded. BrookitePhoto tries again the next time it starts.").to_string()
                 }
                 Some(NoProfile::NoLens) => crate::i18n::tr("This file names no lens.").to_string(),
                 Some(NoProfile::NotFound(lens)) => crate::i18n::tr_format!("No lens profile found for {}.", lens),
@@ -241,7 +241,7 @@ mod tests {
         assert_eq!(super::readout(&app, &p), "Profile: from the file (the camera's own correction)");
         p.meta.lens = "EF70-200mm f/2.8L IS II USM".into();
         p.embedded_lens = Some(Box::new(EmbeddedLens { source: LensSource::Database, ..Default::default() }));
-        // the database's name for it, or the file's own without a database (LIGHTCRAFT_LENSFUN_DIR may be set)
+        // the database's name for it, or the file's own without a database (BROOKITEPHOTO_LENSFUN_DIR may be set)
         let r = super::readout(&app, &p);
         assert!(r.starts_with("Profile: ") && r.contains("70-200mm f/2.8L IS II USM") && r.ends_with(" (lens database)"), "{r}");
     }
@@ -283,7 +283,7 @@ mod tests {
         }
         assert!(matches!(app.session.lensfun.state(), lightcraft_engine::lensfun_download::State::Failed(_)), "{:?}", app.session.lensfun.state());
         if lightcraft_engine::lens_profiles::database().is_none() {
-            assert_eq!(super::readout(&app, &p), "The lens database could not be downloaded. LightCraft tries again the next time it starts.");
+            assert_eq!(super::readout(&app, &p), "The lens database could not be downloaded. BrookitePhoto tries again the next time it starts.");
         }
         let _ = std::fs::remove_dir_all(&root);
     }

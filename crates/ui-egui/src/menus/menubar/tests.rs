@@ -500,7 +500,7 @@ fn open_log_folder_reveals_the_hosts_log_file() {
     assert!(!crate::menus::ui_enabled(&app, "app.openLogFolder"));
     assert!(run_item(&mut app, "app.openLogFolder", Value::Null).is_err());
     assert!(shown.lock().unwrap().is_empty());
-    let log = "/home/a/.config/lightcraft/logs/lightcraft.log";
+    let log = "/home/a/.config/brookitephoto/logs/brookitephoto.log";
     app.services.log_file = Some(log.into());
     assert!(crate::menus::ui_enabled(&app, "app.openLogFolder"));
     assert!(matches!(find(&help(&app), "app.openLogFolder"), Some(MenuNode::Item { enabled: true, .. })));

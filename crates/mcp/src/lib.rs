@@ -1,7 +1,7 @@
-//! LightCraft's MCP server.
+//! BrookitePhoto's MCP server.
 //!
 //! [Model Context Protocol](https://modelcontextprotocol.io) over stdio: newline-delimited
-//! JSON-RPC 2.0, hand-written (no async runtime). The server exposes LightCraft as MCP tools and
+//! JSON-RPC 2.0, hand-written (no async runtime). The server exposes BrookitePhoto as MCP tools and
 //! resources and forwards everything to a [`Backend`]:
 //!
 //! - [`Remote`] talks to a running desktop app through its loopback JSON-lines control channel
@@ -11,8 +11,8 @@
 //!   control-channel method names itself (rendering with the engine's pipeline and encoding with
 //!   `lightcraft-codecs`), so agents can develop photos and look at the result without a window.
 //!
-//! - [`live::Live`] (plain `lightcraft-cli mcp` with the suite's `AI-MCP` flag) sends each call to
-//!   the open window while the ArtCraft Launcher's switch lets agents use LightCraft, found through
+//! - [`live::Live`] (plain `brookitephoto-cli mcp` with the suite's `AI-MCP` flag) sends each call to
+//!   the open window while the ArtCraft Launcher's switch lets agents use BrookitePhoto, found through
 //!   the connection file the app publishes, and otherwise to a [`Headless`] session.
 //!
 //! Entry points: [`Server::serve_stdio`] (process stdin), [`Server::serve`] (caller-managed

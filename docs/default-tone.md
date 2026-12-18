@@ -3,14 +3,14 @@
 > **Changes:** [revision history](#revision-history)
 
 Process V18 gives a raw rendered through a camera profile without a tone curve of its own the base tone Lightroom
-gives it, with LightCraft's own curve fitted to measurements of Camera Raw's output. V1 to V17 are unchanged
+gives it, with BrookitePhoto's own curve fitted to measurements of Camera Raw's output. V1 to V17 are unchanged
 (`docs/process-versions.md`). The code is `crates/pipeline/src/default_tone.rs`, the curve's fitted knots
 `crates/pipeline/src/default_tone_model.rs`, and the GPU kernel's `rgb_tone` in `crates/gpu/src/wgsl/finish.wgsl`.
 
 ## What was wrong
 
 A DNG camera profile (`.dcp`) may carry a tone curve (`ProfileToneCurve`). Adobe Standard profiles do not: they leave
-the base tone to the raw converter. Lightroom then applies its default base curve. Up to V17 LightCraft keeps the
+the base tone to the raw converter. Lightroom then applies its default base curve. Up to V17 BrookitePhoto keeps the
 photo's own tone instead: the file's DNG tone curve, or else the curve fitted to the camera JPEG
 (`files::load`, `kept_tone`). Measured against Camera Raw:
 
@@ -40,7 +40,7 @@ without `ProfileToneCurve` is chosen):
 A raw without a camera profile, a profile with a tone curve of its own, and a rendered file are unchanged.
 
 **The exposure offset.** The chart is a DNG with a baseline exposure of 0. For a raw of another format (RW2, ARW, NEF
-and so on) Camera Raw uses an exposure offset of its own per camera, which the file does not carry and LightCraft
+and so on) Camera Raw uses an exposure offset of its own per camera, which the file does not carry and BrookitePhoto
 does not know. `default_tone::camera_ev` holds the offsets:
 
 | Camera | Offset (stops) | Measured on |
@@ -52,7 +52,7 @@ does not know. `default_tone::camera_ev` holds the offsets:
 
 Lightness differences are OkLab × 100, the mean over the central three quarters of each frame, unedited, against
 Camera Raw's render through the same camera's Adobe Standard profile. Adding a camera takes about 5 photos: render
-them unedited through Camera Raw and LightCraft, and pick the offset that leaves the mean lightness difference at 0
+them unedited through Camera Raw and BrookitePhoto, and pick the offset that leaves the mean lightness difference at 0
 (about 11.8 per stop).
 
 Other cameras get 0. Without the offset the S9 renders 1.1 lighter in lightness than Lightroom (OkLab × 100), so a
@@ -62,7 +62,7 @@ camera not measured can be off by about that much.
 
 `tools/lr_tone_charts.py base RENDER_DIR OUT_RS` reads Camera Raw's render of the neutral chart of
 `tools/lr_tone_charts.py charts` (48 grey steps, geometric from 0.002 to 1, linear DNG, settings neutral), fits the
-12 knots to its grey steps (chart value in, linear ProPhoto value out) with LightCraft's own monotone spline, and
+12 knots to its grey steps (chart value in, linear ProPhoto value out) with BrookitePhoto's own monotone spline, and
 writes only the knots, `default_tone_model.rs`. No measurement is committed. The fit ends the curve at exactly 1 at
 the chart's white and minimises the error in 8-bit levels of the sRGB-encoded output: 0.29 RMS and 1.08 at most over
 the 48 steps. The chart is original test data. It was rendered through Camera Raw to a 16-bit Adobe RGB (1998) TIFF,
@@ -74,7 +74,7 @@ The offset was fitted on 5 training photos of the DC-S9 and checked on 5 others 
 ## Results
 
 Held-out Panasonic Lumix DC-S9 photos (RW2, Adobe Standard profile, 24 edits each plus Neutral, 1,500 px, aligned
-against Camera Raw's renders), lightness RMS and mean a/b error (OkLab × 100), lower is better. "Before" is LightCraft
+against Camera Raw's renders), lightness RMS and mean a/b error (OkLab × 100), lower is better. "Before" is BrookitePhoto
 before the series (V7); "V18" is the whole series with every stage's fitted model, this curve included.
 
 | Edits | Tone: before → V18 | Colour: before → V18 |

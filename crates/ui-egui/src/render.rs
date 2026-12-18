@@ -2410,7 +2410,7 @@ impl Renderer {
     /// Log a render decision at debug level: each request, and how it ended when it ended without
     /// a picture or a failure (failures stay warnings). One "requested" line per request tells a
     /// file asked for 37 times from one asked once and failing inside (issue #2682). `line` is only
-    /// built when the log takes debug lines (`LIGHTCRAFT_LOG=debug`, or
+    /// built when the log takes debug lines (`BROOKITEPHOTO_LOG=debug`, or
     /// `RUST_LOG=lightcraft_ui_egui::render=debug`), so the grid's requests cost nothing more otherwise.
     fn decided(&mut self, line: impl FnOnce() -> String) {
         if !logs_decisions() {

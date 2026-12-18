@@ -1,4 +1,4 @@
-//! Edit Keyword Set: framework chrome and controls over LightCraft's existing dialog draft.
+//! Edit Keyword Set: framework chrome and controls over BrookitePhoto's existing dialog draft.
 //!
 //! The draft remains `UiState::dialog`, so automation and Save use the same command boundary.
 //! Cancel never writes a set; an engine refusal keeps the draft open for correction.
@@ -91,7 +91,7 @@ pub(super) fn show(app: &mut LightcraftApp, ctx: &egui::Context, blocked: bool) 
                         .opened(Bind::given(true))
                         .shaped(|dialog| {
                             dialog.id(egui::Id::unique("lightcraft.keyword-set")).enabled(!blocked).overlay(|mut overlay| {
-                                // LightCraft dismisses only a primary press-and-release outside,
+                                // BrookitePhoto dismisses only a primary press-and-release outside,
                                 // excluding the integrated titlebar; the shared helper below owns it.
                                 overlay.dismiss = overlay.dismiss.outside(Outside::Keep);
                                 overlay

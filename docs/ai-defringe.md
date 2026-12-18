@@ -6,9 +6,9 @@ time starts at 100; turning it off keeps the Amount. It acts on the requesting p
 and is undoable. Resetting Optics clears the switch. The manual Defringe sliders below it (Purple and Green Amount and their hue ranges) still work, on
 their own or together with it.
 
-AI Defringe needs a model, and **LightCraft ships none**. Settings ▸ AI Defringe ▸ **Install from file…** takes any ONNX
+AI Defringe needs a model, and **BrookitePhoto ships none**. Settings ▸ AI Defringe ▸ **Install from file…** takes any ONNX
 file that has the defringe shape (see [The model contract](#the-model-contract)). A `defringe-model.json` beside it gives
-its name, version and licence. Without one, LightCraft names the model after its file, gives the licence as "Not
+its name, version and licence. Without one, BrookitePhoto names the model after its file, gives the licence as "Not
 stated" with a notice saying it doesn't know who made it, and installs it only if it runs as a defringe model. Before anything is
 installed, Settings shows the model's name, licence and notice, and the user accepts them. Without a model the section
 says where to install one; a photo still switched on (its model since removed) keeps the switch, so it can be switched
@@ -78,7 +78,7 @@ The network only proposes a change; the host decides how much of it to keep. The
 }
 ```
 
-The ONNX file is read by LightCraft's own bounded reader: operators Conv, LeakyRelu, MaxPool (2 × 2), ConvTranspose
+The ONNX file is read by BrookitePhoto's own bounded reader: operators Conv, LeakyRelu, MaxPool (2 × 2), ConvTranspose
 (2 × 2, stride 2), Concat and DepthToSpace (CRD), as for AI Denoise.
 
 - **Input** `[1, 20, 128, 128]`: a 256 px tile of five planes folded space-to-depth 2 × 2 (channel `c·4 + i·2 + j` is
@@ -100,14 +100,14 @@ correction now and waits, for scripts), `aiDefringe.retry {id?}`, `aiDefringe.cl
 {path}`, `.install {path, model, acknowledged: true}` (`model` is the description `.inspect` gave, which the user
 accepted), `.remove`. The develop control is `optics.aiDefringe` (with
 `optics.ai_defringe_on` in the settings, as AI Denoise has `enhance.denoise_on`). The models folder is
-`<config>/defringe-models`, or `$LIGHTCRAFT_DEFRINGE_MODELS`. LightCraft writes and deletes only an `installed` folder
+`<config>/defringe-models`, or `$BROOKITEPHOTO_DEFRINGE_MODELS`. BrookitePhoto writes and deletes only an `installed` folder
 inside it, so the models folder can be one that holds other files. That folder holds the model (`installed/model`) and,
 during an install, the new model being written (`installed/installing-<process id>`) and the previous one
 (`installed/previous`), kept until the new one is in place.
 
 ## Limits
 
-- No model is distributed with LightCraft or offered for download.
+- No model is distributed with BrookitePhoto or offered for download.
 - The correction is made from the plain picture, not the AI-denoised one.
 - Processor only; a graphics card path and a background queue for photos other than the one being edited remain to
   do.

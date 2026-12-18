@@ -776,7 +776,7 @@ struct Host {
 
 pub(crate) fn profiling() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("LIGHTCRAFT_PROFILE").is_some())
+    *ON.get_or_init(|| std::env::var_os("BROOKITEPHOTO_PROFILE").is_some())
 }
 
 /// A finished render on the window's device, ready to draw: an `Rgba8Unorm` texture (the 8-bit
@@ -819,7 +819,7 @@ pub fn render(
 ) -> Option<Output> {
     let _in_flight = InFlight::new();
     let mut t = profiling().then(std::time::Instant::now);
-    // Each stage is submitted on its own; under `LIGHTCRAFT_PROFILE` also waited for, so the
+    // Each stage is submitted on its own; under `BROOKITEPHOTO_PROFILE` also waited for, so the
     // timings are real.
     let lap = |what: &str, t: &mut Option<std::time::Instant>, cx: &mut Cx<'_>| match t {
         Some(t) => {

@@ -2,7 +2,7 @@
 //! dragged. On macOS a double-click follows the system's title-bar double-click setting; on
 //! Windows and Linux it toggles between maximized and restored.
 //!
-//! The framework moved craft-window's egui title bar into AppShell. LightCraft already shows its
+//! The framework moved craft-window's egui title bar into AppShell. BrookitePhoto already shows its
 //! main window through AppShell, with its own top bar in the title slot; this strip stays until
 //! the top bar uses the framework's TitleBar.
 //!
@@ -158,7 +158,7 @@ pub fn window_movable(ctx: &egui::Context) -> bool {
 }
 
 /// Sets the movable flag of every full-size content window with visible traffic lights. The
-/// main window may not be the key window when LightCraft's Second Window or another app has
+/// main window may not be the key window when BrookitePhoto's Second Window or another app has
 /// focus. Apply after drawing, when the strip's pointer hit is known.
 #[cfg(target_os = "macos")]
 pub fn sync_movable(ctx: &egui::Context, applied: &mut Option<bool>) {

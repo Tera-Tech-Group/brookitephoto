@@ -984,7 +984,7 @@ pub fn specs() -> Vec<CommandSpec> {
                         let mut m = ph.meta.clone();
                         if let Some(g) = gps {
                             m.gps = g;
-                            // the position typed in is LightCraft's: its sidecar follows it, cleared too
+                            // the position typed in is BrookitePhoto's: its sidecar follows it, cleared too
                             owned.push(id);
                         }
                         if let Some(st) = status {

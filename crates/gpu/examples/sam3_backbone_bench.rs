@@ -3,7 +3,7 @@
 //!
 //! `cargo run --release -p lightcraft-gpu --features sam --example sam3_backbone_bench -- [--f16] [--runs N] [--no-cpu]`
 //!
-//! The model directory is `LIGHTCRAFT_SAM3_DIR`, else `~/.config/lightcraft/models/sam3`. Prints the device and
+//! The model directory is `BROOKITEPHOTO_SAM3_DIR`, else `~/.config/brookitephoto/models/sam3`. Prints the device and
 //! kernel creation, the weight upload, the first and the warm forward passes, each neck's first run (which builds
 //! it) and warm runs, the text detector's mask decoder (first and warm, on made-up inputs), the CPU forward pass and
 //! how far the two outputs are apart. `--app` then times what the app does per photo, with the model loaded as the
@@ -18,9 +18,9 @@ use lightcraft_gpu::sam3::{self, Precision};
 use lightcraft_segment::{BackboneAccel, INPUT, NeckKind, Sam3, WeightReader};
 
 fn model_dir() -> Option<PathBuf> {
-    let dir = match std::env::var_os("LIGHTCRAFT_SAM3_DIR").filter(|v| !v.is_empty()) {
+    let dir = match std::env::var_os("BROOKITEPHOTO_SAM3_DIR").filter(|v| !v.is_empty()) {
         Some(d) => PathBuf::from(d),
-        None => PathBuf::from(std::env::var_os("HOME")?).join(".config/lightcraft/models/sam3"),
+        None => PathBuf::from(std::env::var_os("HOME")?).join(".config/brookitephoto/models/sam3"),
     };
     lightcraft_segment::is_model_dir(&dir).then_some(dir)
 }
@@ -37,7 +37,7 @@ fn main() -> Result<(), String> {
     let app = args.iter().any(|a| a == "--app");
     let cpu_necks = args.iter().any(|a| a == "--cpu-necks");
     let cpu_masks = args.iter().any(|a| a == "--cpu-masks");
-    let dir = model_dir().ok_or("no SAM 3 model: set LIGHTCRAFT_SAM3_DIR")?;
+    let dir = model_dir().ok_or("no SAM 3 model: set BROOKITEPHOTO_SAM3_DIR")?;
 
     let scene = &lightcraft_scenes::demo_library()[0];
     let img = scene.render_fit(1600).to_srgb8();

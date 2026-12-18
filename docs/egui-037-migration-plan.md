@@ -1,4 +1,4 @@
-# LightCraft: egui 0.37 migration plan
+# BrookitePhoto: egui 0.37 migration plan
 
 Current reconciliation (2026-10-25): this tree incorporates main `31ec62cd0387abecd8f2a2da034aee591447897d`. Managed CI `egui037-light-main31-ci-20261025-0829` passed all eight stages, including strict lint, HEIF and WASM checks: 5,086 passing test executions, zero failures and 42 ignored across 89 summaries. The prerequisite report separately identifies 149 tests that returned without exercising their checks (corpus 137, models 8, fonts 2, GPU 1, system 1); these are coverage gaps. Independent reconciliation review found no source blocker; its stale-status and pending-CI findings are addressed by this record. Native/browser GUI, platform, packaging/licence coverage and paired performance checks remain open. Human review and human merge are required; publication needs separate approval.
 
@@ -96,7 +96,7 @@ adds is this plan.
 
 The historical diagnostics in
 `/home/codex/work/ssd2/task-evidence/egui037-audit-20261022/{fork,stock}/lightcraft.errors` and
-`lightcraft.log` are clues from an earlier checkout. They are not current source, not a build of this
+`brookitephoto.log` are clues from an earlier checkout. They are not current source, not a build of this
 checkout and not acceptance evidence. They show 17 library errors and 26 library-test errors plus
 243 warnings from the fork trial; the source audit below found additional semantic changes (panel
 IDs, capture correlation, dropped-file replay) that a compiler diagnostic cannot show.
@@ -105,9 +105,9 @@ IDs, capture correlation, dropped-file replay) that a compiler diagnostic cannot
 
 | Item | Revision or value |
 |---|---|
-| LightCraft source baseline | `23e181283cb448205d865e8cd288b56afe987986` (`Release 0.13.0`) |
-| LightCraft lockfile | `Cargo.lock`, format version 4 |
-| LightCraft Rust baseline | workspace `rust-version = "1.90"`; `lightcraft-ui-egui` declares `1.95`; inspection toolchain `rustc 1.99.0` |
+| BrookitePhoto source baseline | `23e181283cb448205d865e8cd288b56afe987986` (`Release 0.13.0`) |
+| BrookitePhoto lockfile | `Cargo.lock`, format version 4 |
+| BrookitePhoto Rust baseline | workspace `rust-version = "1.90"`; `lightcraft-ui-egui` declares `1.95`; inspection toolchain `rustc 1.99.0` |
 | Current egui family | `egui`, `epaint`, `ecolor`, `emath`, `eframe`, `egui-wgpu`, `egui-winit`, `egui_glow`, `epaint_default_fonts`, `egui_kittest` all `0.36.2` |
 | Current winit | `0.30.13` from crates.io, checksum `a6755fa58a9f8350bd1e472d4c3fcc25f824ec358933bba33306d0b63df5978d` |
 | Current accessibility/test stack | `accesskit 0.24.1`, `accesskit_consumer` 0.35/0.36/0.38, `kittest 0.4.0`, `egui_kittest 0.36.2` |
@@ -120,10 +120,10 @@ IDs, capture correlation, dropped-file replay) that a compiler diagnostic cannot
 | Language work | craft-libs issue/PR 198 is a separate proposal, not a merged dependency and not included here |
 
 **Pin policy for this consumer.** `a4f9a17f` (egui) and `8b35388b` (winit) are *comparison and
-inspection* references only. LightCraft must pin the final reviewed **storytold** egui and winit
+inspection* references only. BrookitePhoto must pin the final reviewed **storytold** egui and winit
 revisions by immutable full SHA **once the fork and winit series are published**. Those revisions do
 not exist yet, so this plan states no SHA for them and does not guess one. Every stage that needs
-them is explicitly blocked (§9, §10). LightCraft's production dependency is the complete reviewed
+them is explicitly blocked (§9, §10). BrookitePhoto's production dependency is the complete reviewed
 and published storytold egui **P8** revision: E1–E21 plus **P2b** (E4 regular/PRIMARY with bounded
 asynchronous W15P transfer completion), **P7** held-key release pairing, **P7b/E21b** outgoing IME
 surrounding text, and **P7c** (the selected #8763/#8748 fixes and justified performance fixes). Its
@@ -152,10 +152,10 @@ egui-related.
 
 | Target | egui entry point | Notes |
 |---|---|---|
-| `lightcraft` (native) | `apps/lightcraft/src/main.rs:60` `impl eframe::App`; `logic` calls `LightCraftApp::logic`, `ui` calls `LightCraftApp::ui` | eframe features `default_fonts`, `wgpu`, `glow`, `accesskit`, `wayland`, `x11` today; native menu, GPU probe/fallback, control server (`MAX_CONNECTIONS = 16`, `MAX_LINE = 4 MiB`) |
+| `lightcraft` (native) | `apps/lightcraft/src/main.rs:60` `impl eframe::App`; `logic` calls `BrookitePhotoApp::logic`, `ui` calls `BrookitePhotoApp::ui` | eframe features `default_fonts`, `wgpu`, `glow`, `accesskit`, `wayland`, `x11` today; native menu, GPU probe/fallback, control server (`MAX_CONNECTIONS = 16`, `MAX_LINE = 4 MiB`) |
 | `lightcraft-web` | `apps/lightcraft-web/src/web.rs:652` `impl eframe::App for WebApp`; `start` at `:726` | eframe `default_fonts`, `glow`; browser-loaded Chinese face; workers; OPFS/IndexedDB; `command()` → `LightcraftApp::run`, **no control server** |
-| `lightcraft-cli` | `apps/lightcraft-cli/src/main.rs`: `snapshot` at `:767`, `render`, `mcp` | headless `Headless`/`HeadlessView`; no eframe |
-| `lightcraft-ui-egui` | `crates/ui-egui/src/lib.rs:1077` `LightCraftApp::logic`, `:1441` `LightCraftApp::ui`; `headless.rs:133` `HeadlessView::run`, `headless.rs:311` `Headless::step` | the UI crate and its integration tests |
+| `brookitephoto-cli` | `apps/lightcraft-cli/src/main.rs`: `snapshot` at `:767`, `render`, `mcp` | headless `Headless`/`HeadlessView`; no eframe |
+| `lightcraft-ui-egui` | `crates/ui-egui/src/lib.rs:1077` `BrookitePhotoApp::logic`, `:1441` `BrookitePhotoApp::ui`; `headless.rs:133` `HeadlessView::run`, `headless.rs:311` `Headless::step` | the UI crate and its integration tests |
 | `crates/ui-egui/tests` | `accessibility.rs`, `docking_workflows.rs`, `shutdown.rs` | kittest harnesses and AccessKit assertions |
 | examples | `drag_latency`, `grid_bench`, `open_timeline`, `thumb_request_bench` | existing UI/perf harnesses |
 
@@ -181,10 +181,10 @@ turns eframe defaults off must add `clipboard` itself (`eframe/Cargo.toml:142-14
 
 | Root | Features after migration | Why |
 |---|---|---|
-| workspace `egui` | `default-features = false`, `features = ["default_fonts", "monochrome_emoji_fonts"]` | every resolution root needs the bundled faces: CLI snapshot, headless harnesses and unit tests never see eframe's features. Monochrome emoji are needed because user keywords/filenames carry emoji (`tests_keywording.rs:558-583` uses `🙂`) and 0.36's `default_fonts` supplied them. The workspace feature is what supplies LightCraft roots; `egui_kittest`'s own dev-dependency enables them only for upstream kittest's tests and does not propagate |
+| workspace `egui` | `default-features = false`, `features = ["default_fonts", "monochrome_emoji_fonts"]` | every resolution root needs the bundled faces: CLI snapshot, headless harnesses and unit tests never see eframe's features. Monochrome emoji are needed because user keywords/filenames carry emoji (`tests_keywording.rs:558-583` uses `🙂`) and 0.36's `default_fonts` supplied them. The workspace feature is what supplies BrookitePhoto roots; `egui_kittest`'s own dev-dependency enables them only for upstream kittest's tests and does not propagate |
 | `lightcraft` (native) | eframe: `default_fonts`, `clipboard`, `wgpu`, `glow`, `accesskit`, `wayland`, `x11`; egui: workspace `monochrome_emoji_fonts` | `clipboard` restores the real OS clipboard; without it egui-winit simulates an in-process clipboard and cut/copy/paste, `RequestPaste` and the E4/W15P Wayland path are unavailable |
 | `lightcraft-web` | eframe: `default_fonts`, `glow`; egui: workspace `monochrome_emoji_fonts` | browser clipboard is not the egui-winit `clipboard` feature; the browser path is qualified separately |
-| `lightcraft-cli`, `lightcraft-ui-egui` | inherit the workspace `egui` features | headless rendering and kittest must resolve the same faces |
+| `brookitephoto-cli`, `lightcraft-ui-egui` | inherit the workspace `egui` features | headless rendering and kittest must resolve the same faces |
 
 `monochrome_emoji_fonts` adds roughly 1 MB to the binary (its own doc comment); the size impact is a
 measured deliverable for both native and WASM (§7.2). Adding both faces must not weaken
@@ -193,7 +193,7 @@ measured deliverable for both native and WASM (§7.2). Adding both faces must no
 **kittest does not supply these faces.** Its normal `[dependencies] egui` uses the workspace entry
 with `default-features = false`; only `egui_kittest`'s own `[dev-dependencies]` enables
 `default_fonts`/`monochrome_emoji_fonts` (`egui_kittest/Cargo.toml:39-42,65-68`), and a dependency's
-dev-dependencies do not propagate to consumers. LightCraft's workspace/root feature selection is
+dev-dependencies do not propagate to consumers. BrookitePhoto's workspace/root feature selection is
 therefore what gives every CLI, headless and kittest root its faces; verify each produced graph with
 `cargo tree -e features`, as §5.3 requires.
 
@@ -214,9 +214,9 @@ introduced by 0.37, and do not mechanically rewrite `update` into `ui` where no 
 `run_logic` when hidden; the 0.37 source at `a4f9a17f` has the same shape (see §4.1). The real
 incompatibilities and semantic risks are these. In the table, `egui/src/...` means
 `crates/egui/src/...` in the egui checkout, and `egui_kittest/src/...` means
-`crates/egui_kittest/src/...`; LightCraft paths remain repository-relative.
+`crates/egui_kittest/src/...`; BrookitePhoto paths remain repository-relative.
 
-| Change | Effect in LightCraft | Source anchor |
+| Change | Effect in BrookitePhoto | Source anchor |
 |---|---|---|
 | `WidgetType` replaced by `accesskit::Role` (`egui::Role`), alias deprecated | `WidgetInfo` constructors and tests must use roles; `CollapsingHeader` becomes `DisclosureTriangle`, `SelectableLabel` becomes `Button`, `Checkbox` becomes `CheckBox` | `egui/src/lib.rs` 0.37 role alias/table; PR #8555 |
 | `Id::new` deprecated in favor of `Id::unique`; `AsIdSalt`/`IdSalt` are explicit | **221** `egui::Id::new` occurrences on 218 lines plus **three** bare `Id::new` calls (`menu_level.rs:19`, `canvas_keys.rs:15,20`, imported with `use egui::Id`) and **8** `Ui::id()` calls; the remaining `*Id::new` spellings are `LayerId`/`FontId`/`TextureId`, unrelated. `Id::new` and `Id::unique` hash identically, so persisted egui state does not reset | `egui/src/id.rs`; `egui/src/ui.rs:363-381`; PRs #8534/#8586/#8542 |
@@ -231,11 +231,11 @@ incompatibilities and semantic risks are these. In the table, `egui/src/...` mea
 | `Ui::id` renamed `scope_id`; `UiBuilder::id` renamed `scope_id` | Replace the 8 `ui.id()` uses; child UIs use `scope_id`; `id_salt` remains for local children | `ui.rs:363-381`; `ui_builder.rs:59-82` |
 | `Role`/AccessKit tree and strict kittest checks | kittest 0.37 panics on an input widget with no accessible name and on a missing glyph; `HarnessBuilder` defaults are `missing_glyph_policy: Panic`, `check_accessibility: true`, and the check runs after every settle and before every snapshot | `egui_kittest/src/builder.rs:46-60`; `accessibility.rs:26-42`; PRs #8589/#8611 |
 | TextEdit click-away selection regression in 0.37 | `text_field`'s custom Cut/Copy menu and toolbar actions that read the selection can see a collapsed range; keep the existing memo/store logic and add the #8763 regression | upstream #8763, open; PR #8764 open/unmerged |
-| `Style` defaults are roomier, TextEdit layout changes | LightCraft pins spacing/button padding/corner radii in `theme::apply_kind`, but menus, tooltips, scrollbars and plain dialogs can shift; review geometry/pixels, never auto-refresh | PRs #8617/#8445; `theme.rs:397-448` |
+| `Style` defaults are roomier, TextEdit layout changes | BrookitePhoto pins spacing/button padding/corner radii in `theme::apply_kind`, but menus, tooltips, scrollbars and plain dialogs can shift; review geometry/pixels, never auto-refresh | PRs #8617/#8445; `theme.rs:397-448` |
 | PRIMARY selection support | New middle-click paste and PRIMARY publishing; verify separately from the normal clipboard, through E4 + W15P | PR #8428; E4; #8657 |
 | `egui_extras`/`egui_kittest` have independent version numbers | Do not infer versions from `egui`; `egui_plot` is unused | crate manifests at `0.37.0` |
 
-Not a 0.37 migration item: `Context::root_ui`/`run_pass` (new in 0.37) are not needed by LightCraft's
+Not a 0.37 migration item: `Context::root_ui`/`run_pass` (new in 0.37) are not needed by BrookitePhoto's
 `App::ui`, which already receives the root `Ui`. Never call `ctx.root_ui` from inside `run_ui`,
 `App::ui` or `root_ui`; upstream #8535 documents the panic. Use the passed `&mut Ui`. Likewise, do
 not claim `App::logic` is new or replace `App::ui` with a `Context` bridge.
@@ -521,11 +521,11 @@ Anchors: `crates/ui-egui/src/lib.rs:909-987` (`drain_control`, `issue_screenshot
 `headless.rs:133-174` and `:310-349`.
 
 craft-libs selects one narrow completion-slot helper (`crates/ui/src/capture.rs`, CL-2) after the
-DesignCraft and GridCraft adapters, then freezes the public API (CL-2F). LightCraft is one of the
+DesignCraft and GridCraft adapters, then freezes the public API (CL-2F). BrookitePhoto is one of the
 craft-ui capture consumers and **adopts that helper** rather than keeping the local
 `mpsc::Receiver`/token design; names and signatures come from the reviewed CL-2F revision, not from
 this document. Every creative capture consumer adopts the CL-2F completion contract:
-`craft-ui-consumers-exact.json` shows eleven apps whose TOML declares `craft-ui` (LightCraft among
+`craft-ui-consumers-exact.json` shows eleven apps whose TOML declares `craft-ui` (BrookitePhoto among
 them). All eleven require craft-libs **CL-1** and the frozen **CL-2F** API in the same atomic
 dependency stage as egui/winit; only DesignCraft/GridCraft pilot the provisional CL-2 API, and their
 adapters land before CL-2F freezes it. DeckCraft, FigCraft and ArtCraft Native use
@@ -533,7 +533,7 @@ contract-compatible local adapters without adding the crate, and all fourteen ca
 remain in scope. (The earlier "thirteen craft-ui consumers" wording was wrong; it is not repeated
 here.)
 
-LightCraft's adapter (app-owned policy, shared completion transport):
+BrookitePhoto's adapter (app-owned policy, shared completion transport):
 
 - **One record per admitted request**, owned by the app: monotonic request id, path, reply sender,
   `headless`, admission/deadlines (settle ≥3 painted frames and ≥120 ms; compositor fallback 2 s;
@@ -546,7 +546,7 @@ LightCraft's adapter (app-owned policy, shared completion transport):
   last known size, and the reserved bytes are revalidated against the returned image.
 - **Issue** with a callback holding **only** a `Weak` reference to the app-owned completion slot;
   the app owns the strong slot and a live, owner-specific completion waker. The callback receives
-  pixels only: no `Context` clone, no `&mut LightCraftApp`, no encoding, file I/O or command
+  pixels only: no `Context` clone, no `&mut BrookitePhotoApp`, no encoding, file I/O or command
   execution. On completion it locks the slot, stores the image, unlocks, and only then invokes the
   waker; it never wakes itself from inside the lock or re-enters the app. A late or canceled
   callback finds no upgradable slot and is a no-op. The renderer owns the callback until it fires,
@@ -611,8 +611,8 @@ admission and completion (neither destination receives a screenshot).
 - `headless_host` remains the CLI/headless flag; `WebApp` does not set it, and the web path has no
   control server (§4.11, §8).
 - Boundary: the shared piece is only the completion slot. Request ids, paths, settle delays,
-  deadlines, reply schema and `Services.write/png` stay LightCraft policy in
-  `lightcraft-ui-egui`; do not grow a generic screenshot framework in craft-ui for LightCraft.
+  deadlines, reply schema and `Services.write/png` stay BrookitePhoto policy in
+  `lightcraft-ui-egui`; do not grow a generic screenshot framework in craft-ui for BrookitePhoto.
 
 ### 4.7 Panels, IDs and docking
 
@@ -670,7 +670,7 @@ root is hidden) is closed upstream but **not present** in the inspected fork sou
 the root is hidden/minimized remains an explicit real-platform test, not an assumed fix. Do not call
 `root_ui` from the viewport callback.
 
-Docking stays `craft_ui::docking::DockArea`. LightCraft is an LTR application and must state that
+Docking stays `craft_ui::docking::DockArea`. BrookitePhoto is an LTR application and must state that
 policy explicitly at both call sites (`docking.rs:430`, `shortcuts.rs:339`) with the reviewed
 `DockArea::direction(DockDirection::LeftToRight)` builder from craft-libs §7.7 (exact name from the
 reviewed revision). Defaults must not be relied on. Persisted split first/second, axes, ratios,
@@ -686,7 +686,7 @@ Anchors: `crates/ui-egui/src/theme.rs:260-332` (`install_fonts_with_chinese`,
 `widgets.rs:1004-1020`, `tests/accessibility.rs`, `tests_keywording.rs:558-583`.
 
 - Enable `default_fonts` **and** `monochrome_emoji_fonts` on the workspace `egui` dependency, and
-  keep eframe defaults off in both apps while adding native `clipboard` (§2.1). This is a LightCraft
+  keep eframe defaults off in both apps while adding native `clipboard` (§2.1). This is a BrookitePhoto
   root/workspace decision, not inherited from kittest: kittest's normal `egui` dependency is
   `default-features = false`, and only its own private dev-dependencies enable the fonts, which do
   not propagate. Verify every root (native, CLI/headless, kittest, wasm) resolves them through
@@ -736,7 +736,7 @@ Anchors: `crates/ui-egui/src/theme.rs:260-332` (`install_fonts_with_chinese`,
   recorder ignores them.
 - **E21b/P7b is a new blocking prerequisite, not existing E21 behaviour.** Candidate egui-winit
   never calls `WindowExtWayland::set_ime_surrounding_text`, and `egui::IMEOutput` carries no logical
-  text. The complete shared contract is in egui plan P7b and `ime-surrounding-gap.md`; LightCraft
+  text. The complete shared contract is in egui plan P7b and `ime-surrounding-gap.md`; BrookitePhoto
   must take all of it, not a weaker subset:
   - owner/context-generation identity is present even when surrounding text is **Unavailable**. An
     available **empty** document is distinct from unavailable and is sent explicitly as an empty
@@ -757,7 +757,7 @@ Anchors: `crates/ui-egui/src/theme.rs:260-332` (`install_fonts_with_chinese`,
     separately measured baseline, not rewritten here;
   - built-in `TextEdit` produces the payload after delete/commit/cursor updates (logical model
     text, preedit removed, byte indices remapped) and the Wayland adapter sends it through W27.
-  LightCraft has no custom `IMEOutput` producer: its `TextField` wraps the built-in `TextEdit` and
+  BrookitePhoto has no custom `IMEOutput` producer: its `TextField` wraps the built-in `TextEdit` and
   other panels use `TextEdit` directly, so it **inherits** the producer and must test the inherited
   behaviour. The family's custom editors (FilmCraft `panels/graphics.rs` and the others in
   `ime-surrounding-gap.md`) need real logical-model/preedit/UTF-8-index adapters before family
@@ -802,7 +802,7 @@ Anchors: `apps/lightcraft/src/window_gpu.rs:104-200` (`choose`, `base_options`, 
   the inspected source; re-run the probe tests and the Windows startup matrix.
 - E2/E3 (surface fit and configure/renderer error scopes) are required for very large or
   multi-monitor surfaces; test a window larger than the device limit via
-  `LIGHTCRAFT_GPU_LIMITS=webgpu` and the fork's unit tests. A surface failure must be a typed error
+  `BROOKITEPHOTO_GPU_LIMITS=webgpu` and the fork's unit tests. A surface failure must be a typed error
   and the next renderer/CPU fallback, never a panic.
 - #8736 (DX12 FXC shader-compile cost) is measured as its **own** workload: the probe's pipeline
   construction and eframe's first frame separately, fresh processes. A clamp-only shader change is
@@ -841,7 +841,7 @@ Anchors: `apps/lightcraft/src/window_gpu.rs:104-200` (`choose`, `base_options`, 
 ### 5.1 Intended graph
 
 ```text
-lightcraft / lightcraft-web / lightcraft-cli / lightcraft-ui-egui
+lightcraft / lightcraft-web / brookitephoto-cli / lightcraft-ui-egui
   -> egui 0.37.0 (published storytold revision, immutable SHA)
      + epaint, epaint_default_fonts, ecolor, emath
   -> eframe 0.37.0, egui-winit, egui-wgpu, egui_glow
@@ -859,12 +859,12 @@ Root `[patch.crates-io]` must name every used package at the same full SHA: `egu
 `egui_dock`, `egui_inspection` or `egui_system_font_provider` unless used. Never use a branch name
 or a machine-local path in a publishable manifest.
 
-`craft-ui`'s own `[patch]` does not propagate: LightCraft's root patch is what gives
+`craft-ui`'s own `[patch]` does not propagate: BrookitePhoto's root patch is what gives
 `eframe`/`egui-winit` the fork. A graph that resolves `winit` from crates.io while `egui-winit`
 expects the fork API is a failure. `craft-ui` must compile against the stock egui 0.37 source API
 (PR 199's role/`scope_id`/`IdSalt` edits) so the shared crate stays publishable; fork-only APIs stay
 out of craft-ui. Pin `craft-ui` to the reviewed craft-libs revision and verify its `serde` feature
-under LightCraft's root patch.
+under BrookitePhoto's root patch.
 
 ### 5.2 craft-libs: use the reconciled base, never the stale trees
 
@@ -1177,7 +1177,7 @@ deletion or cache cleanup until the migration is abandoned or complete and evide
    available-empty distinct and explicitly sent, committed disable/enable clear, latest-pass
    authoritative `None`, current-epoch serial mismatch applying incoming edits once while outgoing
    waits, stale-epoch invalidation, bounded ≤4000-byte payload with no full-document clone — plus the
-   `TextEdit` producer and W27 adapter is not in the inspected candidate. LightCraft's built-in
+   `TextEdit` producer and W27 adapter is not in the inspected candidate. BrookitePhoto's built-in
    `TextEdit` consumers inherit it, and the family's custom producers (e.g. FilmCraft
    `panels/graphics.rs`) need their own logical-model adapters before family acceptance.
 3. **W15P + E4 + P2b (blocking for native PRIMARY).** The inspected E4 has an arboard fallback, not
@@ -1186,7 +1186,7 @@ deletion or cache cleanup until the migration is abandoned or complete and evide
    8, owner-specific waker, stale-result cancellation), pointer- or keyboard-triggered fresh serials
    and the §4.9 native matrix.
 4. **craft-libs CL-1/CL-2F.** The capture slot exists only as a provisional CL-2 API until
-   published; LightCraft requires the frozen CL-2F API, which only exists after the
+   published; BrookitePhoto requires the frozen CL-2F API, which only exists after the
    DesignCraft/GridCraft pilot adapters. The port sits on the reconciled
    `3832c47ef68a0e6214f2c1e85f3526b6adcb686e` base; PR 199's head and the audit merge are stale
    trees and `8614e4a`/`1764bca` are already contained in that base.
@@ -1273,7 +1273,7 @@ and deliverables are saved.
 | 8 | Web cannot invoke `ui.screenshot` | **Accepted.** Web `command()` only reaches `LightcraftApp::run`; browser capture plus observable commands is the workflow; no new app API unless separately reviewed. | §4.11, §8, §10 |
 | 9 | A `Cargo.lock` check cannot assert features | **Accepted.** Identity from lock/metadata; features from `cargo metadata` + `cargo tree -e features`; feature-less fixture targets that mechanism. | §5.3 |
 | 10 | `DockArea::direction` unspecified | **Accepted.** Explicit LTR policy at both call sites with unchanged persisted geometry/tab order. | §4.7, §6.1 |
-| 11 | Screenshot design does not adopt the shared completion slot | **Accepted.** LightCraft requires the frozen CL-2F helper; request paths/deadlines/replies stay app-owned. | §4.6, §9 |
+| 11 | Screenshot design does not adopt the shared completion slot | **Accepted.** BrookitePhoto requires the frozen CL-2F helper; request paths/deadlines/replies stay app-owned. | §4.6, §9 |
 | 12 | Hidden-time accounting misses toasts/status and faces/denoise input | **Accepted.** One monotonic clock for toasts/status/timers; faces/denoise split into background drain vs UI-phase input. | §4.3, §4.4 |
 | 13 | Duplicate-work claim overbroad; web inbox table contradiction | **Accepted with correction.** A second pass has empty events (`InputState::begin_pass`), so event handlers cannot duplicate; the real duplicates are time-gated ticks and the double `faces::pump`. Web inbox runs every `logic` call, dropped files only in the UI phase. | §4.2, §4.4, §4.11 |
 | 14 | `Headless::step` still has the removed `Event::Screenshot` arm | **Accepted.** Both `HeadlessView::run` and `Headless::step` are updated; exactly one completion. | §4.6 |
@@ -1313,7 +1313,7 @@ open; it is not acceptance evidence.
 
 - Workspace `egui` is now `0.37` with `default-features = false` and
   `features = ["default_fonts", "monochrome_emoji_fonts"]`; `eframe` and `egui_kittest` are `0.37`
-  (`egui_extras` is declared at `0.37` although LightCraft still does not use it).
+  (`egui_extras` is declared at `0.37` although BrookitePhoto still does not use it).
 - Native `eframe` adds the separate 0.37 `clipboard` feature; web keeps `default_fonts` + `glow`.
 - The workspace feature choice is what gives the CLI/headless and kittest roots their faces:
   `egui_kittest`'s own dev-dependencies do not propagate. `tests_lifecycle_037` asserts the
@@ -1377,7 +1377,7 @@ open; it is not acceptance evidence.
 
 ### IME inventory and next step
 
-LightCraft has no custom `egui::IMEOutput` producer: `TextField` wraps the built-in `TextEdit` and
+BrookitePhoto has no custom `egui::IMEOutput` producer: `TextField` wraps the built-in `TextEdit` and
 every other editor uses `TextEdit`, so it will inherit the P7b/E21b logical-model/preedit/UTF-8
 producer once the reviewed egui revision is pinned. No `None` placeholder was added. The next step
 is to re-run the P7b outgoing-surrounding-text cases (deletion-only and delete+commit, preedit

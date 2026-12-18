@@ -551,7 +551,7 @@ mod tests {
         let mut app = LightcraftApp::new(lightcraft_engine::Session::with_demo(), crate::Services { png: None, ..Default::default() });
         app.ui.preset_thumbs = false;
         // The production host installs the app's semibold/font families before its first pass.
-        // Installing the SDK alone is not a replacement for LightCraft's font setup.
+        // Installing the SDK alone is not a replacement for BrookitePhoto's font setup.
         let ctx = egui::Context::default();
         crate::theme::install_fonts(&ctx);
         crate::theme::apply(&ctx);

@@ -22,7 +22,7 @@ use crate::traffic_layout::{layout, stock};
 /// centre is the middle of a `bar_h` tall bar, or, with no bar drawn (`None`, the full-screen
 /// photo preview), puts the container and buttons back to AppKit's own 28 pt layout so the strip
 /// where a drag moves the window is not taller than it was. Call it once per frame, on the main thread;
-/// anywhere else, or in full screen (the buttons are gone), it does nothing. LightCraft's root
+/// anywhere else, or in full screen (the buttons are gone), it does nothing. BrookitePhoto's root
 /// window is the only one built with a full-size content view (`with_fullsize_content_view` in
 /// `main.rs`; a file dialog or other panel is skipped), so `bar_h` is that window's bar.
 pub fn centre_on_bar(bar_h: Option<f32>) {

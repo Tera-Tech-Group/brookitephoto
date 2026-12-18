@@ -9,7 +9,7 @@
     (render every DNG through Camera Raw to a 16-bit Adobe RGB (1998) TIFF with the same file name)
     python3 tools/lr_grading_charts.py fit RENDER_DIR OUT_RS [CHART_DIR]
         Reads the renders (and the charts' `grade__manifest.json` from CHART_DIR, by default RENDER_DIR), fits
-        LightCraft's model of Colour Grading to them and writes the model's constants
+        BrookitePhoto's model of Colour Grading to them and writes the model's constants
         (`lightcraft_pipeline::grading_stage_model`). The measurements themselves are not written out.
 
 The charts are original test data generated here; nothing in them comes from Adobe. Only Camera Raw's output is
@@ -171,7 +171,7 @@ def measure(render_dir, chart_dir=None):
 
 # ---- fit ----------------------------------------------------------------------------------------------------
 #
-# LightCraft's own model of Colour Grading, fitted to the measurements above. Nothing measured is written out: only
+# BrookitePhoto's own model of Colour Grading, fitted to the measurements above. Nothing measured is written out: only
 # the model's constants (docs/grading-stage.md has the formulas).
 #
 # - Tint: the same shape around the hue circle for every wheel, a Fourier series of the wheel hue for the tint's
@@ -316,7 +316,7 @@ def fit(render_dir, out_rs, chart_dir=None):
               f"damping rms {np.sqrt((ed ** 2).mean()):.2f} (x 100)")
     num = lambda v: f"{v:.6e}"
     row = lambda vs: "[" + ", ".join(num(v) for v in vs) + "]"
-    s = ["// Written by `tools/lr_grading_charts.py fit`: LightCraft's model of Colour Grading, fitted to the tool's charts",
+    s = ["// Written by `tools/lr_grading_charts.py fit`: BrookitePhoto's model of Colour Grading, fitted to the tool's charts",
          "// (provenance in docs/grading-stage.md). Constants of the model only. Wheels: shadows, midtones, highlights, global.",
          "",
          "/// The tint's direction around the hue circle, as an offset from the wheel hue (radians): a Fourier series of the",

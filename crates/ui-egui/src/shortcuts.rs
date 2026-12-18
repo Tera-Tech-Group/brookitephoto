@@ -297,10 +297,10 @@ pub fn parse(s: &str) -> Option<(Modifiers, Key)> {
     key.map(|k| (m, k))
 }
 
-/// The framework's own window keys LightCraft's keymap gives to its commands: Classic's F6 hides the filmstrip, so
-/// the framework's pane move (F6 / Shift+F6) and menu-bar key (F10) are unbound wherever a LightCraft binding or
+/// The framework's own window keys BrookitePhoto's keymap gives to its commands: Classic's F6 hides the filmstrip, so
+/// the framework's pane move (F6 / Shift+F6) and menu-bar key (F10) are unbound wherever a BrookitePhoto binding or
 /// alias uses the same key. Without this the key stage takes the press for the pane move and the app never sees it.
-/// Its Quit key is always unbound: LightCraft's own Quit asks about unfinished work, and the framework's would close the
+/// Its Quit key is always unbound: BrookitePhoto's own Quit asks about unfinished work, and the framework's would close the
 /// window when the app takes the frame's output (`LightcraftApp::open_requested_links`).
 pub(crate) fn framework_commands(keymap: &Keymap) -> craft::ui::runtime::commands::CommandInput {
     use craft::ui::runtime::commands::{CommandInput, CommandSet as _, NavCommand, QuitCommand};
@@ -397,7 +397,7 @@ fn clipboard_id() -> egui::Id {
 /// Keeps the host's clipboard events (`Copy`, `Cut`, `Paste`) of `raw` for this pass's shortcuts. The framework's
 /// key stage takes them out of egui's input before any UI runs: a focused stop that lists the edit gets it as an
 /// edit command, and with nothing (or a control that lists no edit) focused the event becomes the ⌘C / ⌘X / ⌘V
-/// chord of the framework's own keymap, which LightCraft's keymap never sees. Called last in the app's raw input
+/// chord of the framework's own keymap, which BrookitePhoto's keymap never sees. Called last in the app's raw input
 /// hook, after the synthetic events are injected and a prompt's filter ran.
 pub(crate) fn note_clipboard(ctx: &egui::Context, raw: &egui::RawInput) {
     let clips: Vec<egui::Event> =

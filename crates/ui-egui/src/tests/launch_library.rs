@@ -50,7 +50,7 @@ fn path(s: &str) -> Option<PathBuf> {
     Some(PathBuf::from(s))
 }
 
-/// `--library`, then `LIGHTCRAFT_LIBRARY`, then the setting; `--memory` never asks. Only the
+/// `--library`, then `BROOKITEPHOTO_LIBRARY`, then the setting; `--memory` never asks. Only the
 /// library remembered in Settings is `remembered` (issue #3239: a missing one is reported, not
 /// made anew), and not when it is the default location.
 #[test]
@@ -60,7 +60,7 @@ fn the_launch_plan_puts_the_flag_and_the_variable_before_the_setting() {
     let at_default = AppSettings { library_path: "/default".into(), ..AppSettings::default() };
     let fresh = AppSettings::default();
     let open = |dir: &str, alt_asks, remembered| Launch::Open { dir: path(dir), alt_asks, remembered };
-    // --library, then LIGHTCRAFT_LIBRARY, whatever the setting says; neither asks on Alt
+    // --library, then BROOKITEPHOTO_LIBRARY, whatever the setting says; neither asks on Alt
     for s in [None, Some(&ask), Some(&last)] {
         assert_eq!(launch_plan(false, path("/flag"), path("/env"), s, path("/default")), open("/flag", false, false));
         assert_eq!(launch_plan(false, None, path("/env"), s, path("/default")), open("/env", false, false));
@@ -94,7 +94,7 @@ fn the_list_checks_each_library_and_selects_the_last_one() {
     let (gone, plain, file) =
         (dir.join("Gone").to_string_lossy().into_owned(), plain.to_string_lossy().into_owned(), file.to_string_lossy().into_owned());
     // another program has it open: listing doesn't take locks, so it is found when opened
-    let lock = lightcraft_catalog::LibraryLock::acquire(Path::new(&held_path), "another LightCraft").unwrap();
+    let lock = lightcraft_catalog::LibraryLock::acquire(Path::new(&held_path), "another BrookitePhoto").unwrap();
 
     let mut settings = AppSettings {
         recent_libraries: vec![gone.clone(), held_path.clone(), a.clone(), plain.clone(), file.clone(), b.clone()],
@@ -109,7 +109,7 @@ fn the_list_checks_each_library_and_selects_the_last_one() {
     assert!(why[0].unwrap().contains("Not found"), "{why:?}");
     assert_eq!(why[1], None, "a lock is not probed: {why:?}");
     assert_eq!(why[2], None);
-    assert!(why[3].unwrap().contains("no LightCraft library"), "{why:?}");
+    assert!(why[3].unwrap().contains("no BrookitePhoto library"), "{why:?}");
     assert!(why[4].unwrap().contains("not a library folder"), "{why:?}");
     assert_eq!(why[5], None);
     assert_eq!(c.selected, Some(5), "the last library opened");
@@ -177,7 +177,7 @@ fn listing_the_libraries_leaves_every_folder_byte_identical() {
         let _ = std::fs::remove_file(fresh.join(f));
     }
     std::fs::create_dir_all(dir.join("Plain")).unwrap();
-    let lock = lightcraft_catalog::LibraryLock::acquire(Path::new(&held_path), "another LightCraft").unwrap();
+    let lock = lightcraft_catalog::LibraryLock::acquire(Path::new(&held_path), "another BrookitePhoto").unwrap();
     let recent = vec![free.clone(), fresh_path.clone(), held_path.clone(), dir.join("Plain").to_string_lossy().into_owned()];
     let before = snapshot(&dir);
     // (mtime granularity: a write in the same instant would still change contents or add files)
@@ -198,7 +198,7 @@ fn listing_the_libraries_leaves_every_folder_byte_identical() {
 /// The app as the desktop host starts it with *Ask me*: no library open, the list showing.
 fn asking(recent: Vec<String>, last: &str, picked: Option<String>) -> Headless {
     let session = lightcraft_engine::Session::new().with_fs();
-    // (an encoder for the screenshots LIGHTCRAFT_TEST_SHOTS asks for)
+    // (an encoder for the screenshots BROOKITEPHOTO_TEST_SHOTS asks for)
     let png = |img: &lightcraft_raster::Rgba8| {
         lightcraft_codecs::encode_png(&lightcraft_codecs::EncodeImage::rgba8(img), &lightcraft_codecs::EncodeMeta::default()).unwrap_or_default()
     };
@@ -233,7 +233,7 @@ fn the_window_lists_the_libraries_and_opens_the_chosen_one() {
     }
     assert!(has(&h, "button:libraryQuit") && has(&h, "button:libraryForget"));
     assert!(!has(&h, "button:libraryRetry"), "not the failed-library window");
-    if let Some(p) = std::env::var_os("LIGHTCRAFT_TEST_SHOTS") {
+    if let Some(p) = std::env::var_os("BROOKITEPHOTO_TEST_SHOTS") {
         let r = h.request("ui.screenshot", json!({"path": Path::new(&p).join("launch-list.png").to_string_lossy(), "headless": true}), T);
         assert_eq!(r["ok"], true, "{r}");
     }
@@ -270,12 +270,12 @@ fn return_opens_the_selected_library_and_a_failure_says_why() {
     let mut h = asking(vec![a.clone(), b.clone()], &b, None);
     assert_eq!(h.app.library_problem.as_ref().unwrap().chooser.as_ref().unwrap().selected, Some(1));
     // another program takes Beta after the window opened: Open says so and keeps the window
-    let lock = lightcraft_catalog::LibraryLock::acquire(Path::new(&b), "another LightCraft").unwrap();
+    let lock = lightcraft_catalog::LibraryLock::acquire(Path::new(&b), "another BrookitePhoto").unwrap();
     h.request("ui.key", json!({"key": "Enter"}), T);
     settle(&mut h);
     assert!(h.app.session.library.is_none());
     let p = h.app.library_problem.as_ref().unwrap();
-    assert!(p.error.contains("already open in another LightCraft"), "who has it: {}", p.error);
+    assert!(p.error.contains("already open in another BrookitePhoto"), "who has it: {}", p.error);
     assert!(p.chooser.as_ref().unwrap().libraries[1].unavailable.is_some(), "greyed out now");
     drop(lock);
     // ↑ to Alpha, Return: it opens
@@ -580,7 +580,7 @@ fn alt_is_only_watched_while_the_window_first_appears_and_when_armed() {
     assert!(!app.alt_asks_for_library);
     frame(&mut app, &ctx, ALT_SECONDS + 0.6, true);
     assert!(app.library_problem.is_none());
-    // not armed (--library, LIGHTCRAFT_LIBRARY, --memory, the browser)
+    // not armed (--library, BROOKITEPHOTO_LIBRARY, --memory, the browser)
     let (mut app, ctx) = (new_app(false), egui::Context::default());
     frame(&mut app, &ctx, 0.1, true);
     assert!(app.library_problem.is_none());
@@ -826,7 +826,7 @@ fn a_failed_open_or_an_unreadable_catalog_doesnt_mark_a_library_missing() {
     assert!(h.step_until(T, answered));
     assert_eq!(h.app.recent_checks.exists(&held), Some(true));
     // another program has it: Open from the launch window fails
-    let lock = lightcraft_catalog::LibraryLock::acquire(Path::new(&held), "another LightCraft").unwrap();
+    let lock = lightcraft_catalog::LibraryLock::acquire(Path::new(&held), "another BrookitePhoto").unwrap();
     settle(&mut h);
     let r = h.request("ui.clickWidget", json!({"id": "button:libraryOpen"}), T);
     assert_eq!(r["ok"], true, "{r} {:?}", h.app.widgets.iter().map(|(w, _)| w.clone()).filter(|w| w.contains("library")).collect::<Vec<_>>());
@@ -1052,7 +1052,7 @@ fn try_again_on_a_missing_remembered_library_makes_nothing_in_an_empty_folder() 
     assert_eq!(std::fs::read_dir(&mount).unwrap().count(), 0, "nothing is written there");
     assert!(h.app.session.library.is_none());
     let p = h.app.library_problem.as_ref().expect("the window stays");
-    assert_eq!(p.error, "There is no LightCraft library in this folder any more.");
+    assert_eq!(p.error, "There is no BrookitePhoto library in this folder any more.");
     assert!(has(&h, "button:libraryRetry"));
     // the share is connected again: Try Again opens the library in it
     make_library(&mount);
@@ -1080,7 +1080,7 @@ fn try_again_says_why_the_remembered_library_is_missing_in_the_interface_languag
     assert_eq!(h.request("ui.clickWidget", json!({"id": "button:libraryRetry"}), T)["ok"], true);
     settle(&mut h);
     let error = h.app.library_problem.as_ref().map(|p| p.error.clone()).unwrap_or_default();
-    assert_eq!(error, "In diesem Ordner ist keine LightCraft-Bibliothek mehr.");
+    assert_eq!(error, "In diesem Ordner ist keine BrookitePhoto-Bibliothek mehr.");
     std::fs::remove_dir(&mount).unwrap();
     assert_eq!(h.request("ui.clickWidget", json!({"id": "button:libraryRetry"}), T)["ok"], true);
     settle(&mut h);

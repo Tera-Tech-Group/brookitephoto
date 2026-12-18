@@ -2,7 +2,7 @@
 
 > **Changes:** [revision history](#revision-history)
 
-Process V18 renders Whites, the parametric curve and the point curves the way Lightroom does, with LightCraft's own
+Process V18 renders Whites, the parametric curve and the point curves the way Lightroom does, with BrookitePhoto's own
 model fitted to measurements of Camera Raw's output. V1 to V17 are unchanged (`docs/process-versions.md`). The code is
 `crates/pipeline/src/curve_stage.rs`, the model's fitted constants `crates/pipeline/src/curve_stage_model.rs`, and the
 GPU kernel's `curve_stage` in `crates/gpu/src/wgsl/finish.wgsl`.
@@ -99,7 +99,7 @@ predicted from the grey-step curves under the hue-preserving rule in step 3. The
 ## Limits
 
 - The regions are fitted with Lightroom's default splits. Moved splits use the earlier analytic model.
-- The point curves' shape between the points is LightCraft's spline, not measured. What is measured for them is how
+- The point curves' shape between the points is BrookitePhoto's spline, not measured. What is measured for them is how
   they apply: hue preserving, then the red, green and blue curves per channel.
 - Local (mask) Whites keeps the earlier processes' operator.
 - Apple ProRAW keeps V17's Lightroom tone chain (`crate::proraw`), which applies Whites itself. On those photos the

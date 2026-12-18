@@ -2,7 +2,7 @@
 //! throttling) but with the GPU on: import FILES into an in-memory library, open the first in Detail, then step to
 //! the next one once its neighbour prefetch is done and once more at once.
 //! `cargo run --release -p lightcraft-ui-egui --example open_timeline -- a.ARW b.ARW c.ARW`
-//! (`LIGHTCRAFT_PROFILE=1` adds the engine's stage timings; every line carries ms since start on stderr).
+//! (`BROOKITEPHOTO_PROFILE=1` adds the engine's stage timings; every line carries ms since start on stderr).
 use lightcraft_engine::Session;
 use lightcraft_ui_egui::{LightcraftApp, Services, headless::Headless};
 use serde_json::{Value, json};

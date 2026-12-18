@@ -3,7 +3,7 @@
 //!
 //! Bounds (documented in `docs/gpu-pipeline.md`): mean |Δ| < 0.5 LSB and max |Δ| ≤ 3 LSB per
 //! channel for every case. Skips (passes with a note) when no GPU adapter exists;
-//! `LIGHTCRAFT_GPU_ALLOW_SOFTWARE=1` runs them on a software adapter (lavapipe, WARP) instead.
+//! `BROOKITEPHOTO_GPU_ALLOW_SOFTWARE=1` runs them on a software adapter (lavapipe, WARP) instead.
 
 use std::sync::Arc;
 
@@ -28,7 +28,7 @@ fn gpu() -> bool {
         assert!(!why.contains("kernels failed to build"), "{why}");
         lightcraft_testkit::skip!(Gpu, "no GPU adapter");
     }
-    // which card the comparisons ran on (`LIGHTCRAFT_GPU_ADAPTER` picks one on a machine with two)
+    // which card the comparisons ran on (`BROOKITEPHOTO_GPU_ADAPTER` picks one on a machine with two)
     static NAMED: std::sync::Once = std::sync::Once::new();
     NAMED.call_once(|| eprintln!("GPU equivalence tests on {}", lightcraft_gpu::adapter_name().unwrap_or_default()));
     ok

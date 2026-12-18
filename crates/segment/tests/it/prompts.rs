@@ -1,6 +1,6 @@
 //! A text prompt seen before reuses its features, with the same detector output as the first time.
 //!
-//! Needs the model: `$LIGHTCRAFT_SAM3_DIR`, else the desktop app's folder (`~/.config/lightcraft/models/sam3` on
+//! Needs the model: `$BROOKITEPHOTO_SAM3_DIR`, else the desktop app's folder (`~/.config/brookitephoto/models/sam3` on
 //! Linux). Skipped when it is missing. The backbone output is made up (no ViT run); the necks, the text encoder
 //! and the detector are candle's on the CPU.
 
@@ -10,8 +10,8 @@ use candle_core::Tensor;
 use lightcraft_segment::{BackboneAccel, DetectorOutput, Device, Sam3};
 
 fn model_dir() -> Option<PathBuf> {
-    // only `$LIGHTCRAFT_SAM3_DIR`, as the GPU tests: never whatever is in the user's model folder
-    let dir = std::env::var_os("LIGHTCRAFT_SAM3_DIR").filter(|v| !v.is_empty()).map(PathBuf::from)?;
+    // only `$BROOKITEPHOTO_SAM3_DIR`, as the GPU tests: never whatever is in the user's model folder
+    let dir = std::env::var_os("BROOKITEPHOTO_SAM3_DIR").filter(|v| !v.is_empty()).map(PathBuf::from)?;
     lightcraft_segment::is_model_dir(&dir).then_some(dir)
 }
 
@@ -43,7 +43,7 @@ fn assert_same(a: &DetectorOutput, b: &DetectorOutput) {
 #[test]
 fn a_repeated_prompt_gives_the_same_output() {
     let Some(dir) = model_dir() else {
-        lightcraft_testkit::skip!(Model, "SAM 3 not installed (set LIGHTCRAFT_SAM3_DIR)");
+        lightcraft_testkit::skip!(Model, "SAM 3 not installed (set BROOKITEPHOTO_SAM3_DIR)");
         return;
     };
     let mut m = Sam3::load_accelerated(&dir, Device::Cpu, |_| Ok(Box::new(Waves) as Box<dyn BackboneAccel>)).unwrap();

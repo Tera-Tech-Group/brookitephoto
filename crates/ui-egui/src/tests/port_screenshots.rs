@@ -1,4 +1,4 @@
-//! Side-by-side screenshots of every window and dialog (ignored: run on LightCraft main and on the port with the
+//! Side-by-side screenshots of every window and dialog (ignored: run on BrookitePhoto main and on the port with the
 //! same file).
 //!
 //! `LC_SHOTS_DIR=<dir> cargo test -p lightcraft-ui-egui --lib -- port_screenshots --ignored --test-threads=1`

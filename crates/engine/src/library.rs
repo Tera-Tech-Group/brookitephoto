@@ -2,7 +2,7 @@
 //! last view state and the preview cache.
 //!
 //! ```text
-//! LightCraft Library/
+//! BrookitePhoto Library/
 //!   catalog.snap   catalog.log      (lightcraft-catalog journal)
 //!   presets.json   view.json        (user presets + favourites, made and starred preset groups;
 //!                                    last source/sort/selection)
@@ -40,7 +40,7 @@ use serde::{Deserialize, Serialize};
 use crate::{EngineError, Interaction, LibrarySource, Result, Selection, Session};
 
 /// Library directory name inside the user's Pictures folder.
-pub const DEFAULT_NAME: &str = "LightCraft Library";
+pub const DEFAULT_NAME: &str = "BrookitePhoto Library";
 
 /// Whether `name` is one of a library folder's own files (`catalog.snap`, `catalog.log`, `catalog.lock`,
 /// `presets.json`, `view.json`, `prefs.json`), in any letter case.
@@ -57,7 +57,7 @@ pub fn is_own_file(name: &str) -> bool {
     .any(|own| name.eq_ignore_ascii_case(own))
 }
 
-/// The folders LightCraft keeps its own files in, directly inside a library's folder: the
+/// The folders BrookitePhoto keeps its own files in, directly inside a library's folder: the
 /// thumbnail cache, photos copied into the library, smart previews, camera and LUT profiles,
 /// Lightroom catalog archives and denoised results. A folder walk (import, Synchronize Folder,
 /// Local) never enters them; the rest of the library's folder is walked like any other.
@@ -123,15 +123,15 @@ pub fn library_state(dir: &Path) -> std::io::Result<bool> {
     Ok(false)
 }
 
-/// The default library location: `$LIGHTCRAFT_LIBRARY` if set, else `~/Pictures/LightCraft Library`
-/// (`%USERPROFILE%\Pictures\LightCraft Library` on Windows).
+/// The default library location: `$BROOKITEPHOTO_LIBRARY` if set, else `~/Pictures/BrookitePhoto Library`
+/// (`%USERPROFILE%\Pictures\BrookitePhoto Library` on Windows).
 pub fn default_dir() -> Option<PathBuf> {
-    // A Nightly profile opens its own library: an inherited LIGHTCRAFT_LIBRARY could otherwise point
+    // A Nightly profile opens its own library: an inherited BROOKITEPHOTO_LIBRARY could otherwise point
     // Nightly's catalog at Stable's library (the launch-profile validator refuses that variable too).
     if let Some(root) = crate::config::profile_root() {
         return Some(root.join("Library"));
     }
-    if let Some(p) = std::env::var_os("LIGHTCRAFT_LIBRARY").filter(|p| !p.is_empty()) {
+    if let Some(p) = std::env::var_os("BROOKITEPHOTO_LIBRARY").filter(|p| !p.is_empty()) {
         return Some(PathBuf::from(p));
     }
     let home = if cfg!(windows) { std::env::var_os("USERPROFILE") } else { std::env::var_os("HOME") }?;
@@ -189,7 +189,7 @@ pub struct Library {
     /// changes exist only in memory and count as unsaved ([`Session::unsaved`], issue #2266).
     presets_error: Option<String>,
     /// Why the last write of prefs.json failed; `None` once one lands. While set, what it holds
-    /// (such as which photos' GPS is LightCraft's) exists only in memory: retried by
+    /// (such as which photos' GPS is BrookitePhoto's) exists only in memory: retried by
     /// [`Session::persist`], and counted as unsaved ([`Session::unsaved`]).
     prefs_error: Option<String>,
     /// A `locations.json` write that failed: retried like `prefs_error`, reported by
@@ -442,13 +442,13 @@ struct PrefsFile {
     /// dropped on its own, never taking the other preferences with it.
     #[serde(skip_serializing_if = "Option::is_none", deserialize_with = "lenient_tile_source")]
     map_source: Option<crate::map::TileSource>,
-    /// Photos whose position was set or cleared in LightCraft ([`Session::gps_edited`]), so a
+    /// Photos whose position was set or cleared in BrookitePhoto ([`Session::gps_edited`]), so a
     /// position cleared before the library closed still leaves the sidecar when it is written after
     /// a reopen (with automatic XMP writing off, that can be much later). Read leniently: an entry
     /// that isn't a photo id is skipped, never taking the other preferences with it.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     gps_owned: Vec<serde_json::Value>,
-    /// Photos whose capture time was edited in LightCraft ([`Session::captured_edited`]), as
+    /// Photos whose capture time was edited in BrookitePhoto ([`Session::captured_edited`]), as
     /// `gps_owned` is for the position. Read leniently, too.
     #[serde(skip_serializing_if = "Vec::is_empty")]
     captured_owned: Vec<serde_json::Value>,
@@ -555,11 +555,11 @@ pub(crate) fn lock_in(dir: &Path, folder: &OpenedFolder) -> Result<LibraryLock> 
     Ok(lock)
 }
 
-/// This program, for the lock owner note ("LightCraft", "lightcraft-cli").
+/// This program, for the lock owner note ("BrookitePhoto", "brookitephoto-cli").
 fn program_name() -> String {
     let exe = std::env::current_exe().ok().and_then(|p| p.file_stem().map(|s| s.to_string_lossy().to_string()));
     match exe.as_deref() {
-        Some("lightcraft") | None => "LightCraft".into(),
+        Some("lightcraft") | None => "BrookitePhoto".into(),
         Some(other) => other.to_string(),
     }
 }
@@ -607,7 +607,7 @@ fn kept_note(kept: &[String], damaged: Option<&String>) -> Option<String> {
     // (a library whose log was damaged: that log is the other half of what it was)
     let kept: Vec<&str> = kept.iter().chain(damaged).map(String::as_str).collect();
     Some(format!(
-        "This library was upgraded for this version of LightCraft, and earlier versions can't open it now. The library as it was is kept beside it as {}: delete it once the earlier version is no longer wanted (docs/catalog-persistence.md, \"Going back to an older version\").",
+        "This library was upgraded for this version of BrookitePhoto, and earlier versions can't open it now. The library as it was is kept beside it as {}: delete it once the earlier version is no longer wanted (docs/catalog-persistence.md, \"Going back to an older version\").",
         kept.join(" and ")
     ))
 }
@@ -625,7 +625,7 @@ impl SettingsLoad {
             Err(e) => {
                 log::error!("library: {name}: {why}, and it couldn't be read again: {e}");
                 self.blocked.push(name);
-                self.warnings.push(format!("{name}: {why}, and it couldn't be set aside ({e}). LightCraft won't overwrite the file."));
+                self.warnings.push(format!("{name}: {why}, and it couldn't be set aside ({e}). BrookitePhoto won't overwrite the file."));
                 return;
             }
         };
@@ -636,7 +636,7 @@ impl SettingsLoad {
             Ok(()) => self.warnings.push(format!("{name}: {why}. The file was kept as {keep}.")),
             Err(w) => {
                 self.blocked.push(name);
-                self.warnings.push(format!("{name}: {why}, and it couldn't be set aside ({w}). LightCraft won't overwrite the file."));
+                self.warnings.push(format!("{name}: {why}, and it couldn't be set aside ({w}). BrookitePhoto won't overwrite the file."));
             }
         }
     }
@@ -648,7 +648,7 @@ impl SettingsLoad {
                 log::error!("library: {name}: {e}");
                 self.blocked.push(name);
                 self.warnings.push(format!(
-                    "{name} couldn't be read ({e}). LightCraft uses the defaults for now and won't overwrite the file; reopen the library to try again."
+                    "{name} couldn't be read ({e}). BrookitePhoto uses the defaults for now and won't overwrite the file; reopen the library to try again."
                 ));
                 return None;
             }
@@ -665,7 +665,7 @@ impl SettingsLoad {
             Err(w) => {
                 self.blocked.push(name);
                 self.warnings.push(format!(
-                    "{name} is damaged ({err}) and couldn't be set aside ({w}). LightCraft uses the defaults and won't overwrite the file."
+                    "{name} is damaged ({err}) and couldn't be set aside ({w}). BrookitePhoto uses the defaults and won't overwrite the file."
                 ));
             }
         }
@@ -868,10 +868,10 @@ impl Session {
             return Err(EngineError::LightroomCatalog { path: dir.clone(), catalog: place.catalog });
         }
         if is_settings_file(&input) && !is_library(&dir) {
-            return Err(EngineError::Other(format!("{} is not a LightCraft library", dir.display())));
+            return Err(EngineError::Other(format!("{} is not a BrookitePhoto library", dir.display())));
         }
         if is_catalog_file(&input) && !is_library(&dir) {
-            return Err(EngineError::Other(format!("{} is not a LightCraft library", dir.display())));
+            return Err(EngineError::Other(format!("{} is not a BrookitePhoto library", dir.display())));
         }
         if !dir.exists() {
             return Ok(dir);
@@ -903,7 +903,7 @@ impl Session {
     ///
     /// A Lightroom Classic catalog folder, one of its `.lrdata` / `.lrcat-data` folders or an
     /// `.lrcat` file is refused with [`EngineError::LightroomCatalog`] before anything is
-    /// created ([`crate::lightroom_folder`]); a LightCraft library always opens, whatever else
+    /// created ([`crate::lightroom_folder`]); a BrookitePhoto library always opens, whatever else
     /// its folder holds.
     pub fn open_library(&mut self, dir: impl AsRef<Path>, seed_demo: bool) -> Result<&LoadReport> {
         let input = dir.as_ref().to_path_buf();
@@ -915,10 +915,10 @@ impl Session {
             return Err(EngineError::LightroomCatalog { path: dir.clone(), catalog: place.catalog });
         }
         if is_settings_file(&input) && !is_library(&dir) {
-            return Err(EngineError::Other(format!("{} is not a LightCraft library", dir.display())));
+            return Err(EngineError::Other(format!("{} is not a BrookitePhoto library", dir.display())));
         }
         if is_catalog_file(&input) && !is_library(&dir) {
-            return Err(EngineError::Other(format!("{} is not a LightCraft library", dir.display())));
+            return Err(EngineError::Other(format!("{} is not a BrookitePhoto library", dir.display())));
         }
         let dir = resolve_dir(&dir)?;
         let catalog = FsStore::open(&dir).map_err(|e| EngineError::Other(format!("can't open library {}: {e}", dir.display())))?;
@@ -1534,7 +1534,7 @@ impl Session {
             }
         }
         let Some(lib) = self.library.as_mut() else { return result };
-        // what prefs.json holds and couldn't write (such as which photos' GPS is LightCraft's) is
+        // what prefs.json holds and couldn't write (such as which photos' GPS is BrookitePhoto's) is
         // lost once another library opens: an error, so a switch keeps this library open and a
         // quit asks first
         // (a prefs.json that couldn't be read at open is never written: retrying can't help, so it
@@ -1587,7 +1587,7 @@ impl Session {
     }
 
     /// After a command set or cleared the position of `ids` (once its commit landed): they become
-    /// LightCraft's for their sidecar GPS ([`Session::gps_edited`]). Saved with the preferences by
+    /// BrookitePhoto's for their sidecar GPS ([`Session::gps_edited`]). Saved with the preferences by
     /// [`Session::persist`] once the change is on disk.
     pub(crate) fn own_gps(&mut self, ids: impl IntoIterator<Item = lightcraft_catalog::PhotoId>) {
         let open = self.library.is_some();
@@ -1602,7 +1602,7 @@ impl Session {
     }
 
     /// After Edit Capture Time changed the capture time of `ids` (once its commit landed): they
-    /// become LightCraft's for their sidecar capture time ([`Session::captured_edited`]), confirmed
+    /// become BrookitePhoto's for their sidecar capture time ([`Session::captured_edited`]), confirmed
     /// as [`Session::own_gps`]'s are.
     pub(crate) fn own_captured(&mut self, ids: impl IntoIterator<Item = lightcraft_catalog::PhotoId>) {
         let open = self.library.is_some();
@@ -1632,7 +1632,7 @@ impl Session {
     }
 
     /// Before another library replaces this one: its pending prefs.json / locations.json /
-    /// presets.json writes (which photos' GPS is LightCraft's, a saved location, a preset or preset
+    /// presets.json writes (which photos' GPS is BrookitePhoto's, a saved location, a preset or preset
     /// group) are lost once it is replaced, so they are tried once more and the open fails if one
     /// still can't be written. A prefs.json
     /// unreadable at open is never written: it doesn't hold the switch back.
@@ -1851,13 +1851,13 @@ fn unlocked_warning(lock: Option<&LibraryLock>) -> Option<String> {
     lock.filter(|l| !l.held()).map(|l| {
         if l.refused_entry() {
             return "This library is open without protection against a second program: its catalog.lock is a link, a folder \
-                    or something else that isn't a regular file, so LightCraft won't lock it. Remove it and open the library \
-                    again. Until then, use it in one LightCraft app or command at a time, or changes made in one of them can \
+                    or something else that isn't a regular file, so BrookitePhoto won't lock it. Remove it and open the library \
+                    again. Until then, use it in one BrookitePhoto app or command at a time, or changes made in one of them can \
                     be lost."
                 .to_string();
         }
         "This library could not be locked (its catalog.lock file can't be locked where it is stored, e.g. on some network \
-         shares), so it is open without protection against a second program: use it in one LightCraft app or command at \
+         shares), so it is open without protection against a second program: use it in one BrookitePhoto app or command at \
          a time, or changes made in one of them can be lost."
             .to_string()
     })

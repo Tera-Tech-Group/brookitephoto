@@ -25,7 +25,7 @@ fn register(ui: &egui::Ui, id: impl Into<String>, response: &egui::Response) {
     }
 }
 
-/// The restore button's ↺: LightCraft's own arrow drawing (the UI font has no ↺, so a painted "↺" was cut to an
+/// The restore button's ↺: BrookitePhoto's own arrow drawing (the UI font has no ↺, so a painted "↺" was cut to an
 /// ellipsis).
 #[derive(craft::ui::contract::MemoProps)]
 struct RestoreGlyph(crate::icons::Icon);

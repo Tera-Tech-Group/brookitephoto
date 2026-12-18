@@ -261,7 +261,7 @@ fn a_set_up_runs_beside_the_cpu_and_removes_its_marker() {
     assert!(!marker.exists());
     let r = set_up_card(&marker, Duration::from_secs(10), || -> Result<(), String> { panic!("driver") }, || ());
     assert!(r.is_err() && !marker.exists(), "{r:?}");
-    // a marker found before the set-up starts means the last one took LightCraft down: the card is not touched
+    // a marker found before the set-up starts means the last one took BrookitePhoto down: the card is not touched
     std::fs::write(&marker, "left behind").unwrap();
     let touched = Arc::new(AtomicBool::new(false));
     let t = touched.clone();

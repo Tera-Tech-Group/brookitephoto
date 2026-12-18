@@ -87,9 +87,9 @@ pub fn install_panic_hook() {
             _ => "unknown error".into(),
         };
         let at = info.location().map(|l| format!(" at {}:{}", l.file(), l.line())).unwrap_or_default();
-        log::error!("LightCraft panicked{at}: {msg}");
+        log::error!("BrookitePhoto panicked{at}: {msg}");
         show_blocking(&format!(
-            "LightCraft stopped after an internal error:\n{msg}\n\nThe library saved in this browser is kept. Reload the page to continue.\n\
+            "BrookitePhoto stopped after an internal error:\n{msg}\n\nThe library saved in this browser is kept. Reload the page to continue.\n\
              If it happens again right away, a photo may be the cause: reload with ?workers=0 or report the error."
         ));
     }));
@@ -156,7 +156,7 @@ pub fn download_blob(name: &str, blob: &web_sys::Blob) -> Result<(), String> {
 }
 
 /// Where a finished backup goes: the browser's downloads ([`download_blob`]), or the page framing
-/// LightCraft (`?host=parent`). Awaited, so the backup counts as done only once it is handed over.
+/// BrookitePhoto (`?host=parent`). Awaited, so the backup counts as done only once it is handed over.
 pub type Deliver = Box<dyn FnOnce(String, web_sys::Blob) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), String>>>>>;
 
 /// File ▸ Back Up Library…: a zip of the library files (as the app has them, saved or not) and
@@ -220,7 +220,7 @@ pub async fn restore(file: web_sys::File, backend: Backend) -> Result<String, St
     let cd = read_range(&file, cd_offset, cd_offset + cd_size).await?;
     let entries = parse_central(&cd)?;
     if !entries.iter().any(|e| e.name == "library/catalog.snap" || e.name == "library/catalog.log") {
-        return Err("this isn't a LightCraft library backup (no library/catalog files)".into());
+        return Err("this isn't a BrookitePhoto library backup (no library/catalog files)".into());
     }
     let dir = restored_dir_name(js_sys::Date::now());
     let mut written = 0usize;
@@ -247,7 +247,7 @@ pub async fn restore(file: web_sys::File, backend: Backend) -> Result<String, St
 /// File ▸ Restore Library from Backup…: confirm, pick the zip, restore, reload.
 pub fn pick_and_restore(backend: Backend, before_reload: impl FnOnce() + 'static) {
     let ok = confirm(
-        "Restore a LightCraft library backup?\n\nThe backup becomes the library in this browser and the page reloads. \
+        "Restore a BrookitePhoto library backup?\n\nThe backup becomes the library in this browser and the page reloads. \
          The current library is not deleted: it stays in browser storage.",
     );
     if !ok {

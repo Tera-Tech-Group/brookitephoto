@@ -1,17 +1,17 @@
-//! `lightcraft-cli mcp` with the suite's `AI-MCP` flag: tools go to the open LightCraft window while
+//! `brookitephoto-cli mcp` with the suite's `AI-MCP` flag: tools go to the open BrookitePhoto window while
 //! the ArtCraft Launcher's switch lets agents use it, found through the connection file the app
 //! publishes in its settings folder, and otherwise to a session without a window, as `mcp` always
 //! did (`--headless` forces that). The file is read again on every tool call, so the app may start,
 //! quit or move to another port while the MCP client stays connected; the client's configuration
 //! holds no port and no token.
 //!
-//! While agents may use the app but it is closed, Settings › AI Agents › When LightCraft is closed
+//! While agents may use the app but it is closed, Settings › AI Agents › When BrookitePhoto is closed
 //! (or `--when-closed`) decides: start the app and wait for it, work without a window, or an error
 //! that says what to do. A session that went headless stays headless for the rest of the MCP
 //! session, so the library doesn't change under the agent.
 //!
 //! The lookup is the framework's, shared by every Craft app (`craft_control::agents::Live`); this
-//! module supplies LightCraft's parts: where its settings are, its window client
+//! module supplies BrookitePhoto's parts: where its settings are, its window client
 //! ([`crate::window`], the challenge sign-in: the token never crosses the wire) and its headless
 //! session.
 
@@ -27,11 +27,11 @@ use serde_json::{Value, json};
 use crate::window::WindowConnection;
 use crate::{Backend, Headless, ProgressHook};
 
-/// The id the ArtCraft Launcher's app list names LightCraft by (its catalog id).
+/// The id the ArtCraft Launcher's app list names BrookitePhoto by (its catalog id).
 pub const LAUNCHER_APP_ID: &str = "lightcraft";
 /// The app's name in the lookup's messages and in its default agent folder,
-/// `Documents/ArtCraft/Agents/LightCraft`.
-pub const APP_NAME: &str = "LightCraft";
+/// `Documents/ArtCraft/Agents/BrookitePhoto`.
+pub const APP_NAME: &str = "BrookitePhoto";
 /// The desktop app's file name beside the CLI (without `.exe`).
 const APP_EXE: &str = "lightcraft";
 
@@ -39,7 +39,7 @@ const APP_EXE: &str = "lightcraft";
 pub type OpenHeadlessFn = Box<dyn Fn() -> Result<Headless, String> + Send + Sync>;
 
 /// Whether agents may use the open window now: with the suite's `AI-MCP` flag, the ArtCraft
-/// Launcher's switch. LightCraft had no consent of its own before the switch, so without the flag
+/// Launcher's switch. BrookitePhoto had no consent of its own before the switch, so without the flag
 /// agents get no window.
 pub fn agents_allowed_now() -> bool {
     agents::agents_allowed(agents::mcp_flag(), agents::launcher_allows(LAUNCHER_APP_ID), false)
@@ -52,14 +52,14 @@ pub fn launcher(cli: &Path) -> Option<LaunchFn> {
 }
 
 /// The `agent_folders` tool's answer: Settings › AI Agents' folders in the settings folder `dir`,
-/// the default agent folder for an empty one. LightCraft doesn't hold an agent to them yet, on any
+/// the default agent folder for an empty one. BrookitePhoto doesn't hold an agent to them yet, on any
 /// path, and says so, so the agent keeps to them itself.
 pub fn agent_folders(dir: Option<&Path>, default_folder: Option<&Path>) -> Value {
     let settings = dir.map(agent_settings::load).unwrap_or_default();
     let mut answer = agents::folders_answer(&settings.folders_with(default_folder));
     answer["confined"] = json!(false);
     answer["note"] =
-        json!("LightCraft does not restrict agents to these folders yet: open files from read_folder and save to write_folder yourself.");
+        json!("BrookitePhoto does not restrict agents to these folders yet: open files from read_folder and save to write_folder yourself.");
     answer
 }
 
@@ -116,7 +116,7 @@ impl WindowClient {
             *conn = None;
             *conn = Some(WindowConnection::sign_in(self.addr, &self.token)?);
         }
-        let Some(client) = conn.as_mut() else { return Err("no connection to LightCraft".into()) };
+        let Some(client) = conn.as_mut() else { return Err("no connection to BrookitePhoto".into()) };
         client.call(method, params)
     }
 }
@@ -124,7 +124,7 @@ impl WindowClient {
 type Window = Arc<WindowClient>;
 type Session = Arc<Mutex<Headless>>;
 
-/// Plain `lightcraft-cli mcp`: each call goes where [`agents::Live`] says, the open window or a
+/// Plain `brookitephoto-cli mcp`: each call goes where [`agents::Live`] says, the open window or a
 /// headless session.
 pub struct Live {
     shared: agents::Live<Window, Session>,
@@ -150,7 +150,7 @@ impl Live {
         };
         // One session for the whole MCP session: the shared lookup asks again when the person turns
         // the switch off (a session made with the app's folders isn't kept then), and a new one
-        // would drop what the agent imported and edited. LightCraft holds no session to folders yet.
+        // would drop what the agent imported and edited. BrookitePhoto holds no session to folders yet.
         let session: Mutex<Option<Session>> = Mutex::new(None);
         let headless = move |_: &HeadlessFolders| {
             let mut session = session.lock().unwrap_or_else(PoisonError::into_inner);
@@ -201,7 +201,7 @@ impl Live {
 impl Backend for Live {
     fn call(&mut self, method: &str, params: Value) -> Result<Value, String> {
         // An MCP client lists the tools as it connects and again when told the list changed: that
-        // alone must not start LightCraft (the closed-app choice is for the agent's work). Unless
+        // alone must not start BrookitePhoto (the closed-app choice is for the agent's work). Unless
         // the session already works without a window, the listing comes from the open window if
         // there is one, else from a session without one.
         // It never goes through the shared lookup, which starts the app when the window closed
@@ -261,7 +261,7 @@ impl Backend for Live {
     }
 
     fn describe(&self) -> String {
-        "the open LightCraft window while it accepts agents, otherwise headless".into()
+        "the open BrookitePhoto window while it accepts agents, otherwise headless".into()
     }
 
     fn set_progress(&mut self, hook: Option<ProgressHook>) {
@@ -354,7 +354,7 @@ mod tests {
             use std::os::unix::fs::PermissionsExt;
             std::fs::set_permissions(&token_file, std::fs::Permissions::from_mode(0o600)).unwrap();
         }
-        write_connection(dir, &Connection::new(port, token_file, "LightCraft test")).unwrap();
+        write_connection(dir, &Connection::new(port, token_file, "BrookitePhoto test")).unwrap();
     }
 
     fn live(dir: &Path, allowed: fn() -> bool, when_closed: Option<WhenAppClosed>) -> Live {
@@ -407,7 +407,7 @@ mod tests {
         publish(&dir, port, TOKEN);
 
         let err = live(&dir, || true, Some(WhenAppClosed::Error)).call("ui.inspect", json!({})).unwrap_err();
-        assert!(err.contains("LightCraft"), "{err}");
+        assert!(err.contains("BrookitePhoto"), "{err}");
 
         let mut headless = live(&dir, || true, Some(WhenAppClosed::Headless));
         assert!(headless.call("engine.execute", json!({"command": "library.select", "params": {"ids": []}})).is_ok());
@@ -456,7 +456,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(dir);
     }
 
-    /// Listing the tools, as an MCP client does when it connects, doesn't start LightCraft: only a
+    /// Listing the tools, as an MCP client does when it connects, doesn't start BrookitePhoto: only a
     /// tool call does, by the closed-app choice.
     #[test]
     fn listing_the_tools_does_not_start_the_app() {
@@ -479,7 +479,7 @@ mod tests {
     }
 
     /// Listing again after the window went away (an MCP client does on `tools/list_changed`)
-    /// doesn't start LightCraft either.
+    /// doesn't start BrookitePhoto either.
     #[test]
     fn listing_after_the_window_closed_does_not_start_the_app() {
         static LAUNCHED: AtomicBool = AtomicBool::new(false);
@@ -504,7 +504,7 @@ mod tests {
     }
 
     /// A window that goes away between being found and signing in (here: one that closes every
-    /// connection) gives the listing from a session without one, and doesn't start LightCraft.
+    /// connection) gives the listing from a session without one, and doesn't start BrookitePhoto.
     #[test]
     fn listing_from_a_window_that_went_away_does_not_start_the_app() {
         static LAUNCHED: AtomicBool = AtomicBool::new(false);
@@ -595,7 +595,7 @@ mod tests {
     }
 
     /// `agent_folders` names the saved folders, the default for an empty one, and says that
-    /// LightCraft doesn't hold the agent to them.
+    /// BrookitePhoto doesn't hold the agent to them.
     #[test]
     fn agent_folders_names_the_saved_folders_and_that_they_are_not_enforced() {
         let dir = temp("folders");

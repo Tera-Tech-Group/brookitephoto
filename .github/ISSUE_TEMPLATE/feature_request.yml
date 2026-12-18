@@ -18,7 +18,7 @@ body:
     id: proposal
     attributes:
       label: Desired behavior
-      description: Explain what LightCraft should do, with a concrete example if possible.
+      description: Explain what BrookitePhoto should do, with a concrete example if possible.
     validations:
       required: true
   - type: textarea

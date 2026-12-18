@@ -14,7 +14,7 @@ batch is one undo step. Changing GPS or editing fields during a lookup cannot ap
 
 Values are saved in the catalog, including for photos browsed in Local, and survive reopening.
 **All Metadata → Catalog · saved values** shows them separately from EXIF and XMP read from disk.
-Writing metadata to disk remains controlled by LightCraft’s existing XMP settings / explicit write
+Writing metadata to disk remains controlled by BrookitePhoto’s existing XMP settings / explicit write
 commands (**Photo → Save Metadata to File**, or **File → Automatically Write Changes into XMP**). Filling locations does not rewrite original image files.
 
 The GeoNames city list provides a nearby populated place, not an address or administrative boundary

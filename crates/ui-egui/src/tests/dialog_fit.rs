@@ -80,7 +80,7 @@ fn export_dialog_fits_a_short_window_and_its_button_exports() {
 fn export_dialog_with_a_watermark_scrolls_to_its_last_row() {
     let mut h = export_dialog([1366.0, 690.0]);
     if let Some(crate::state::Dialog::Export { opts, .. }) = &mut h.app.ui.dialog {
-        opts.watermark = Some(lightcraft_engine::export::Watermark { text: "© LightCraft".into(), ..Default::default() });
+        opts.watermark = Some(lightcraft_engine::export::Watermark { text: "© BrookitePhoto".into(), ..Default::default() });
     }
     let shown = h.step_until(T, |h| h.app.widgets.iter().any(|(w, _)| w == "image:exportWatermarkPreview"));
     assert!(shown, "the watermark preview is shown");

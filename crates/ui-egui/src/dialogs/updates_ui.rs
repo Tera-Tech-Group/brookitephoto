@@ -43,7 +43,7 @@ enum CheckResultResponse {
 pub(crate) struct Runtime {
     #[cfg(not(target_arch = "wasm32"))]
     updater: Updater,
-    /// Where the updater puts its startup prompt; it runs on frames with no other LightCraft modal open.
+    /// Where the updater puts its startup prompt; it runs on frames with no other BrookitePhoto modal open.
     #[cfg(not(target_arch = "wasm32"))]
     dialogs: DialogHost,
     /// The desktop app turns the check at start on; tests and the web build leave it off.
@@ -108,7 +108,7 @@ impl LightcraftApp {
     }
 }
 
-/// The SDK host cannot see LightCraft's separate modal stack. Leave it idle while a LightCraft
+/// The SDK host cannot see BrookitePhoto's separate modal stack. Leave it idle while a BrookitePhoto
 /// dialog owns input rather than mounting two dialogs in the same stack position.
 #[cfg(not(target_arch = "wasm32"))]
 fn another_modal_open(app: &LightcraftApp) -> bool {
@@ -135,7 +135,7 @@ pub(crate) fn check(app: &mut LightcraftApp) -> Result<Value, String> {
     {
         if crate::channel::is_nightly() {
             // Also keeps a command-palette or shortcut invocation from asking the stable feed.
-            return Err("LightCraft Nightly is updated by the ArtCraft Launcher".into());
+            return Err("BrookitePhoto Nightly is updated by the ArtCraft Launcher".into());
         }
         app.updates_rt.check_requested = true;
         if let Some(ctx) = &app.updates_rt.repaint {
@@ -196,7 +196,7 @@ fn show_result(ctx: &egui::Context, status: &Status) -> CheckResultResponse {
     let mut answer = CheckResultResponse::None;
     crate::dialogs::host_ui(ctx, egui::Id::unique("lightcraft.updates.host"), |ui| {
         let (output, record) = craft::ui::runtime::inspect::record(ui, egui::Id::unique("lightcraft.updates.inspect"), |ui| {
-            let dialog = Dialog::new(crate::i18n::tr("LightCraft Updates").to_owned())
+            let dialog = Dialog::new(crate::i18n::tr("BrookitePhoto Updates").to_owned())
                 .id_salt("lightcraft.updates.result")
                 .opened(Bind::given(true))
                 .buttons(buttons)
@@ -312,7 +312,7 @@ fn result_body(ui: &mut egui::Ui, status: &Status) {
                 craft::ui::text::SelectableText::new("Update error", error).multiline().show(ui);
             });
             if matches!(status, Status::Failed(_)) {
-                Text::new(translate("All releases are listed at {url}", &[("url", &crate::UPDATE_APP.releases_url())])).show(ui);
+                Text::new(translate("All releases are listed at {url}", &[("url", crate::links::RELEASES_PAGE)])).show(ui);
             }
         }
         Status::Ready => {
@@ -396,7 +396,7 @@ fn show_web_result(ctx: &egui::Context, message: Option<&str>) -> bool {
             enabled: true,
             primary: true,
         }];
-        let output = Dialog::new(crate::i18n::tr("LightCraft Updates").to_owned())
+        let output = Dialog::new(crate::i18n::tr("BrookitePhoto Updates").to_owned())
             .id_salt("lightcraft.updates.web")
             .opened(Bind::given(true))
             .footer(|ui, _| {
@@ -468,7 +468,7 @@ mod tests {
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
-            name: "LightCraft 99.0.0".into(),
+            name: "BrookitePhoto 99.0.0".into(),
             html_url: "https://github.com/storytold/lightcraft/releases/tag/v99.0.0".into(),
             ..Default::default()
         };
@@ -479,7 +479,7 @@ mod tests {
 
         app.ui.dialog = Some(crate::state::Dialog::About);
         let mut blocked = ctx.run_ui(egui::RawInput::default(), |ui| {
-            assert!(!blocks_input(&app), "the active LightCraft dialog owns input");
+            assert!(!blocks_input(&app), "the active BrookitePhoto dialog owns input");
             show(&mut app, ui.ctx());
         });
         blocked.textures_delta.clear();
@@ -516,7 +516,7 @@ mod tests {
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
-            name: "LightCraft 99.0.0".into(),
+            name: "BrookitePhoto 99.0.0".into(),
             html_url: "https://github.com/storytold/lightcraft/releases/tag/v99.0.0".into(),
             ..Default::default()
         };

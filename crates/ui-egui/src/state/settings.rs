@@ -15,7 +15,7 @@ pub enum StartupView {
 }
 
 /// What the desktop app opens at launch (Settings ▸ General ▸ At launch; issue #1290). `--library`
-/// and `LIGHTCRAFT_LIBRARY` come first either way.
+/// and `BROOKITEPHOTO_LIBRARY` come first either way.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub enum LaunchLibrary {
@@ -46,7 +46,7 @@ pub const RECENT_LIBRARIES: usize = 8;
 pub enum AppearanceMode {
     /// Follow the operating system's dark/light setting (dark when it gives no answer).
     Auto,
-    /// The dark theme, whatever the system says (the default: LightCraft's look so far).
+    /// The dark theme, whatever the system says (the default: BrookitePhoto's look so far).
     #[default]
     Dark,
     Light,
@@ -257,7 +257,7 @@ impl Default for AppSettings {
             recent_opened: Default::default(),
             at_launch: LaunchLibrary::Last,
             startup_view: StartupView::Last,
-            check_for_updates_at_start: true,
+            check_for_updates_at_start: false,
             confirm_delete: true,
             ask_before_move: true,
             close_dialogs_outside: false,
@@ -572,13 +572,13 @@ mod loupe_info_tests {
         }
     }
 
-    /// The update check at start is on until it is turned off, and is saved with the app's
+    /// The update check at start is off until it is turned on, and is saved with the app's
     /// settings (`--no-update-check` overrides it for one run, in `main`).
     #[test]
     fn the_update_check_at_start_is_saved_with_the_settings() {
-        assert!(AppSettings::default().check_for_updates_at_start);
+        assert!(!AppSettings::default().check_for_updates_at_start);
         let old: AppSettings = serde_json::from_value(serde_json::json!({"filmNames": false})).unwrap();
-        assert!(old.check_for_updates_at_start, "a settings file from before the choice existed keeps the check");
+        assert!(!old.check_for_updates_at_start, "a settings file with no choice leaves the check off");
         let settings = AppSettings { check_for_updates_at_start: false, ..AppSettings::default() };
         let saved = serde_json::to_value(&settings).unwrap();
         assert_eq!(saved["checkForUpdatesAtStart"], false);

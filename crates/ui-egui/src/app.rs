@@ -44,18 +44,18 @@ fn install_runtime_for_host(ctx: &egui::Context, mut shell: ShellInfo, native_me
     ctx.add_plugin(crate::panels::scroll_focus::FocusWalkKeys);
     match craft::ui::install(ctx, spec) {
         Ok(()) | Err(craft::ui::InstallError::AlreadyInstalled) => Ok(()),
-        Err(error) => Err(format!("Cannot install the LightCraft UI runtime: {error}")),
+        Err(error) => Err(format!("Cannot install the BrookitePhoto UI runtime: {error}")),
     }
 }
 
 impl LightcraftApp {
     /// Installs the framework runtime before this context's first pass and supplies the shell's
-    /// presentation values. It does not replace LightCraft's fonts, commands or saved workspace.
+    /// presentation values. It does not replace BrookitePhoto's fonts, commands or saved workspace.
     pub fn install_framework(&self, ctx: &egui::Context) {
         // A host that cannot install the runtime cannot draw the app at all; `assert!` reports it,
         // since the crate denies `expect` and `panic!`.
         let installed = self.try_install_framework(ctx);
-        assert!(installed.is_ok(), "LightCraft requires the UI runtime before the first pass: {installed:?}");
+        assert!(installed.is_ok(), "BrookitePhoto requires the UI runtime before the first pass: {installed:?}");
     }
 
     /// A host must not report successful startup with an unsensed SDK shell or About dialog.
@@ -65,13 +65,13 @@ impl LightcraftApp {
         // Match the desktop launcher's XWayland preference. On native Wayland the runtime
         // must know to avoid misaligned bitmap cursors under display scaling.
         #[cfg(all(unix, not(target_os = "macos")))]
-        let shell = if std::env::var_os("DISPLAY").is_some() && std::env::var_os("LIGHTCRAFT_WAYLAND").is_none() {
+        let shell = if std::env::var_os("DISPLAY").is_some() && std::env::var_os("BROOKITEPHOTO_WAYLAND").is_none() {
             shell
         } else {
             shell.backend(craft::host::target::Backend::from_env())
         };
         install_runtime_for_host(ctx, shell, self.native_menu)?;
-        // (before LightCraft's own fonts reach the context in its first pass)
+        // (before BrookitePhoto's own fonts reach the context in its first pass)
         theme::tell_framework_fonts(ctx);
         completion::install(ctx);
         shell::prepare(self, ctx);
@@ -765,7 +765,7 @@ impl LightcraftApp {
                 let t = self.tick_now();
                 self.ui.toast = Some((
                     crate::i18n::tr_format!(
-                        "{n} change{} saved in memory but not written to disk: {e} — LightCraft will retry",
+                        "{n} change{} saved in memory but not written to disk: {e} — BrookitePhoto will retry",
                         if n == 1 { "" } else { "s" },
                         n = n,
                         e = e
@@ -1034,7 +1034,7 @@ impl LightcraftApp {
         self.perf.max_update_ms = self.perf.max_update_ms.max(self.perf.update_ms);
     }
 
-    /// Links opened this pass go to the host's `open_url`, as LightCraft's own links do: those asked of
+    /// Links opened this pass go to the host's `open_url`, as BrookitePhoto's own links do: those asked of
     /// the framework (its `Link`s, such as the update prompt's What's New), which waits for the app to
     /// open them, and those asked of egui (`Context::open_url`, such as the prompt's Download): the
     /// desktop build leaves out egui's own link opener (eframe without default features), so egui

@@ -143,5 +143,5 @@ Switching the conversion off and on again, by the command, the section's eye or 
 Measure Again (`measure: true`) always retries.
 
 ```sh
-lightcraft-cli run --import scan.tif develop.negative preset=portra400 app.export path=positive.jpg
+brookitephoto-cli run --import scan.tif develop.negative preset=portra400 app.export path=positive.jpg
 ```

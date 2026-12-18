@@ -79,7 +79,7 @@ fn failed_append_fails_the_command_and_is_retried() {
     assert!(matches!(e, EngineError::NotSaved(_)), "{e:?}");
     let msg = e.to_string();
     assert!(
-        msg.starts_with("saved in memory but not written to disk: ") && msg.contains("disk full") && msg.ends_with("LightCraft will retry"),
+        msg.starts_with("saved in memory but not written to disk: ") && msg.contains("disk full") && msg.ends_with("BrookitePhoto will retry"),
         "{msg}"
     );
     // applied in memory, undoable, queued
@@ -448,7 +448,7 @@ fn a_preset_that_cannot_be_written_counts_as_unsaved_until_it_is() {
     assert!(String::from_utf8_lossy(&stored(&files)).contains("Mine"));
 }
 
-/// A prefs.json write that failed (here: which photos' GPS is LightCraft's) is retried by the next
+/// A prefs.json write that failed (here: which photos' GPS is BrookitePhoto's) is retried by the next
 /// save, though nothing was added to it since.
 #[test]
 fn a_failed_prefs_write_is_retried_until_it_lands() {
@@ -475,7 +475,7 @@ fn a_failed_prefs_write_is_retried_until_it_lands() {
 }
 
 /// Closing the library while prefs.json can't be written is an error even though the catalog
-/// snapshot landed: what it holds (which photos' GPS is LightCraft's) would be lost when another
+/// snapshot landed: what it holds (which photos' GPS is BrookitePhoto's) would be lost when another
 /// library opens, so a switch stops and keeps this one open.
 #[test]
 fn closing_with_prefs_unwritten_is_an_error_until_they_land() {
