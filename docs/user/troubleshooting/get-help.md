@@ -19,7 +19,7 @@ Open an issue in the [issue tracker](https://github.com/Tera-Tech-Group/brookite
 
 ## Where the log is
 
-BrookitePhoto writes its log to `logs/brookitephoto.log` in its settings folder. On Windows that is `%APPDATA%\BrookitePhoto\logs\`. Each start moves the previous log to `lightcraft.1.log`, and that one to `lightcraft.2.log`, so the log of a run that crashed survives the next start.
+BrookitePhoto writes its log to `logs/brookitephoto.log` in its settings folder. On Windows that is `%APPDATA%\BrookitePhoto\logs\`. Each start moves the previous log to `brookitephoto.1.log`, and that one to `brookitephoto.2.log`, so the log of a run that crashed survives the next start.
 
 ## A more detailed log
 

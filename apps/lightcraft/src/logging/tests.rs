@@ -184,9 +184,9 @@ fn rotation_keeps_the_previous_logs_and_starts_an_empty_file() {
         std::fs::write(&path, format!("run {run}")).expect("write");
     }
     assert_eq!(read(&dir.join(LOG_FILE)), "run 4");
-    assert_eq!(read(&dir.join("lightcraft.1.log")), "run 3");
-    assert_eq!(read(&dir.join("lightcraft.2.log")), "run 2");
-    assert!(!dir.join("lightcraft.3.log").exists(), "only {KEEP} old logs are kept");
+    assert_eq!(read(&dir.join("brookitephoto.1.log")), "run 3");
+    assert_eq!(read(&dir.join("brookitephoto.2.log")), "run 2");
+    assert!(!dir.join("brookitephoto.3.log").exists(), "only {KEEP} old logs are kept");
     let _ = std::fs::remove_dir_all(&dir);
 }
 
@@ -289,7 +289,7 @@ fn the_logger_filters_records_and_writes_them_to_the_attached_file() {
     assert!(!logger.enabled(&log::Metadata::builder().level(log::Level::Info).target("naga").build()));
     // Attaching again rotates: the first log becomes `.1`.
     logger.attach_dir(&dir).expect("attach again");
-    assert_eq!(read(&dir.join("lightcraft.1.log")), text);
+    assert_eq!(read(&dir.join("brookitephoto.1.log")), text);
     let _ = std::fs::remove_dir_all(&dir);
 }
 

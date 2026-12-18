@@ -84,7 +84,7 @@ fn lossy_source(raw: &RawImage, long_edge: Option<u32>) -> Result<RawImage> {
     })
 }
 
-/// Software tag of the DNGs this writer makes. A bare "BrookitePhoto" marks older files, whose CFAPattern is anchored at
+/// Software tag of the DNGs this writer makes. A bare "LightCraft" marks older files, whose CFAPattern is anchored at
 /// the sensor origin instead of the ActiveArea (the reader keeps their original reading).
 pub const SOFTWARE: &str = "BrookitePhoto DNG 2";
 

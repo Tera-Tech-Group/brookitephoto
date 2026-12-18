@@ -429,7 +429,7 @@ CRAFT_FONTS_DIR=../craft-fonts cargo run --release -p lightcraft
 `~/Library/Application Support/BrookitePhoto/logs/`；Windows `%APPDATA%\BrookitePhoto\logs\`），从不写进图库。
 从桌面菜单或 Dock 启动没有终端，所以请把这个文件附在错误报告里（**帮助 ▸ 打开日志
 文件夹** 会在文件管理器中显示它）。每次启动会把
-上一个日志移到 `lightcraft.1.log`，再上一个移到 `lightcraft.2.log`，这样崩溃那次的日志能在下次启动后
+上一个日志移到 `brookitephoto.1.log`，再上一个移到 `brookitephoto.2.log`，这样崩溃那次的日志能在下次启动后
 保留下来；文件到 16 MiB 停止增长，`--version` 和 `--help` 不写日志，带
 `BROOKITEPHOTO_NO_PREFS` 运行时只写到标准错误。默认情况下 BrookitePhoto 自己的 crate 记到 `info`，其他都记到
 `warn`。`BROOKITEPHOTO_LOG=info` 或 `debug` 的行为和以前一样（BrookitePhoto 自己的 crate 用该级别，其余只记警告和

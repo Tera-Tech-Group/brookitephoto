@@ -888,13 +888,13 @@ fn resource_templates_read_any_photo_without_changing_the_selection() {
     let before = rpc(&mut s, 3, "resources/read", json!({"uri": "lightcraft://library"}));
     let other = ids[1];
     let read = |s: &mut Server, uri: &str| rpc(s, 4, "resources/read", json!({"uri": uri}));
-    let photo_uri = format!("brookitephoto://photo/{other}");
+    let photo_uri = format!("lightcraft://photo/{other}");
     let r = read(&mut s, &photo_uri);
     assert_eq!(r["result"]["contents"][0]["uri"], photo_uri.as_str(), "{r}");
     let photo: Value = serde_json::from_str(r["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
     assert_eq!(photo["id"], other);
     assert_ne!(photo["id"], ids[0]);
-    let develop_uri = format!("brookitephoto://develop/{other}");
+    let develop_uri = format!("lightcraft://develop/{other}");
     let r = read(&mut s, &develop_uri);
     assert_eq!(r["result"]["contents"][0]["uri"], develop_uri.as_str(), "{r}");
     let develop: Value = serde_json::from_str(r["result"]["contents"][0]["text"].as_str().unwrap()).unwrap();
