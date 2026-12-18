@@ -76,7 +76,7 @@ BrookitePhoto is one of seven mineral-named tools in the **Norite** suite:
 
 ## Licensing and attribution
 
-BrookitePhoto is based on LightCraft by the ArtCraft team and contributors, licensed under the MIT License or the Apache License, Version 2.0 (see [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE), [NOTICE](NOTICE), and [ATTRIBUTION.md](assets/ATTRIBUTION.md)).
+BrookitePhoto is licensed under the MIT License or the Apache License, Version 2.0. Upstream and third-party attribution is in [LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE), [NOTICE](NOTICE), and [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md).
 
 The Norite and BrookitePhoto names, wordmarks, marks, and app icons in `docs/brand/` and `assets/app-icon/` are trademarks of Norite and are not open source (see [docs/brand/LICENSE-brand.txt](docs/brand/LICENSE-brand.txt)).
 

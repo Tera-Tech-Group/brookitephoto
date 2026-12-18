@@ -1,7 +1,7 @@
-# BrookitePhoto — the desktop app (`lightcraft`) and the CLI/MCP server (`brookitephoto-cli`), built from
+# BrookitePhoto — the desktop app (`brookitephoto`) and the CLI/MCP server (`brookitephoto-cli`), built from
 # this repository:
 #
-#   nix build          # → ./result/bin/lightcraft, ./result/bin/brookitephoto-cli
+#   nix build          # → ./result/bin/brookitephoto, ./result/bin/brookitephoto-cli
 #
 # Kept in step with the release workflow (.github/workflows/release.yml) and packaging/env.sh:
 #   * `Cargo.lock` drives the dependencies (`cargoLock`), so there is no vendorHash to bump. The git
@@ -78,14 +78,14 @@ let
   # The two native binaries. The wasm app (apps/lightcraft-web) is built by `cargo xtask web`, not
   # here; xtask is tooling.
   binaries = [
-    "lightcraft"
+    "brookitephoto"
     "brookitephoto-cli"
   ];
 
   # HEIC/HEIF decoding (opt-in upstream: HEVC patents are the distributor's call), as the release builds.
   buildFeatures = [
     "lightcraft/heif"
-    "brookitephoto-cli/heif"
+    "lightcraft-cli/heif"
   ];
 in
 rustPlatform.buildRustPackage {
@@ -116,7 +116,7 @@ rustPlatform.buildRustPackage {
     "-p"
     "lightcraft"
     "-p"
-    "brookitephoto-cli"
+    "lightcraft-cli"
   ];
 
   # `cargo xtask ci` runs `cargo test --workspace`. Tests that need what the sandbox cannot have
@@ -217,6 +217,6 @@ rustPlatform.buildRustPackage {
     sourceProvenance = with lib.sourceTypes; [ fromSource ];
     platforms = lib.platforms.linux ++ lib.platforms.darwin;
     # `nix run` and the desktop entry both start the GUI.
-    mainProgram = "lightcraft";
+    mainProgram = "brookitephoto";
   };
 }

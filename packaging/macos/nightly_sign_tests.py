@@ -219,7 +219,7 @@ class Fixture:
         # The existing cargo stub fails for every invocation. Only this producer fixture emits a GUI.
         (self.bin / "cargo").write_text(
             '#!/bin/sh\nset -eu\n'
-            'gui="$CARGO_TARGET_DIR/aarch64-apple-darwin/release/lightcraft"\n'
+            'gui="$CARGO_TARGET_DIR/aarch64-apple-darwin/release/brookitephoto"\n'
             'mkdir -p "$(dirname "$gui")"\n'
             "printf \"#!/bin/sh\\necho 'BrookitePhoto %s (nightly-v1)'\\n\" \"$LIGHTCRAFT_VERSION\" >\"$gui\"\n",
         )
