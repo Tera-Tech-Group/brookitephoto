@@ -151,7 +151,8 @@ fn sony_lens_records_reproduce_a_local_inventory() {
     };
     let full = std::env::var_os("BROOKITEPHOTO_SONY_LENS_FULL").is_some_and(|v| v == "1");
     let inventory = std::env::var_os("BROOKITEPHOTO_SONY_LENS_INVENTORY").map(PathBuf::from);
-    let unsupported = std::env::var("BROOKITEPHOTO_SONY_LENS_UNSUPPORTED").map_or(0, |v| v.parse().expect("BROOKITEPHOTO_SONY_LENS_UNSUPPORTED: a count"));
+    let unsupported =
+        std::env::var("BROOKITEPHOTO_SONY_LENS_UNSUPPORTED").map_or(0, |v| v.parse().expect("BROOKITEPHOTO_SONY_LENS_UNSUPPORTED: a count"));
     let report = check(&dir, inventory.as_deref(), full, unsupported);
     assert!(report.problems.is_empty(), "{} problems", report.problems.len());
 }
