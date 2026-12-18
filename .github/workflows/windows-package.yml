@@ -1,0 +1,68 @@
+# Unsigned Windows x64 MSI and portable zip. No secrets. The shared release workflow signs
+# installers when release credentials exist; this job only checks that the packager emits the
+# two BrookitePhoto artifacts.
+name: Windows package
+
+on:
+  workflow_dispatch:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-package-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: 1.95.0
+          targets: x86_64-pc-windows-msvc
+      - name: Install WiX
+        shell: pwsh
+        run: dotnet tool install --global wix --version 5.0.2
+      - name: Build the unsigned MSI and portable zip
+        shell: pwsh
+        env:
+          DIST: ${{ github.workspace }}\dist\release
+          CRAFT_ALLOW_UNSIGNED: "1"
+        run: ./packaging/windows/package.ps1 -Arch x64
+      - name: Require the BrookitePhoto MSI and portable zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = $null
+          $inPkg = $false
+          foreach ($line in Get-Content Cargo.toml) {
+            if ($line -match '^\s*\[') { $inPkg = ($line.Trim() -eq '[workspace.package]'); continue }
+            if ($inPkg -and $line -match '^\s*version\s*=\s*"([^"]+)"') { $version = $Matches[1]; break }
+          }
+          if (-not $version) { throw 'could not read [workspace.package] version' }
+          $msi = "dist/release/brookitephoto-$version-windows-x64.msi"
+          $zip = "dist/release/brookitephoto-$version-windows-x64-portable.zip"
+          foreach ($path in @($msi, $zip)) {
+            if (-not (Test-Path -LiteralPath $path)) { throw "missing $path" }
+          }
+          $msis = @(Get-ChildItem -LiteralPath dist/release -Filter 'brookitephoto-*-windows-x64.msi')
+          $zips = @(Get-ChildItem -LiteralPath dist/release -Filter 'brookitephoto-*-windows-x64-portable.zip')
+          if ($msis.Count -ne 1) { throw "expected exactly one MSI, found $($msis.Count)" }
+          if ($zips.Count -ne 1) { throw "expected exactly one portable zip, found $($zips.Count)" }
+          if ($msis[0].FullName -ne (Resolve-Path -LiteralPath $msi).Path) { throw "MSI path is not $msi" }
+          if ($zips[0].FullName -ne (Resolve-Path -LiteralPath $zip).Path) { throw "zip path is not $zip" }
+          Write-Output "ok $msi"
+          Write-Output "ok $zip"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: brookitephoto-windows-x64
+          path: |
+            dist/release/brookitephoto-*-windows-x64.msi
+            dist/release/brookitephoto-*-windows-x64-portable.zip
+          if-no-files-found: error

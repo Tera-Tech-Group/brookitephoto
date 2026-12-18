@@ -1,0 +1,19 @@
+{
+  "title": "BrookitePhoto Nightly badge icons",
+  "license": "Norite trademark; see docs/brand/LICENSE-brand.txt",
+  "badge": "#953223",
+  "glyph": "#F2EEE6",
+  "nightly_badge": "#5C1F16",
+  "method": "packaging/nightly-icons.py recolors only the badge share of the committed stable renders. The bone glyph, alpha, and macOS padding stay.",
+  "sha256": {
+    "brookitephoto.svg": "eea7423f835e353b09a6ae07ea71d105e4b227f844f015aad824ab845f0d744b",
+    "hicolor/256x256/apps/studio.norite.brookitephoto.png": "335d63add5513879c40f04aeab75fe51747f324b716812597bbb2cfcf012a6b7",
+    "brookitephoto-macos-512.png": "59cf49f7695dc55bb45490f43ff4e8a581a516ca6d72ab0a9d2fc55f83ffde69",
+    "brookitephoto.ico": "8248ed736c1b4063099ce7c6de4f5eecf03f2715007990e587b38c79de032b0e",
+    "brookitephoto.icns": "eace8ea07f4d08c5bef06ce2dbb3c7da630ead1d67813788279f88d36291e98c",
+    "brookitephoto-nightly.png": "d51a302bccf5e50442c9846cbf5e1aaa323ffe19298bb93ab72d1fccbf1395ed",
+    "brookitephoto-nightly.ico": "4f29ceb96468a1c36fa5101d6511debeafa3b8440e29f186c0978d3bbd4168dc",
+    "brookitephoto-nightly-1024.png": "7ea725f61e644a4873e758f40fcdeda7dee9faba41fc417a19b25c119c469411",
+    "brookitephoto-nightly.icns": "9f46b43c0809d6e699656ce67b737f5f619aeec1df1cc12a773ba0552e53596b"
+  }
+}

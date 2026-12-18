@@ -1,0 +1,9 @@
+BrookitePhoto app icon (brookitephoto.svg and every file derived from it in this directory:
+brookitephoto-small.svg, brookitephoto-1024.png, brookitephoto-macos-512.png, brookitephoto.icns,
+brookitephoto.ico, the nightly derivatives, and hicolor/).
+
+The BrookitePhoto icon is a Norite trademark. It is not open source and is not covered by the
+MIT OR Apache-2.0 license of the BrookitePhoto source. See docs/brand/LICENSE-brand.txt.
+
+The icon is the approved Norite brand v3 Brookite badge: bone (#F2EEE6) aperture on brick
+(#953223). Nightly icons keep the glyph and use a darker badge (#5C1F16).

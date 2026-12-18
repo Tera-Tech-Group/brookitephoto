@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="660" height="400" viewBox="0 0 660 400">
+<defs><clipPath id="panel"><rect width="232" height="400"/></clipPath><pattern id="hatch" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(-38)">
+  <rect width="2.6" height="1.05" fill="#141414"/></pattern><filter id="grain" x="0" y="0" width="100%" height="100%">
+  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/>
+  <feColorMatrix values="0 0 0 0 0.04  0 0 0 0 0.04  0 0 0 0 0.05  0.5 0 0 0 -0.225"/>
+</filter></defs>
+
+<rect width="660" height="400" fill="#F2EEE6"/><rect width="660" height="400" filter="url(#grain)"/>
+<g clip-path="url(#panel)"><rect width="232" height="400" fill="#953223"/><g transform="translate(-134.0,-40.0) scale(1.0)"><image href="../../../assets/app-icon/brookitephoto.svg" width="512" height="512"/></g></g>
+<line x1="232.5" y1="0" x2="232.5" y2="400" stroke="#141414" stroke-width="1.2"/>
+<line x1="236.5" y1="0" x2="236.5" y2="400" stroke="#141414" stroke-width="0.5"/>
+
+<line x1="267" y1="88.5" x2="624" y2="88.5" stroke="#141414" stroke-width="0.6"/>
+<path d="M271.5,81.5 L276,88.5 L271.5,95.5 L267,88.5 Z" fill="#953223"/>
+
+<line x1="408" y1="205" x2="478" y2="205" stroke="#141414" stroke-opacity="0.35" stroke-width="3" stroke-linecap="round"/><line x1="408" y1="205" x2="474" y2="205" stroke="#953223" stroke-width="3" stroke-linecap="round"/><line x1="408" y1="214" x2="408" y2="218" stroke="#141414" stroke-width="0.7"/><line x1="419" y1="214" x2="419" y2="218" stroke="#141414" stroke-width="0.7"/><line x1="430" y1="214" x2="430" y2="218" stroke="#141414" stroke-width="0.7"/><line x1="441" y1="214" x2="441" y2="218" stroke="#141414" stroke-width="0.7"/><line x1="452" y1="214" x2="452" y2="218" stroke="#141414" stroke-width="0.7"/><line x1="463" y1="214" x2="463" y2="218" stroke="#141414" stroke-width="0.7"/><line x1="474" y1="214" x2="474" y2="218" stroke="#141414" stroke-width="0.7"/><circle cx="474" cy="205" r="7" fill="#F2EEE6" stroke="#141414" stroke-width="1.6"/><path d="M484,199 L492,205 L484,211" fill="none" stroke="#141414" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="267" y1="335.5" x2="624" y2="335.5" stroke="#141414" stroke-width="0.6"/>
+
+
+<image href="../../../docs/brand/norite-wordmark-ink-transparent.svg" x="267" y="48" width="300" height="61"/>
+</svg>
