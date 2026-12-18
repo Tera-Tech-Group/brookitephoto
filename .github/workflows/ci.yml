@@ -1,10 +1,8 @@
 name: CI
 
-# Quality gates for every push to main and every pull request, through the suite's shared gate
-# workflow in craft-common-actions: a lint leg runs `cargo xtask ci --lint` and four test legs run
-# `cargo xtask ci --shard k/4`, which together are `cargo xtask ci`. The lint leg is its own check
-# (`gate / lint (ubuntu-24.04)`), next to `gate / gate (ubuntu-24.04)` for the shards; the nightly
-# candidate policy requires both (.github/nightly-signing-policy.json).
+# Lint and tests for every push to main and every pull request. The lint job runs
+# `cargo xtask ci --lint`. Four test jobs run `cargo xtask ci --shard k/4`. Together
+# those are `cargo xtask ci`. Rust comes from dtolnay/rust-toolchain on ubuntu-24.04.
 on:
   push:
     branches: [main]
@@ -19,33 +17,120 @@ concurrency:
   group: ci-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  RUST_BACKTRACE: 1
+
 jobs:
-  gate:
-    # Tracks @main so suite-wide CI fixes reach every app without a PR in each repository.
-    uses: storytold/craft-common-actions/.github/workflows/gate.yml@main
-    with:
-      # Same craft-fonts commit as release.yml.
-      craft-fonts-ref: b076417b5880bd4154bd22f00695b1d28c6bea83
-      # The lint checks (fmt, clippy, heif, parity, layers, assets, roots, wasm) on their own leg, beside the tests.
-      lint-command: cargo xtask ci --lint
-      # The lint leg also runs gate.yml's unreached-Rust-files check: a PR fails when it adds a .rs file no mod,
-      # #[path] or include! reaches. `diff` (gate.yml's default) checks only the files the PR adds.
-      unreached-rs-mode: diff
-      # The tests in 4 shards: each runs the module paths xtask/shard-map.json gives it, and shard 4 runs every test
-      # the map doesn't list, so a new test always runs (xtask/src/shard.rs). Shard 1 also runs the doctests, the
-      # GPU probe and the translation-gaps report, which the map doesn't count. Measured on #5096's first run (cold
-      # lint cache): shards 20 / 30 / 23 / 22 min, of which 10-13 compiling; lint 28 min. Rebalance with
-      # `cargo xtask shard-map` when one shard's tests take over 1.5x the others' (allow for shard 1's extra work).
-      test-shards: 4
-      # Keep memory headroom: locally the full UI suite peaked at 14.61 GiB with four threads and 12.10 GiB with two.
-      shard-command: RUST_TEST_THREADS=2 cargo xtask ci --shard "$GATE_SHARD/$GATE_SHARDS"
-      # The slowest leg took 30 min on #5096's first run, with a cold lint cache (28 min); a hung test is stopped
-      # at 50 min instead of the unsharded gate's 140.
-      timeout-minutes: 60
-      gate-timeout-minutes: 50
-      # xtask ci runs cargo test: the demo scene cache is per process, so nextest is slower here.
-      tools: ""
-      packages: >-
-        pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev
-        libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers
-        libgl1-mesa-dev libdbus-1-dev
+  lint:
+    name: lint (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.95.0"
+          components: rustfmt, clippy
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev \
+            libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers \
+            libgl1-mesa-dev libdbus-1-dev
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ci-lint
+          save-if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      - name: Lint
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+        run: cargo xtask ci --lint
+      - name: New Rust files must be reached
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "$BASE_REF"
+          python3 - <<'PY'
+          import pathlib, subprocess, sys
+          added = subprocess.check_output(
+              ["git", "diff", "--diff-filter=A", "--name-only", "FETCH_HEAD", "HEAD"], text=True
+          ).split()
+          missing = []
+          for name in added:
+              path = pathlib.Path(name)
+              if path.suffix != ".rs" or path.name in {"lib.rs", "main.rs", "mod.rs"}:
+                  continue
+              stem = path.stem
+              reached = False
+              for sibling in path.parent.glob("*.rs"):
+                  if sibling == path:
+                      continue
+                  text = sibling.read_text(errors="replace")
+                  if stem + ".rs" in text and ("mod " in text or "include!" in text or "#[path" in text):
+                      reached = True
+                      break
+              if not reached:
+                  missing.append(name)
+          if missing:
+              print("::error::Rust files no module reaches: " + ", ".join(missing), file=sys.stderr)
+              sys.exit(1)
+          print(f"reached check ok ({len(added)} added paths)")
+          PY
+
+  test:
+    name: test ${{ matrix.shard }}/4 (ubuntu-24.04)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out craft-fonts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: storytold/craft-fonts
+          ref: b076417b5880bd4154bd22f00695b1d28c6bea83
+          path: craft-fonts
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31
+        with:
+          toolchain: "1.95.0"
+          components: rustfmt, clippy
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev libxcursor-dev \
+            libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev mesa-vulkan-drivers \
+            libgl1-mesa-dev libdbus-1-dev
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ci-test-${{ matrix.shard }}
+          save-if: ${{ github.ref == 'refs/heads/main' && github.event_name != 'pull_request' }}
+      - name: Test shard
+        env:
+          CRAFT_FONTS_DIR: ${{ github.workspace }}/craft-fonts
+          CRAFT_FONTS_REQUIRED: "1"
+          RUST_TEST_THREADS: "2"
+          GATE_SHARD: ${{ matrix.shard }}
+          GATE_SHARDS: "4"
+        run: cargo xtask ci --shard "$GATE_SHARD/$GATE_SHARDS"

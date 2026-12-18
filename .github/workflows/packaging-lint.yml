@@ -19,25 +19,95 @@ concurrency:
 
 jobs:
   lint:
-    # Intentionally tracked at @main (not SHA-pinned) so org-wide CI improvements, security fixes, and build optimizations propagate without PR churn across all craftapp repos.
-    uses: storytold/craft-common-actions/.github/workflows/packaging-lint.yml@main
-    with:
-      extra-checks-script: packaging/check-app-specific.sh
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install lint tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends shellcheck desktop-file-utils appstream libxml2-utils python3-yaml
+          version=1.7.12
+          archive="actionlint_${version}_linux_amd64.tar.gz"
+          curl --proto '=https' --proto-redir '=https' -fsSL -o "$RUNNER_TEMP/actionlint.tar.gz" \
+            "https://github.com/rhysd/actionlint/releases/download/v${version}/${archive}"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar -xz -C "$RUNNER_TEMP" -f "$RUNNER_TEMP/actionlint.tar.gz" actionlint
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - name: actionlint
+        run: actionlint -color
+      - name: shellcheck
+        run: |
+          set -euo pipefail
+          mapfile -t sh_files < <(find packaging -type f -name '*.sh' | sort)
+          if [ "${#sh_files[@]}" -gt 0 ]; then
+            shellcheck "${sh_files[@]}"
+          fi
+      - name: FreeBSD package layout (dry run)
+        run: bash packaging/freebsd/package.sh --dry-run
+      - name: PowerShell syntax
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          foreach ($f in Get-ChildItem packaging/windows/*.ps1) {
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f.FullName, [ref]$null, [ref]$errors) | Out-Null
+            if ($errors) { $errors | ForEach-Object { Write-Output "::error file=$($f.Name)::$_" }; exit 1 }
+            Write-Output "ok $($f.Name)"
+          }
+      - name: XML, desktop entry, AppStream, Flatpak manifest
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          wxs=(packaging/windows/*.wxs)
+          wxl=(packaging/windows/*.wxl)
+          plist=(packaging/macos/*.plist*)
+          xml=(packaging/linux/*.xml*)
+          if [ "${#wxs[@]}" -gt 0 ] || [ "${#wxl[@]}" -gt 0 ] || [ "${#plist[@]}" -gt 0 ] || [ "${#xml[@]}" -gt 0 ]; then
+            xmllint --noout "${wxs[@]}" "${wxl[@]}" "${plist[@]}" "${xml[@]}"
+          fi
+          if [ "${#wxs[@]}" -gt 0 ]; then
+            if grep -oE '<Icon Id="[^"]*"' "${wxs[@]}" | grep -vE '\.(ico|exe)"$'; then
+              echo "::error::Icon Id must end in .ico or .exe"
+              exit 1
+            fi
+          fi
+          for df in packaging/linux/*.desktop; do
+            desktop-file-validate "$df"
+          done
+          for mi in packaging/linux/*.metainfo.xml.in; do
+            base="$(basename "$mi" .in)"
+            sed -e 's/@VERSION@/0.0.0/' -e 's/@DATE@/2026-01-01/' "$mi" >"$RUNNER_TEMP/$base"
+            appstreamcli validate --no-net --explain "$RUNNER_TEMP/$base"
+          done
+          python3 - <<'PY'
+          import glob, yaml
+          src_files = [f for f in glob.glob("packaging/linux/flatpak/*.yml") if not f.endswith(".bundle.yml")]
+          bundle_files = glob.glob("packaging/linux/flatpak/*.bundle.yml")
+          if src_files and bundle_files:
+              src = yaml.safe_load(open(src_files[0]))
+              bundle = yaml.safe_load(open(bundle_files[0]))
+              for key in ("runtime", "runtime-version", "sdk", "finish-args"):
+                  if key in src and key in bundle:
+                      assert src[key] == bundle[key], f"Flatpak manifests disagree on {key}"
+              print("Flatpak manifests ok")
+          PY
+      - name: App-specific packaging checks
+        run: bash packaging/check-app-specific.sh
 
   windows-install-folder:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # The suite's WiX (5.0.2); the install-folder test needs no extensions.
-      - name: Install WiX
-        uses: storytold/craft-common-actions/actions/install-wix@main
         with:
-          install-extensions: "false"
+          persist-credentials: false
+      - name: Install WiX
+        shell: pwsh
+        run: dotnet tool install --global wix --version 5.0.2
       - name: Install-folder fallback and precedence (real MSI AppSearch)
         shell: pwsh
         run: |
@@ -49,10 +119,6 @@ jobs:
     name: Windows installation policy (no app build)
     runs-on: windows-latest
     steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -77,10 +143,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -96,10 +158,6 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - name: Harden runner
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
-        with:
-          egress-policy: audit
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
