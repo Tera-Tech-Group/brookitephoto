@@ -660,11 +660,9 @@ fn mask_local_scalar(app: &mut LightcraftApp, ui: &mut egui::Ui, target: (PhotoI
         let mut pending: Option<f64> = None;
         for event in &out.events {
             match event {
-                EditEvent::Begin { .. } if live => {
-                    if app.run("develop.beginInteraction", json!({"label":spec.label})).is_ok() {
-                        app.ui.dragging_control = Some(marker.clone());
-                        visit.editing = true;
-                    }
+                EditEvent::Begin { .. } if live && app.run("develop.beginInteraction", json!({"label":spec.label})).is_ok() => {
+                    app.ui.dragging_control = Some(marker.clone());
+                    visit.editing = true;
                 }
                 EditEvent::Update { value, .. } if visit.editing && value.is_finite() => {
                     let _ = set(app, spec, *value);

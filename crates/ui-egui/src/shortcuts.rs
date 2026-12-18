@@ -1193,15 +1193,11 @@ fn delete_key(app: &mut LightcraftApp, ctx: &egui::Context) -> bool {
     use crate::state::RightPanel as R;
     if tool_takes_delete(app) {
         match tool_panel(app) {
-            R::Masking => {
-                if app.session.active_mask.is_some() {
-                    crate::panels::masking::delete_mask(app, None);
-                }
+            R::Masking if app.session.active_mask.is_some() => {
+                crate::panels::masking::delete_mask(app, None);
             }
-            R::Remove => {
-                if app.session.active_spot.is_some() {
-                    let _ = app.run("spot.delete", json!({}));
-                }
+            R::Remove if app.session.active_spot.is_some() => {
+                let _ = app.run("spot.delete", json!({}));
             }
             R::Crop => delete_selected_guide(app),
             _ => {}

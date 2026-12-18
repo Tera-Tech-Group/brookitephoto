@@ -519,7 +519,7 @@ pub fn command(app: &mut LightcraftApp, id: &str, p: &Value) -> Option<Result<Va
                 },
                 None => None,
             };
-            if step.is_some() && pin.is_none() && !app.ui.map.hover_card.as_ref().is_some_and(|c| !c.ids.is_empty()) {
+            if step.is_some() && pin.is_none() && app.ui.map.hover_card.as_ref().is_none_or(|c| c.ids.is_empty()) {
                 return Some(Err("map.hoverCard: no hover card is open (give `photo`)".into()));
             }
             if let Some((photo, ids, at)) = pin {

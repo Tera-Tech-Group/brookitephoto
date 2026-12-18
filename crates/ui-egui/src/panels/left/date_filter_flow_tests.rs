@@ -650,7 +650,7 @@ fn date_actual_section_has_supported_list_and_identity_keyed_tree_row_owners() {
         .elements
         .iter()
         .filter(|element| element.part.is_none() && element.component.starts_with("ListRow"))
-        .filter(|element| !element.facts.as_ref().is_some_and(|facts| facts.name.as_deref() == Some("By Date")))
+        .filter(|element| element.facts.as_ref().is_none_or(|facts| facts.name.as_deref() != Some("By Date")))
         .collect::<Vec<_>>();
     assert_eq!(rows.len(), 5, "two roots and their three actual months; trace={:#?}", f.trace);
     assert_eq!(
