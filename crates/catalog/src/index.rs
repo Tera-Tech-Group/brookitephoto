@@ -433,7 +433,7 @@ impl KeywordIndex {
                 // holds: it lands once however many times the photo applies the keyword, and
                 // whatever spellings it uses
                 let l = k.to_lowercase();
-                if !photos.get(&l).is_some_and(|ids| ids.last() == Some(&p.id)) {
+                if photos.get(&l).is_none_or(|ids| ids.last() != Some(&p.id)) {
                     photos.entry(l).or_default().push(p.id);
                 }
             }
