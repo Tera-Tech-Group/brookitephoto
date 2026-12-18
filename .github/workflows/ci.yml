@@ -42,6 +42,8 @@ jobs:
         with:
           toolchain: "1.95.0"
           components: rustfmt, clippy
+          # `cargo xtask ci --lint` checks the wasm32 crates. The release web job installs the same target.
+          targets: wasm32-unknown-unknown
       - name: Install system packages
         run: |
           sudo apt-get update
