@@ -554,8 +554,14 @@ mod tests {
 
     #[test]
     fn this_runs_log_is_chosen_by_name_not_position() {
-        let older =
-            LogInfo { name: "brookitephoto.1.log".into(), path: String::new(), bytes: 1, tail: String::new(), current: false, text: Default::default() };
+        let older = LogInfo {
+            name: "brookitephoto.1.log".into(),
+            path: String::new(),
+            bytes: 1,
+            tail: String::new(),
+            current: false,
+            text: Default::default(),
+        };
         let current = LogInfo { current: true, name: "brookitephoto.log".into(), ..older.clone() };
         let both_logs = [older.clone(), current.clone()];
         let opts = ReportOptions::default();
@@ -592,7 +598,11 @@ mod tests {
         let opts = ReportOptions { what: "Export hangs".into(), ..Default::default() };
         let issue = issue_with(&rows(), &opts, Some(&log(&tail)), true, &|t: &str| t.to_string());
         assert!(issue.url.len() <= MAX_URL, "{}", issue.url.len());
-        assert!(issue.url.starts_with("https://github.com/Tera-Tech-Group/brookitephoto/issues/new?title=Bug%3A%20Export%20hangs&body="), "{}", issue.url);
+        assert!(
+            issue.url.starts_with("https://github.com/Tera-Tech-Group/brookitephoto/issues/new?title=Bug%3A%20Export%20hangs&body="),
+            "{}",
+            issue.url
+        );
         // the newest lines are kept, the oldest dropped
         assert!(issue.body.contains(&format!("{:03} ", EXCERPT_LINES - 1)) && !issue.body.contains("000 "), "{}", issue.body);
         assert!(issue.body.contains("brookitephoto-report-"));
