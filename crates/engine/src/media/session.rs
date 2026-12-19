@@ -698,7 +698,7 @@ impl crate::Session {
     /// decode learnt about the file, for [`Self::accept`] to correct the catalog with.
     fn cache_source<'r>(&mut self, r: &'r RenderResult) -> Option<&'r SourceInfo> {
         let src = r.loaded.as_ref()?;
-        if !r.source_key.is_none_or(|key| self.catalog.photo(r.photo).is_some_and(|p| super::quick::source_identity(p) == key)) {
+        if r.source_key.is_some_and(|key| self.catalog.photo(r.photo).is_none_or(|p| super::quick::source_identity(p) != key)) {
             return None;
         }
         if let Some(twin) = &src.denoised {

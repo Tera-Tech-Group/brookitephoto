@@ -34,13 +34,13 @@
       "tests_tally": 2,
       "tests_torn_append": 3
     },
-    "brookitephoto-cli/bin/brookitephoto-cli": {
+    "lightcraft-cli/bin/brookitephoto-cli": {
       "bench_cull": 3,
       "import_target_tests": 3,
       "launch_profile_tests": 3,
       "raw_files_tests": 3
     },
-    "brookitephoto-cli/test/it": {
+    "lightcraft-cli/test/it": {
       "cli": 2,
       "mcp_shutdown": 3
     },

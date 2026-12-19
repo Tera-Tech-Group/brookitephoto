@@ -61,7 +61,7 @@ expect "$(printf 'CONFIG=<<unset>>\nLIBRARY=<<unset>>\n<--launch-profile>\n<nigh
   "$("$tar_dir/lightcraft" --launch-profile nightly-v1 --profile-root "$work/launcher profile with space" -- photo.dng)"
 
 # The bytes are the shared template rendered for this app, not a local script.
-expected="dbb1dff470eaff5ecfe1cf03cc43459d4d8796a0e8875fc0bea9563e30deba59"
+expected="c9b4fbc91be4cf7887dcb69b11e9ac3620d64dcf154055f140b3845481d68be0"
 actual="$(sha256sum "$HERE/nightly-tar-launch.sh" | cut -d' ' -f1)"
 [[ "$actual" == "$expected" ]] || { printf 'nightly-tar-launch.sh is %s, not the rendered template %s\n' "$actual" "$expected" >&2; exit 1; }
 

@@ -455,7 +455,7 @@ CRAFT_FONTS_DIR=../craft-fonts cargo run --release -p lightcraft
 **可攜模式：** 在執行檔旁放一個名為 `portable.txt`（或 `BrookitePhoto.portable`）的檔案，會把設定
 資料夾移到執行檔旁的 `BrookitePhotoData`。從桌面選單或 Dock 啟動沒有終端機，所以請把這個檔案附在
 錯誤回報裡（**說明 ▸ 開啟記錄資料夾** 會在檔案管理員中顯示它）。每次啟動會把
-上一個記錄檔移到 `lightcraft.1.log`，再上一個移到 `lightcraft.2.log`，這樣當機那次的記錄檔就能在下次啟動後
+上一個記錄檔移到 `brookitephoto.1.log`，再上一個移到 `brookitephoto.2.log`，這樣當機那次的記錄檔就能在下次啟動後
 保留下來；檔案到 16 MiB 就會停止增長，`--version` 和 `--help` 不會寫記錄檔，帶
 `BROOKITEPHOTO_NO_PREFS` 執行時只會寫到標準錯誤輸出。預設情況下，BrookitePhoto 自己的 crate 會記錄到 `info`
 層級，其他一切則記錄到 `warn`。`BROOKITEPHOTO_LOG=info` 或 `debug` 的行為和以前一樣（BrookitePhoto 自己的 crate

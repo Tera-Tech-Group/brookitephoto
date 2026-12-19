@@ -29,7 +29,7 @@ ENVIRONMENT:
   BROOKITEPHOTO_SAM3_MIRRORS=URL,…   where to download the SAM 3 model from (base URLs, tried in order)
   BROOKITEPHOTO_LOG=info|debug   more log detail from BrookitePhoto itself (default: info from BrookitePhoto, warnings
                    from other crates); else RUST_LOG=<env_logger directives>. Records go to stderr and to
-                   <settings folder>/logs/brookitephoto.log (previous runs: lightcraft.1.log, lightcraft.2.log)
+                   <settings folder>/logs/brookitephoto.log (previous runs: brookitephoto.1.log, brookitephoto.2.log)
 ";
 
 /// The launch arguments' files and folders to import (absolute), and a notice for each one that

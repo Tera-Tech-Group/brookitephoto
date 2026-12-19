@@ -132,15 +132,13 @@ pub(crate) fn slider(ui: &mut egui::Ui, owner: egui::Id, name: &str, shape: &Sha
             // A value that arrived in one pass (a press on the track, a typed number, the wheel) is a
             // gesture of its own: it begins where it began, so an owner that keeps the settings a
             // change started from hears both ends of it rather than a save out of nowhere.
-            EditEvent::Set { before, after, .. } => {
-                if !matches!(before, Mixed::Same(value) if value == after) {
-                    match before {
-                        Mixed::Same(before) => steps.push(Step::Begin(Some(*before))),
-                        _ => steps.push(Step::Begin(None)),
-                    }
-                    steps.push(Step::Save(*after));
-                    steps.push(Step::End);
+            EditEvent::Set { before, after, .. } if !matches!(before, Mixed::Same(value) if value == after) => {
+                match before {
+                    Mixed::Same(before) => steps.push(Step::Begin(Some(*before))),
+                    _ => steps.push(Step::Begin(None)),
                 }
+                steps.push(Step::Save(*after));
+                steps.push(Step::End);
             }
             EditEvent::Cancel { before: Some(Mixed::Same(before)), .. } => {
                 steps.push(Step::Preview(*before));

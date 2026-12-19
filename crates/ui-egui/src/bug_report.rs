@@ -54,12 +54,12 @@ pub struct LogInfo {
     pub text: std::sync::Arc<str>,
 }
 
-/// This run's log (`log_file`) and the two before it (`lightcraft.1.log`, `lightcraft.2.log`), those
+/// This run's log (`log_file`) and the two before it (`brookitephoto.1.log`, `brookitephoto.2.log`), those
 /// that exist. None without a log file (the web, `--memory`).
 pub fn logs(log_file: Option<&str>) -> Vec<LogInfo> {
     let Some(current) = log_file.map(std::path::Path::new) else { return Vec::new() };
     let dir = current.parent().unwrap_or(std::path::Path::new("."));
-    let paths = [current.to_path_buf(), dir.join("lightcraft.1.log"), dir.join("lightcraft.2.log")];
+    let paths = [current.to_path_buf(), dir.join("brookitephoto.1.log"), dir.join("brookitephoto.2.log")];
     paths
         .iter()
         .filter_map(|path| {
@@ -256,7 +256,7 @@ fn issue_with(rows: &[(String, String)], opts: &ReportOptions, log: Option<&LogI
             b.push_str(&format!("\n### End of {}\n\n```\n{}\n```\n", log.name, lines.join("\n")));
         }
         if attached {
-            b.push_str("\nThe full logs are in the attached `lightcraft-report-….txt`.\n");
+            b.push_str("\nThe full logs are in the attached `brookitephoto-report-….txt`.\n");
         }
         b
     };
@@ -410,11 +410,11 @@ pub fn create(app: &mut LightcraftApp, opts: &ReportOptions, rows: &[(String, St
     Ok(json!({"path": path, "url": issue.url, "title": issue.title, "logs": logs.iter().map(|l| &l.name).collect::<Vec<_>>()}))
 }
 
-/// Write a report into `dir` under a name no file has: `lightcraft-report-<stamp>.txt`, else with
+/// Write a report into `dir` under a name no file has: `brookitephoto-report-<stamp>.txt`, else with
 /// `-2`, `-3`… (two reports in one second). Never replaces a file, even one that appears meanwhile.
 fn write_new_report(dir: &std::path::Path, stamp: &str, bytes: &[u8]) -> Result<String, String> {
     for n in 1..=99 {
-        let name = if n == 1 { format!("lightcraft-report-{stamp}.txt") } else { format!("lightcraft-report-{stamp}-{n}.txt") };
+        let name = if n == 1 { format!("brookitephoto-report-{stamp}.txt") } else { format!("brookitephoto-report-{stamp}-{n}.txt") };
         let path = dir.join(name);
         let p = path.to_string_lossy().to_string();
         match lightcraft_engine::export::write_file_new(&p, bytes) {
@@ -554,8 +554,14 @@ mod tests {
 
     #[test]
     fn this_runs_log_is_chosen_by_name_not_position() {
-        let older =
-            LogInfo { name: "lightcraft.1.log".into(), path: String::new(), bytes: 1, tail: String::new(), current: false, text: Default::default() };
+        let older = LogInfo {
+            name: "brookitephoto.1.log".into(),
+            path: String::new(),
+            bytes: 1,
+            tail: String::new(),
+            current: false,
+            text: Default::default(),
+        };
         let current = LogInfo { current: true, name: "brookitephoto.log".into(), ..older.clone() };
         let both_logs = [older.clone(), current.clone()];
         let opts = ReportOptions::default();
@@ -592,10 +598,14 @@ mod tests {
         let opts = ReportOptions { what: "Export hangs".into(), ..Default::default() };
         let issue = issue_with(&rows(), &opts, Some(&log(&tail)), true, &|t: &str| t.to_string());
         assert!(issue.url.len() <= MAX_URL, "{}", issue.url.len());
-        assert!(issue.url.starts_with("https://github.com/storytold/lightcraft/issues/new?title=Bug%3A%20Export%20hangs&body="), "{}", issue.url);
+        assert!(
+            issue.url.starts_with("https://github.com/Tera-Tech-Group/brookitephoto/issues/new?title=Bug%3A%20Export%20hangs&body="),
+            "{}",
+            issue.url
+        );
         // the newest lines are kept, the oldest dropped
         assert!(issue.body.contains(&format!("{:03} ", EXCERPT_LINES - 1)) && !issue.body.contains("000 "), "{}", issue.body);
-        assert!(issue.body.contains("lightcraft-report-"));
+        assert!(issue.body.contains("brookitephoto-report-"));
         // a description too long for any link is shortened too
         let opts = ReportOptions { what: "y".repeat(20_000), ..Default::default() };
         let issue = issue_with(&rows(), &opts, Some(&log(&tail)), false, &|t: &str| t.to_string());

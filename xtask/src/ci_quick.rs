@@ -26,7 +26,7 @@ const WORKSPACE_WIDE: &[&str] =
     &["Cargo.toml", "Cargo.lock", "clippy.toml", "rustfmt.toml", ".rustfmt.toml", "rust-toolchain", "rust-toolchain.toml"];
 const WORKSPACE_WIDE_DIRS: &[&str] = &[".cargo/"];
 /// Packages whose ids or paths the parity tracker cites (commands, develop controls, UI menus).
-const PARITY_PACKAGES: &[&str] = &["lightcraft-engine", "lightcraft-develop", "lightcraft-ui-egui", "brookitephoto-cli"];
+const PARITY_PACKAGES: &[&str] = &["lightcraft-engine", "lightcraft-develop", "lightcraft-ui-egui", "lightcraft-cli"];
 const PARITY_DOCS: &[&str] = &["docs/parity-checklist.md", "docs/gaps.md"];
 const HEIF_PACKAGES: &[&str] = &["lightcraft-codecs"];
 /// Files outside a package's directory that it compiles in (`include_str!` / `include_bytes!`,
@@ -196,7 +196,7 @@ mod tests {
             ("lightcraft-raw", "crates/raw"),
             ("lightcraft-codecs", "crates/codecs"),
             ("lightcraft-engine", "crates/engine"),
-            ("brookitephoto-cli", "apps/lightcraft-cli"),
+            ("lightcraft-cli", "apps/lightcraft-cli"),
             ("xtask", "xtask"),
             ("lightcraft-raw-nested", "crates/raw/nested"),
         ]

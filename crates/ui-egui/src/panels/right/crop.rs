@@ -588,12 +588,10 @@ pub(super) fn crop(app: &mut LightcraftApp, ui: &mut egui::Ui, id: PhotoId) {
                     for event in &shown.events {
                         let owned = app.ui.dragging_control.as_deref() == Some(OWNER);
                         match event {
-                            EditEvent::Begin { .. } if held => {
-                                if app.run("develop.beginInteraction", json!({"label": "Straighten"})).is_ok() {
-                                    app.ui.dragging_control = Some(OWNER.into());
-                                    // as the slider: measure the whole scrub against the drawn crop (issue #1794)
-                                    app.ui.crop_angle_from = Some(d.crop.geometry);
-                                }
+                            EditEvent::Begin { .. } if held && app.run("develop.beginInteraction", json!({"label": "Straighten"})).is_ok() => {
+                                app.ui.dragging_control = Some(OWNER.into());
+                                // as the slider: measure the whole scrub against the drawn crop (issue #1794)
+                                app.ui.crop_angle_from = Some(d.crop.geometry);
                             }
                             EditEvent::Update { value: Some(v), .. } if v.is_finite() && owned => {
                                 let from = app.ui.crop_angle_from;
