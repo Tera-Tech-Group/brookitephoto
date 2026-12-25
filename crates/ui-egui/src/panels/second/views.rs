@@ -218,8 +218,3 @@ fn paint_status(app: &LightcraftApp, ui: &mut egui::Ui, photo: &lightcraft_catal
         }
     }
 }
-
-#[cfg(any())]
-mod _fork_reach_check {}
-
-// Fork reach check: _fork_reach.rs

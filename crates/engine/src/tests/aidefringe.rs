@@ -346,8 +346,3 @@ fn the_switch_starts_at_100_even_after_switching_off_an_untouched_photo_and_stay
     assert_eq!((db.optics.ai_defringe, db.optics.ai_defringe_on), (0.0, None), "AI Defringe does not");
     let _ = std::fs::remove_dir_all(&x.dir);
 }
-
-#[cfg(any())]
-mod _fork_reach_check {}
-
-// Fork reach check: cube_browser_bench.rs cube_profiles.rs custom_order.rs film_defects.rs folder_metadata.rs fuji.rs look_profiles.rs mask_limit.rs orf_adoption.rs smart_interpretation.rs trash.rs view_reconcile.rs wb_selector.rs

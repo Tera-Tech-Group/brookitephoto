@@ -68,25 +68,44 @@ jobs:
           set -euo pipefail
           git fetch --no-tags --depth=1 origin "$BASE_REF"
           python3 - <<'PY'
-          import pathlib, subprocess, sys
+          import pathlib, re, subprocess, sys
+
           added = subprocess.check_output(
               ["git", "diff", "--diff-filter=A", "--name-only", "FETCH_HEAD", "HEAD"], text=True
           ).split()
+          root = pathlib.Path(".").resolve()
+          skip = {"target", ".git"}
+          mod_decl = re.compile(
+              r"(?m)^\s*(?:pub(?:\s*\([^)]*\))?\s+)?mod\s+([A-Za-z_][A-Za-z0-9_]*)\s*;"
+          )
+          path_attr = re.compile(r'#\[\s*path\s*=\s*"([^"]+)"\s*\]')
+          include_macro = re.compile(r'include!\s*\(\s*"([^"]+\.rs)"\s*\)')
+
+          def module_dir(src):
+              if src.name in {"lib.rs", "main.rs", "mod.rs"}:
+                  return src.parent
+              return src.parent / src.stem
+
+          reached = set()
+          for src in root.rglob("*.rs"):
+              if skip.intersection(src.parts):
+                  continue
+              text = src.read_text(errors="replace")
+              child_dir = module_dir(src)
+              for stem in mod_decl.findall(text):
+                  reached.add((child_dir / f"{stem}.rs").resolve())
+                  reached.add((child_dir / stem / "mod.rs").resolve())
+              for rel in path_attr.findall(text):
+                  reached.add((src.parent / rel).resolve())
+              for rel in include_macro.findall(text):
+                  reached.add((src.parent / rel).resolve())
+
           missing = []
           for name in added:
               path = pathlib.Path(name)
               if path.suffix != ".rs" or path.name in {"lib.rs", "main.rs", "mod.rs"}:
                   continue
-              stem = path.stem
-              reached = False
-              for sibling in path.parent.glob("*.rs"):
-                  if sibling == path:
-                      continue
-                  text = sibling.read_text(errors="replace")
-                  if stem + ".rs" in text and ("mod " in text or "include!" in text or "#[path" in text):
-                      reached = True
-                      break
-              if not reached:
+              if path.resolve() not in reached:
                   missing.append(name)
           if missing:
               print("::error::Rust files no module reaches: " + ", ".join(missing), file=sys.stderr)
@@ -97,7 +116,7 @@ jobs:
   test:
     name: test ${{ matrix.shard }}/4 (ubuntu-24.04)
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

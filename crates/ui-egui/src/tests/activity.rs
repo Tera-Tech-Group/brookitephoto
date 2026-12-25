@@ -1121,8 +1121,3 @@ fn the_frame_that_starts_a_waiting_build_asks_for_the_next_one() {
     assert!(ctx.has_requested_repaint(), "and the frame asked to look at it again");
     assert!(h.step_until(T, |h| h.app.session.activity.list().is_empty()), "the started build ends");
 }
-
-#[cfg(any())]
-mod _fork_reach_check {}
-
-// Fork reach check: crop_layout.rs dng_redo.rs folder_move_message.rs grid_return.rs import_not_measured.rs kept_profile.rs loading_cell.rs missing_count.rs paste_feedback.rs save_metadata.rs scope_places.rs section_edited.rs sidebar_folders_import.rs smart_count.rs sweep_yield.rs text_field_saves.rs toast_live.rs

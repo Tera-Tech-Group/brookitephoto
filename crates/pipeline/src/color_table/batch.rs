@@ -207,5 +207,3 @@ mod tests {
         }
     }
 }
-
-// Fork reach check: decode.rs

@@ -882,8 +882,3 @@ fn reconnected_dng_proxy(compatible: bool) {
     assert_eq!(std::fs::read(&legacy).unwrap(), bytes, "routing does not discard retained data");
     std::fs::remove_dir_all(dir).unwrap();
 }
-
-#[cfg(any())]
-mod _fork_reach_check {}
-
-// Fork reach check: availability.rs

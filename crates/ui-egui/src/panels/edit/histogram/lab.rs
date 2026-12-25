@@ -102,8 +102,3 @@ fn channel(ui: &egui::Ui, row: Rect, t: &Tokens, label: &str, bins: &[u32]) -> i
     p.text(r.center_bottom(), egui::Align2::CENTER_BOTTOM, crate::i18n::tr_format!("{} · peak at {}", tr(label), peak), t.font(11.0), t.text);
     peak
 }
-
-#[cfg(any())]
-mod _fork_reach_check {}
-
-// Fork reach check: _fork_reach.rs

@@ -8,5 +8,3 @@ mod mcp_shutdown;
 fn binary() -> std::ffi::OsString {
     std::env::var_os("NEXTEST_BIN_EXE_brookitephoto_cli").unwrap_or_else(|| env!("CARGO_BIN_EXE_brookitephoto-cli").into())
 }
-
-// Fork reach check: mcp_empty_folder.rs

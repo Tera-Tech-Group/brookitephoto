@@ -664,5 +664,3 @@ mod tests {
         }
     }
 }
-
-// Fork reach check: area.rs

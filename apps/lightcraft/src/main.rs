@@ -1032,5 +1032,3 @@ mod refusal_dialog_tests {
         assert!(!refusal_dialog(BuildFlavor::Stable, true, false), "only a nightly refusal explains itself in a box");
     }
 }
-
-// Fork reach check: keep_awake.rs window_backend.rs

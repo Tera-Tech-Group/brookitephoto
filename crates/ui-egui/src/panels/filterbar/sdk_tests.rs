@@ -117,8 +117,3 @@ fn film_pickers_leave_the_save_clear_and_presets_buttons_inside_the_bar() {
         }
     }
 }
-
-#[cfg(any())]
-mod _fork_reach_check {}
-
-// Fork reach check: timeline.rs
