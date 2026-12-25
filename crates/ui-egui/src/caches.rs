@@ -222,7 +222,7 @@ impl LiveCount {
     /// finished, taken or not), or one still to start (a recount that rests or waits for the worker gate). Not while
     /// no dialog asks for it any more, though its worker may still be counting.
     pub(crate) fn running(&self, ctx: &egui::Context) -> bool {
-        if !self.asked.is_some_and(|pass| pass.saturating_add(1) >= ctx.cumulative_pass_nr()) {
+        if self.asked.is_none_or(|pass| pass.saturating_add(1) < ctx.cumulative_pass_nr()) {
             return false;
         }
         #[cfg(not(target_arch = "wasm32"))]

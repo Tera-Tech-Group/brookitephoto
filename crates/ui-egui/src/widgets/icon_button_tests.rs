@@ -538,7 +538,6 @@ fn slideshow_control_bar_icons_and_focus_read_in_every_theme() {
             .unwrap_or_else(|| panic!("{kind:?}: missing hover plate on slideshowNext"))
             .fill;
         let next_glyph = glyph_stroke_in(&frames.shapes, next_rect, "slideshowNext");
-        drop(draw);
 
         for (bg_name, bg) in [("black", Color32::BLACK), ("white", Color32::WHITE)] {
             let bar_bg = bg.blend(bar_fill);
