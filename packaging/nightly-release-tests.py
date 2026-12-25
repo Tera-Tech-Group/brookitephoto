@@ -172,24 +172,9 @@ def caller_pin(name):
 class CurrentNightlyAndRelease(unittest.TestCase):
     """The shared nightly callers and signing policy are not in this repository.
 
-    def test_malformed_or_narrowed_platform_lists_are_rejected(self):
-        source = (ROOT / ".github/workflows/nightly.yml").read_text()
-        current = "platforms: '[\"windows-x86_64\",\"linux-x86_64\",\"macos-aarch64\",\"macos-x86_64\"]'"
-        self.assertIn(current, source)
-        for new in ("platforms: '[\"linux-x86_64\"]'",
-                    "platforms: '[\"linux-x86_64\",\"macos-aarch64\"]'",
-                    "platforms: '[\"windows-x86_64\",\"linux-x86_64\",\"linux-x86_64\"]'",
-                    "platforms: '[\"windows-x86_64\",\"macos-x86_64\"]'",
-                    "platforms: '[\"windows-x86_64\",\"linux-arm64\"]'",
-                    "platforms: '[\"windows-x86_64\", \"linux-x86_64\"]'",
-                    "platforms: [\"windows-x86_64\",\"linux-x86_64\"]",
-                    "platforms: ${{ vars.NIGHTLY_PLATFORMS }}",
-                    "platforms: '{\"windows-x86_64\":1}'",
-                    current + "\n      " + current):
-            with self.subTest(change=new), self.assertRaises(ValueError):
-                producer_platforms(source.replace(current, new))
-        with self.assertRaises(ValueError):
-            producer_platforms(source.replace("      " + current + "\n", ""))
+    Unsigned Nightly is .github/workflows/nightly-macos.yml and carries no signing
+    material. release.yml binds the release environment itself.
+    """
 
     def test_upstream_nightly_callers_and_signing_policy_are_absent(self):
         for name in ("nightly.yml", "nightly-sign.yml", "nightly-dispatch.yml"):
