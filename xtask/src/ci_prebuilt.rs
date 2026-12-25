@@ -265,7 +265,7 @@ mod tests {
     fn the_manifest_round_trips_with_paths_made_relative_and_back() {
         let (root, dir) = (std::env::temp_dir().join("xtask-root"), std::env::temp_dir().join("xtask-prebuilt"));
         let built = [bin(&root, "a", "a-1.exe"), bin(&root, "b", "b-2.exe")];
-        let bins = [("lightcraft-cli".to_owned(), "/somewhere/else/brookitephoto-cli.exe".to_owned())];
+        let bins = [("brookitephoto-cli".to_owned(), "/somewhere/else/brookitephoto-cli.exe".to_owned())];
         let targets = built.iter().map(|b| (b.package.clone(), BTreeSet::from([b.key.clone()]))).collect();
         let json = to_json(&root, &built, &bins, &targets).expect("inside the root");
         assert!(json.contains("\"crates/a/Cargo.toml\""), "forward slashes, relative: {json}");
@@ -273,7 +273,7 @@ mod tests {
         let exe = dir.join("bin").join("brookitephoto-cli.exe").to_string_lossy().into_owned();
         assert_eq!(
             env,
-            [("NEXTEST_BIN_EXE_brookitephoto-cli".to_owned(), exe.clone()), ("NEXTEST_BIN_EXE_lightcraft_cli".to_owned(), exe)],
+            [("NEXTEST_BIN_EXE_brookitephoto-cli".to_owned(), exe.clone()), ("NEXTEST_BIN_EXE_brookitephoto_cli".to_owned(), exe)],
             "both spellings, absolute"
         );
         let (none, no_env) = from_json(r#"{"test_targets": {}, "binaries": []}"#, &root, &dir, &BTreeSet::new()).expect("a manifest without `bins`");

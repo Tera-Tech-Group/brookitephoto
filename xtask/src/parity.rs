@@ -450,7 +450,7 @@ fn check_headers(root: &Path) -> Result<Vec<String>, String> {
 
 fn registry(what: &str) -> Result<BTreeSet<String>, String> {
     let out = crate::cargo()
-        .args(["run", "-q", "-p", "lightcraft-cli", "--bin", "lightcraft-cli", "--", what, "--json"])
+        .args(["run", "-q", "-p", "lightcraft-cli", "--bin", "brookitephoto-cli", "--", what, "--json"])
         .output()
         .map_err(|e| format!("brookitephoto-cli {what}: {e}"))?;
     if !out.status.success() {

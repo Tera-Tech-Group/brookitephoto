@@ -325,7 +325,8 @@ impl Default for Tokens {
             photo_caution: Color32::from_rgb(0xe3, 0xa8, 0x3c),
             photo_reject: Color32::from_rgb(0xe0, 0x4a, 0x4a),
             photo_error: Color32::from_rgb(170, 60, 50),
-            on_accent: Color32::WHITE,
+            // Dark themes use a light accent tint; dark ink keeps 4.5:1 on it.
+            on_accent: Color32::from_rgb(0x1c, 0x1c, 0x1c),
             plot_line: Color32::from_rgb(0xe1, 0xe1, 0xe1),
             plot_mark: Color32::from_rgb(0x96, 0x96, 0x96),
             plot_fill: Color32::from_rgb(0x78, 0x78, 0x78),
@@ -423,6 +424,7 @@ impl Tokens {
                 plot_red: rgb(0xb82020),
                 plot_green: rgb(0x1c7034),
                 plot_blue: rgb(0x1f5bc4),
+                on_accent: Color32::WHITE,
                 ..base
             },
             ThemeKind::Paper => Tokens {
@@ -465,6 +467,7 @@ impl Tokens {
                 plot_red: rgb(0xb82020),
                 plot_green: rgb(0x1c7034),
                 plot_blue: rgb(0x1f5bc4),
+                on_accent: Color32::WHITE,
                 ..base
             },
         }

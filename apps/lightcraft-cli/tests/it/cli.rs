@@ -1239,7 +1239,7 @@ fn a_library_open_in_another_process_is_refused() {
     assert_eq!(reply["error"]["code"], -32000);
     assert!(reply.get("result").is_none(), "{reply}");
     let why = reply["error"]["message"].as_str().unwrap();
-    assert!(why.contains("lightcraft-cli") && why.contains(&format!("process {}", holder.id())), "{why}");
+    assert!(why.contains("brookitephoto-cli") && why.contains(&format!("process {}", holder.id())), "{why}");
     assert!(why.contains("mcp --connect") && why.contains("--library"), "{why}");
     // A stalled client can keep stdin open without sending anything, stop
     // midway through a frame, or fail to drain a reply larger than its pipe.

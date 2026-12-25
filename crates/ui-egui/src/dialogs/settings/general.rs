@@ -319,7 +319,8 @@ pub(super) fn preset_combo(
     use craft::ui::pickers::Select;
     use std::sync::Arc;
 
-    let (rect, _) = ui.allocate_exact_size(egui::vec2(240.0, 24.0), egui::Sense::hover());
+    // Wide enough for the French stock caption "Valeurs par défaut de BrookitePhoto".
+    let (rect, _) = ui.allocate_exact_size(egui::vec2(320.0, 24.0), egui::Sense::hover());
     if ui.is_sizing_pass() || craft::ui::runtime::measure::active(ui.ctx()) {
         return None;
     }
