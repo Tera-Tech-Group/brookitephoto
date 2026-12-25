@@ -20,7 +20,7 @@ fn nrw_files(dir: &Path, depth: usize, out: &mut Vec<PathBuf>) {
 fn coolpix_nrw_be16_decodes() {
     let root = std::env::var_os("BROOKITEPHOTO_NRW_DIR")
         .map(PathBuf::from)
-        .unwrap_or_else(|| Path::new(env!("CARGO_MANIFEST_DIR")).join("../../corpus/raw"));
+        .unwrap_or_else(|| lightcraft_testkit::manifest_dir(env!("CARGO_MANIFEST_DIR")).join("../../corpus/raw"));
     let mut files = Vec::new();
     nrw_files(&root, 0, &mut files);
     let mut checked = 0;

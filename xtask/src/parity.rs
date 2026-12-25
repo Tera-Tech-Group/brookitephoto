@@ -450,7 +450,7 @@ fn check_headers(root: &Path) -> Result<Vec<String>, String> {
 
 fn registry(what: &str) -> Result<BTreeSet<String>, String> {
     let out = crate::cargo()
-        .args(["run", "-q", "-p", "lightcraft-cli", "--bin", "brookitephoto-cli", "--", what, "--json"])
+        .args(["run", "-q", "-p", "lightcraft-cli", "--bin", "lightcraft-cli", "--", what, "--json"])
         .output()
         .map_err(|e| format!("brookitephoto-cli {what}: {e}"))?;
     if !out.status.success() {
@@ -757,7 +757,7 @@ old
     /// The real menu tables: both are found, so every language command is a known id.
     #[test]
     fn reads_the_language_commands_from_menus_rs() {
-        let ui_src = Path::new(env!("CARGO_MANIFEST_DIR")).join("../crates/ui-egui/src");
+        let ui_src = crate::root().join("crates/ui-egui/src");
         let ids = ui_command_ids(&menu_sources(&ui_src).unwrap());
         for id in ["view.detail", "app.language.english", "app.language.japanese", "app.language.simplifiedChinese", "app.language.portuguese"] {
             assert!(ids.iter().any(|known| known == id), "{id} not found");
