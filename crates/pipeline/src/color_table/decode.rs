@@ -128,7 +128,8 @@ fn unpack(text: &str) -> Result<(Vec<u8>, usize), String> {
 fn facts(text: &str, data: &[u8], n: usize) -> Result<ColorTable, String> {
     let tail_at = HEADER + n * n * n * 6;
     let field = |i: usize| u32_at(data, tail_at + i * 4).unwrap_or(u32::MAX);
-    let primaries = TablePrimaries::from_code(field(0)).ok_or_else(|| format!("its colour space ({}) is one BrookitePhoto doesn't know", field(0)))?;
+    let primaries =
+        TablePrimaries::from_code(field(0)).ok_or_else(|| format!("its colour space ({}) is one BrookitePhoto doesn't know", field(0)))?;
     let transfer = TableTransfer::from_code(field(1)).ok_or_else(|| format!("its tone curve ({}) is one BrookitePhoto doesn't know", field(1)))?;
     let gamut = Gamut::from_code(field(2)).ok_or_else(|| format!("its gamut handling ({}) is one BrookitePhoto doesn't know", field(2)))?;
     let (lo, hi) = (f64_at(data, tail_at + 12).unwrap_or(f64::NAN), f64_at(data, tail_at + 20).unwrap_or(f64::NAN));
