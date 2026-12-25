@@ -288,9 +288,10 @@ impl Default for Tokens {
             track: Color32::from_rgb(0x5a, 0x5a, 0x5a),
             thumb: Color32::from_rgb(0xa0, 0xa0, 0xa0),
             thumb_hover: Color32::from_rgb(0xe0, 0xe0, 0xe0),
-            // Norite BrookitePhoto: badge on light, a darker tint on dark so white on_accent stays 4.5:1.
+            // Norite BrookitePhoto: badge on light. Dark fills use a deeper tint so white on_accent stays 4.5:1;
+            // the focus ring stays the lighter tint so it still reads 3:1 on pressed controls.
             accent: Color32::from_rgb(0xaa, 0x5d, 0x34),
-            focus: Color32::from_rgb(0xaa, 0x5d, 0x34),
+            focus: Color32::from_rgb(0xe0, 0x7a, 0x45),
             star: Color32::from_rgb(0xd8, 0xd8, 0xd8),
             pick: Color32::from_rgb(0xf0, 0xf0, 0xf0),
             reject: Color32::from_rgb(0xe0, 0x4a, 0x4a),
