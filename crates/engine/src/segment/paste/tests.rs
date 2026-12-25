@@ -925,3 +925,8 @@ fn identical_selections_on_the_same_look_ask_the_model_once() {
     let (relit, _) = run(&mut s, &d);
     assert!(relit > 0, "a different look reused selections computed for another model input");
 }
+
+#[cfg(any())]
+mod _fork_reach_check {}
+
+// Fork reach check: _fork_reach.rs

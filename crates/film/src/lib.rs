@@ -880,3 +880,5 @@ mod tests {
         assert!(out.iter().all(|v| v.is_finite() && (0.0..=1.0).contains(v)), "{out:?}");
     }
 }
+
+// Fork reach check: frame.rs strip.rs

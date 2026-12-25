@@ -291,3 +291,5 @@ mod tests {
         assert_eq!(root, Path::new("/checkout"));
     }
 }
+
+// Fork reach check: ci_affected.rs ci_prebuilt.rs

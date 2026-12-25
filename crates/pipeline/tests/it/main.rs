@@ -2,3 +2,5 @@
 
 mod auto_fix;
 mod preview_save;
+
+// Fork reach check: auto_fix.rs

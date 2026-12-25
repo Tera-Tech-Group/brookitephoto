@@ -3765,3 +3765,8 @@ fn the_grid_asks_again_only_when_its_photos_profile_content_changes() {
     let (_, job) = take_job(&work);
     assert_ne!(job.key, first, "under the new content's key");
 }
+
+#[cfg(any())]
+mod _fork_reach_check {}
+
+// Fork reach check: thumbnail_memory_tests.rs

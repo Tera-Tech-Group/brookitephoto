@@ -168,3 +168,8 @@ impl Downloader {
         }
     }
 }
+
+#[cfg(any())]
+mod _fork_reach_check {}
+
+// Fork reach check: paste.rs

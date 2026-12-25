@@ -236,3 +236,5 @@ mod tests {
         assert!(h.view.clipboard_image.is_none());
     }
 }
+
+// Fork reach check: _fork_reach.rs

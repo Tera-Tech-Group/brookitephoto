@@ -394,3 +394,8 @@ fn in_window_titles_narrow_overflow_remains_native_and_full_width_keeps_title_ga
     assert!(!f.is_open());
     assert_eq!(f.app.session.journal, journal);
 }
+
+#[cfg(any())]
+mod _fork_reach_check {}
+
+// Fork reach check: album_destinations.rs album_destinations_tests.rs

@@ -381,3 +381,5 @@ mod tests {
         assert!(e.contains("'~'"), "{e}");
     }
 }
+
+// Fork reach check: batch.rs

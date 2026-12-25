@@ -189,3 +189,8 @@ pub(super) fn brush_drag(app: &mut LightcraftApp, ui: &mut egui::Ui, resp: &egui
     }
     true
 }
+
+#[cfg(any())]
+mod _fork_reach_check {}
+
+// Fork reach check: hidden_preview_tests.rs wb_loupe.rs

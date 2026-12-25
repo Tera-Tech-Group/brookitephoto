@@ -3523,3 +3523,5 @@ pub(crate) fn orientation_change(from: lightcraft_geom::Orientation, to: lightcr
         })
     })
 }
+
+// Fork reach check: camera_detail.rs crop_suggest.rs faces_arrange.rs look_profiles.rs scope.rs trash_job.rs wb_sample.rs

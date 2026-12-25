@@ -415,3 +415,8 @@ pub(crate) fn fill_unknown(sizes: &[Option<PhotoSize>]) -> Option<Vec<PhotoSize>
     let whole = sizes.iter().flatten().any(|s| s.whole);
     Some(sizes.iter().map(|s| s.unwrap_or(PhotoSize { bytes, samples, active, whole, ..largest })).collect())
 }
+
+#[cfg(any())]
+mod _fork_reach_check {}
+
+// Fork reach check: _fork_reach.rs

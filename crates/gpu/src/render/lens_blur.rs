@@ -126,3 +126,8 @@ fn dispatch(cx: &mut Cx<'_>, name: &str, p: &mut [u32], bufs: &[Option<&Buf>; 4]
         }
     }
 }
+
+#[cfg(any())]
+mod _fork_reach_check {}
+
+// Fork reach check: _fork_reach.rs

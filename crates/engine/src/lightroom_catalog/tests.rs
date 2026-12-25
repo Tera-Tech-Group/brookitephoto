@@ -4796,3 +4796,8 @@ fn the_text_defaults_cover_everything_the_text_writes() {
     assert_ne!(*p.develop, start);
     assert_eq!(at_text_defaults(&p, false).unwrap(), start);
 }
+
+#[cfg(any())]
+mod _fork_reach_check {}
+
+// Fork reach check: file_types.rs

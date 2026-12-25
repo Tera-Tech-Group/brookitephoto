@@ -867,3 +867,5 @@ pub struct Caches {
     /// What the grid did on its frames (benchmarks and tests check unchanged frames stay cheap).
     pub grid_stats: panels::grid::GridStats,
 }
+
+// Fork reach check: crop_suggestions.rs fuji_recipe.rs missing_count.rs
