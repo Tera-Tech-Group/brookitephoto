@@ -288,9 +288,9 @@ impl Default for Tokens {
             track: Color32::from_rgb(0x5a, 0x5a, 0x5a),
             thumb: Color32::from_rgb(0xa0, 0xa0, 0xa0),
             thumb_hover: Color32::from_rgb(0xe0, 0xe0, 0xe0),
-            // Norite BrookitePhoto: badge on light, light tint on dark.
-            accent: Color32::from_rgb(0xe0, 0x7a, 0x45),
-            focus: Color32::from_rgb(0xe0, 0x7a, 0x45),
+            // Norite BrookitePhoto: badge on light, a darker tint on dark so white on_accent stays 4.5:1.
+            accent: Color32::from_rgb(0xaa, 0x5d, 0x34),
+            focus: Color32::from_rgb(0xaa, 0x5d, 0x34),
             star: Color32::from_rgb(0xd8, 0xd8, 0xd8),
             pick: Color32::from_rgb(0xf0, 0xf0, 0xf0),
             reject: Color32::from_rgb(0xe0, 0x4a, 0x4a),
@@ -325,8 +325,7 @@ impl Default for Tokens {
             photo_caution: Color32::from_rgb(0xe3, 0xa8, 0x3c),
             photo_reject: Color32::from_rgb(0xe0, 0x4a, 0x4a),
             photo_error: Color32::from_rgb(170, 60, 50),
-            // Dark themes use a light accent tint; dark ink keeps 4.5:1 on it.
-            on_accent: Color32::from_rgb(0x1c, 0x1c, 0x1c),
+            on_accent: Color32::WHITE,
             plot_line: Color32::from_rgb(0xe1, 0xe1, 0xe1),
             plot_mark: Color32::from_rgb(0x96, 0x96, 0x96),
             plot_fill: Color32::from_rgb(0x78, 0x78, 0x78),
