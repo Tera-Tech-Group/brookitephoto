@@ -550,7 +550,7 @@ fn decide(lo: Option<Step>, hi: Option<Step>, bands: &[HoleBand], hint: Option<F
         return Err(Outcome::Declined(NoFrame::FormatMismatch));
     }
     if let Some(w) = width {
-        let is_120 = fit.is_empty() && !hint.is_some_and(|f| !f.is_120());
+        let is_120 = fit.is_empty() && hint.is_none_or(|f| f.is_120());
         let s = w / if is_120 { WIDTH_120 } else { WIDTH_35 };
         return Ok(Layout {
             s,
