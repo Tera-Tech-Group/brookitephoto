@@ -5,6 +5,22 @@ use serde_json::json;
 
 use crate::Session;
 
+#[test]
+fn date_histogram_follows_the_view_even_when_it_is_not_sorted_by_date() {
+    let mut s = Session::with_demo();
+    s.execute("library.sort", &json!({"key":"fileName"})).unwrap();
+    let all = s.execute("library.dateHistogram", &json!({"by":"month"})).unwrap();
+    let counts = all["counts"].as_object().unwrap();
+    assert!(counts.len() > 1);
+    let (month, count) = counts.iter().next().unwrap();
+    s.execute("library.filter", &json!({"date":month})).unwrap();
+    let days = s.execute("library.dateHistogram", &json!({"by":"day"})).unwrap();
+    let days = days["counts"].as_object().unwrap();
+    assert!(days.keys().all(|d| d.starts_with(month)));
+    assert_eq!(days.values().map(|n| n.as_u64().unwrap()).sum::<u64>(), count.as_u64().unwrap());
+    assert!(s.execute("library.dateHistogram", &json!({"by":"auto"})).is_err());
+}
+
 /// Date headers follow the grid order and the sort's grouping.
 #[test]
 fn date_groups_follow_sort_and_grouping() {
@@ -450,6 +466,35 @@ fn keyword_sets_and_recent_keywords() {
     assert_eq!(s.keyword_set.as_deref(), Some("Wedding"));
     s.execute("keyword.deleteSet", &json!({"name": "Wedding"})).unwrap();
     assert_eq!(s.execute("keyword.sets", &json!({})).unwrap()["current"], "Recent Keywords");
+}
+
+/// ⌥N from Recent Keywords keeps the numbers after the library is reopened too: the list on disk
+/// is the one the keys showed, not the one the add reshuffled.
+#[test]
+fn recent_keywords_keep_their_numbers_across_a_reopen() {
+    use lightcraft_catalog::MemStore;
+
+    use crate::library::LibraryStores;
+    let (catalog, files) = (MemStore::new(), MemStore::new());
+    let open = || {
+        let mut s = Session::new();
+        let stores = LibraryStores { dir: "mem".into(), catalog: Box::new(catalog.clone()), files: Box::new(files.clone()), on_disk: false };
+        s.open_library_in(stores, true).unwrap();
+        s
+    };
+    let mut s = open();
+    let ids: Vec<u64> = s.catalog.photos().take(2).map(|p| p.id.0).collect();
+    for k in ["slot three", "slot two", "slot one"] {
+        s.execute("photo.setMeta", &json!({"ids": [ids[0]], "addKeywords": [k]})).unwrap();
+    }
+    let before = s.execute("keyword.sets", &json!({})).unwrap()["keywords"].clone();
+    // ⌥3 on a photo without it: added
+    let r = s.execute("keyword.toggleFromSet", &json!({"index": 3, "ids": [ids[1]]})).unwrap();
+    assert_eq!((r["keyword"].as_str(), r["added"].as_bool()), (Some("slot three"), Some(true)));
+    drop(s); // no close: like a quit right after
+    let sets = open().execute("keyword.sets", &json!({})).unwrap();
+    assert_eq!(sets["current"], "Recent Keywords");
+    assert_eq!(sets["keywords"], before, "the numbers stay put after a restart");
 }
 
 /// Auto-Tag from Tracklog: GPS positions from a GPX file by capture time — interpolated within a

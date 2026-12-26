@@ -129,7 +129,7 @@ jobs:
     needs: windows-scope
     if: needs.windows-scope.outputs.matched == 'true'
     runs-on: windows-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

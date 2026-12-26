@@ -469,11 +469,11 @@ mod tests {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
             name: "BrookitePhoto 99.0.0".into(),
-            html_url: "https://github.com/storytold/lightcraft/releases/tag/v99.0.0".into(),
+            html_url: "https://github.com/Tera-Tech-Group/brookitephoto/releases/tag/v99.0.0".into(),
             ..Default::default()
         };
         // A missing pins file means stable releases, whatever the launcher on this machine chose.
-        let no_pins = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("no-launcher-pins.json");
+        let no_pins = lightcraft_testkit::manifest_dir(env!("CARGO_MANIFEST_DIR")).join("no-launcher-pins.json");
         app.updates_rt.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_pins_path(no_pins);
         offer_and_wait(&mut app.updates_rt.updater, release);
 
@@ -511,13 +511,13 @@ mod tests {
         let mut app = lib.app();
         app.ui.settings.gpu = false;
         app.services.local_places = Some(Vec::new());
-        let no_pins = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("no-launcher-pins.json");
+        let no_pins = lightcraft_testkit::manifest_dir(env!("CARGO_MANIFEST_DIR")).join("no-launcher-pins.json");
         app.updates_rt.updater = Updater::new(&crate::UPDATE_APP, env!("CARGO_PKG_VERSION")).with_pins_path(no_pins);
         let release = craft_update::Release {
             tag: "v99.0.0".into(),
             version: craft_update::parse_version("99.0.0"),
             name: "BrookitePhoto 99.0.0".into(),
-            html_url: "https://github.com/storytold/lightcraft/releases/tag/v99.0.0".into(),
+            html_url: "https://github.com/Tera-Tech-Group/brookitephoto/releases/tag/v99.0.0".into(),
             ..Default::default()
         };
         offer_and_wait(&mut app.updates_rt.updater, release);

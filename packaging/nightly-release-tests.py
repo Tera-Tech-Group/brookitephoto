@@ -23,7 +23,7 @@ def security_bound_problem(maximum):
         return "the security bound stays A..E"
     return None
 
-NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64")
+NIGHTLY_PLATFORMS = ("windows-x86_64", "linux-x86_64", "macos-aarch64", "macos-x86_64")
 # The pinned shared registry enables Windows, Linux and macOS for BrookitePhoto.
 SIGNER_SECRETS = {
     "AZURE_CERT_PROFILE", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET", "AZURE_SIGNING_ACCOUNT",
@@ -36,6 +36,7 @@ NIGHTLY_TRUST = {
                        "CN=Learning Machines Inc, O=Learning Machines Inc, L=Atlanta, S=Georgia, C=US"),
     "linux-x86_64": ("fingerprint", "2B76741B414AAD6CD33E631213A005C0B9D7C3ED"),
     "macos-aarch64": ("apple_team_id", "DJ6XS33FX8"),
+    "macos-x86_64": ("apple_team_id", "DJ6XS33FX8"),
 }
 
 # Mirrors the storytold release-managers team (id 19837241) minus echelon-robot.
@@ -141,6 +142,8 @@ def producer_platforms(source):
         raise ValueError("platforms must be distinct known nightly targets")
     if "windows-x86_64" not in platforms:
         raise ValueError("the Windows row stays in the producer")
+    if ("macos-aarch64" in platforms) != ("macos-x86_64" in platforms):
+        raise ValueError("the producer must build both macOS architectures together")
     return platforms
 
 
